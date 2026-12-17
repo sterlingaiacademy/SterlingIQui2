@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}{% endblock %} — STERLING IQ</title>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='scenes/scenes.css', v='2026121703') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='design.css', v='2026121703') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css', v='2026121703') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css', v='2026121703') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='display.css', v='2026121703') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='tutorial.css', v='2026121703') }}" />
+  <script src="{{ url_for('static', filename='display.js', v='2026121703') }}"></script>
+  <script src="{{ url_for('static', filename='tutorial.js', v='2026121703') }}" defer></script>
+  <script src="{{ url_for('static', filename='ui.js', v='2026121703') }}"></script>
+</head>
+<body class="auth-body">
+  <div class="auth-layout">
+    {% include "_doodles.html" %}
+    <aside class="auth-aside" aria-label="What Sterling IQ does">
+      <div class="auth-aside-top">
+        <a class="auth-brand" href="/" tabindex="-1" aria-hidden="true">
+          <span class="auth-brand-badge"><img src="{{ url_for('static', filename='sterling-iq-shield.png', v='2026121703') }}" alt="" class="auth-brand-shield" /></span>
+          <span class="auth-brand-text">
+            <span>Sterling <em>IQ</em></span>
+            <small>Faculty Studio</small>
+          </span>
+        </a>
+      </div>
+
+      {# Every tool, by the part of the job it helps with. The buttons play that tool's scene (hero_show.js) #}
+      {% set tool_map = [
+        ("plan", "Plan the course", '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M8 7h8M8 11h6"/>', [("syllabus", "Syllabus"), ("references", "References")]),
+        ("prepare", "Prepare a class", '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>', [("classpack", "Class pack"), ("ppt", "Slides"), ("platform", "Assistant")]),
+        ("assess", "Assess students", '<path d="m9 12 2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/>', [("cia", "Papers"), ("evaluator", "Marking"), ("feedback", "Feedback"), ("rubric", "Rubrics")]),
+        ("inclass", "In the classroom", '<path d="M3 20h18M6 20v-6M11 20V6M16 20v-9"/>', [("simulator", "Simulator"), ("explorer", "Maths")]),
+      ] %}
+      <div class="auth-aside-copy">
+        <div class="auth-intro">
+          <h2>Teach brilliantly, <em>without the late-night admin.</em></h2>
+          <p class="auth-lead">A syllabus-smart studio for faculty: class packs, question papers, marking and exports on your college letterhead.</p>
+        </div>
+        {% include "_hero_show.html" %}
+        <div class="auth-suites" role="group" aria-label="See what each tool does">
+          {% for key, name, icon, tools in tool_map %}
+          <section class="auth-suite is-{{ key }}">
+            <h3><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">{{ icon|safe }}</svg></span>{{ name }}</h3>
+            <div>
+              {% for id, label in tools %}<button type="button" class="hero-pose-btn{% if id == 'cia' %} is-active{% endif %}" data-pose="{{ id }}">{{ label }}</button>{% endfor %}
+            </div>
+          </section>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+
+    <main class="auth-main" id="main">
+      <div class="auth-mobile-banner">
+        <div class="auth-mobile-copy">
+          <a class="auth-brand auth-brand-mobile" href="/">
+            <span class="auth-brand-badge"><img src="{{ url_for('static', filename='sterling-iq-shield.png', v='2026121703') }}" alt="" class="auth-brand-shield" /></span>
+            <span class="auth-brand-text">
+              <span>Sterling <em>IQ</em></span>
+              <small>Faculty Studio</small>
+            </span>
+          </a>
+          <p class="auth-mobile-tag">Teach brilliantly, <em>without the late-night admin</em>.</p>
+        </div>
+        <span class="scene" data-scene="cia" aria-hidden="true"></span>
+      </div>
+
+      <div class="auth-card">
+        <button class="tut-btn" type="button" data-tutorial="auth" aria-label="Tutorial: how to use this page" title="How to use this page" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4M12 17.3v.01"/></svg><span>Tutorial</span></button>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="auth-alert auth-alert-{{ 'error' if category == 'error' else 'success' if category == 'success' else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+      <p class="auth-trust">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Every AI draft stays under faculty review · Private to your college
+      </p>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='hero_show.js', v='2026121703') }}"></script>
+  <script>
+    // Show / hide password buttons
+    document.querySelectorAll("[data-toggle-password]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var input = document.getElementById(btn.getAttribute("data-toggle-password"));
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+        btn.setAttribute("aria-pressed", show ? "true" : "false");
+      });
+    });
+    // Email / mobile tabs: switch instantly (the links still work without JavaScript)
+    document.querySelectorAll("[data-method-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function (e) {
+        var m = tab.getAttribute("data-method-tab");
+        var panels = document.querySelectorAll("[data-method-panel]");
+        if (!panels.length) return;
+        e.preventDefault();
+        document.querySelectorAll("[data-method-tab]").forEach(function (t) {
+          var on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.forEach(function (p) { p.hidden = p.getAttribute("data-method-panel") !== m; });
+        var shown = document.querySelector('[data-method-panel="' + m + '"]');
+        var other = document.querySelector('[data-method-panel]:not([data-method-panel="' + m + '"])');
+        var a = shown && shown.querySelector('[name="full_name"]'), b = other && other.querySelector('[name="full_name"]');
+        if (a && b && !a.value) a.value = b.value;
+        var first = shown && shown.querySelector("input:not([type=hidden]):not([disabled])");
+        if (first) first.focus();
+        history.replaceState(null, "", tab.getAttribute("href"));
+      });
+    });
+    // Password strength checklist + meter
+    document.querySelectorAll("[data-strength]").forEach(function (pw) {
+      var list = document.getElementById(pw.getAttribute("data-strength"));
+      var meter = pw.closest(".auth-field").querySelector(".auth-meter span");
+      function update() {
+        var v = pw.value;
+        var rules = { len: v.length >= 8, mix: /[A-Za-z]/.test(v) && /\d/.test(v), strong: v.length >= 12 || /[^A-Za-z0-9]/.test(v) };
+        Object.keys(rules).forEach(function (k) {
+          var li = list.querySelector('[data-rule="' + k + '"]');
+          if (li) li.classList.toggle("ok", rules[k]);
+        });
+        var score = (rules.len ? 1 : 0) + (rules.mix ? 1 : 0) + (rules.strong ? 1 : 0) + (v.length >= 14 ? 1 : 0);
+        if (meter) {
+          meter.style.width = v ? Math.max(score, 1) * 25 + "%" : "0";
+          meter.className = score <= 1 ? "weak" : score === 2 ? "ok" : "strong";
+        }
+      }
+      pw.addEventListener("input", update);
+      update();
+    });
+    // "Passwords match" hint
+    document.querySelectorAll("[data-match]").forEach(function (c) {
+      var pw = document.getElementById(c.getAttribute("data-match"));
+      var field = c.closest(".auth-field"), hint = field.querySelector("[data-match-hint]"), original = hint.textContent;
+      function update() {
+        if (!c.value) { field.classList.remove("is-ok"); hint.textContent = original; return; }
+        var same = c.value === pw.value;
+        field.classList.toggle("is-ok", same);
+        if (same) field.classList.remove("has-error");
+        hint.textContent = same ? "✓ Passwords match" : "Not the same yet";
+      }
+      c.addEventListener("input", update); pw.addEventListener("input", update);
+    });
+    // "Send the code again" countdown
+    document.querySelectorAll("[data-countdown]").forEach(function (btn) {
+      var left = parseInt(btn.getAttribute("data-countdown"), 10) || 0, label = btn.textContent;
+      function tick() {
+        if (left <= 0) { btn.disabled = false; btn.textContent = label; return; }
+        btn.disabled = true; btn.textContent = label + " (" + left + "s)"; left -= 1; setTimeout(tick, 1000);
+      }
+      tick();
+    });
+    // OTP box: digits only
+    document.querySelectorAll(".auth-otp").forEach(function (o) {
+      o.addEventListener("input", function () { o.value = o.value.replace(/\D/g, "").slice(0, 8); });
+    });
+    // Disable the submit button after one click so forms aren't sent twice
+    document.querySelectorAll("form[data-once]").forEach(function (form) {
+      form.addEventListener("submit", function () {
+        var b = form.querySelector("button[type=submit]");
+        if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = b.getAttribute("data-busy") || "Please wait…"; }
+      });
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

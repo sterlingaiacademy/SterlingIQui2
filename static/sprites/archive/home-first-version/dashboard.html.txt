@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Home — STERLING IQ</title>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    [hidden] { display: none !important; }
+    .dash {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 44px 92px;
+    }
+
+    /* =====================================================================
+       FULL-VIEWPORT SPOTLIGHT STAGE -> SCROLL-TO-COMPACT MORPH
+       At scrollY = 0: Only the Big Hero Card + "Scroll for more" notifier
+       fill the viewport. On scroll: smoothly shrinks to compact size while
+       "Continue where you left off" and all tool suites glide into view!
+       ===================================================================== */
+    .hero-stage {
+      min-height: calc(calc(100vh / var(--ui-size, 1)) - var(--topbar-h, 60px));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px 0 18px;
+      transition:
+        min-height 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        gap 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .hero-stage {
+      min-height: 0;
+      padding: 26px 0 0;
+      gap: 0;
+    }
+
+    /* ---- Flagship Tactile Skeuomorphic Atelier Card ---- */
+    .welcome {
+      position: relative;
+      z-index: 2;
+      isolation: isolate;
+      width: 100%;
+      padding: 8px 0 4px;
+      color: var(--ink);
+      text-align: center;
+      transition: padding 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .welcome {
+      padding: 0;
+    }
+
+    .welcome-bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+      mask-image: radial-gradient(closest-side, #000 45%, transparent);
+    }
+
+    .welcome-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--bg-1a2234-6, rgba(26, 34, 52, 0.055)) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(90% 85% at 78% 35%, rgba(0, 0, 0, 0.75), transparent 80%);
+      mask-image: radial-gradient(90% 85% at 78% 35%, rgba(0, 0, 0, 0.75), transparent 80%);
+    }
+
+    .welcome-mesh {
+      position: absolute;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .welcome-mesh i {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(68px);
+      opacity: 0.26;
+      animation: sq-drift 22s ease-in-out infinite;
+    }
+
+    .welcome-mesh i:nth-child(1) { width: 32%; height: 48%; right: 2%; top: 6%; background: #fde68a; }
+    .welcome-mesh i:nth-child(2) { width: 28%; height: 42%; left: 2%; bottom: 0%; background: var(--bg-dbeafe, #dbeafe); opacity: 0.24; animation-duration: 26s; animation-direction: reverse; }
+    .welcome-mesh i:nth-child(3) { width: 22%; height: 34%; right: 22%; bottom: 4%; background: var(--bg-dcfce7, #dcfce7); opacity: 0.25; animation-duration: 28s; animation-delay: -5s; }
+
+    /* ---- Structured Two-Zone Interior (Left Command Desk + Right Mascot Stage) ---- */
+    .welcome-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: gap 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .welcome-grid {
+      gap: 6px;
+    }
+
+    .welcome-desk {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .welcome-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      max-width: 100%;
+      margin-bottom: 16px;
+      transition: margin-bottom 0.4s ease;
+    }
+
+    .dash.is-scrolled .welcome-meta-bar {
+      margin-bottom: 8px;
+    }
+
+    .welcome-term-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #f59e0b;
+      background: var(--bg-fffbeb, #fffbeb);
+      box-shadow: 0 2px 0 #d97706;
+      font: 800 11px/1 var(--font-sans);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--fg-b45309, #b45309);
+    }
+
+    .ai-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-ffffff, #ffffff);
+      box-shadow: 0 2px 0 var(--card-lip);
+      font: 700 12px/1 var(--font-sans);
+      color: var(--ink-soft);
+    }
+
+    .ai-status-dot {
+      position: relative;
+      width: 8.5px;
+      height: 8.5px;
+      border-radius: 50%;
+      background: #9aa3b2;
+    }
+
+    .ai-status.ok {
+      color: var(--fg-117a37, #117a37);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      box-shadow: 0 2px 0 #86efac;
+    }
+    .ai-status.ok .ai-status-dot,
+    .ai-status.ok .ai-status-dot::after { background: #16a34a; }
+    .ai-status.ok .ai-status-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      animation: sq-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .ai-status.off {
+      color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      box-shadow: 0 2px 0 var(--sh-fca5a5, #fca5a5);
+    }
+    .ai-status.off .ai-status-dot { background: var(--danger); }
+
+    .welcome-college-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-f5f1e8, #f5f1e8);
+      border: 1.5px solid var(--border);
+      font: 700 12px/1.1 var(--font-sans);
+      color: var(--ink-soft);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .welcome h1 {
+      font: 700 clamp(38px, calc(4.6vw / var(--ui-size, 1)), 60px)/1.06 var(--font-serif);
+      letter-spacing: -0.024em;
+      color: var(--ink);
+      margin: 0;
+      transition: font-size 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .welcome h1 {
+      font-size: clamp(26px, calc(2.6vw / var(--ui-size, 1)), 34px);
+    }
+
+    .dash-place {
+      margin: 14px auto 0;
+      font: 600 17px/1.55 var(--font-sans);
+      color: var(--ink-soft);
+      max-width: 640px;
+      transition: margin 0.4s ease, font-size 0.4s ease;
+    }
+
+    .dash.is-scrolled .dash-place {
+      margin-top: 4px;
+      font-size: 14.5px;
+    }
+
+    /* ---- Sculpted Tactile Desk Cradle around Ask Bar ---- */
+    .welcome-console-tray {
+      width: min(780px, 100%);
+      margin: 30px auto 0;
+      text-align: left;
+      transition: margin-top 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .welcome-console-tray {
+      margin-top: 16px;
+    }
+
+    .welcome-console-tray .ask-bar--home {
+      margin: 0 !important;
+      max-width: none !important;
+    }
+
+    /* Fallback styling before ask_bar.js mounts */
+    .ask-home {
+      display: flex;
+      gap: 10px;
+      margin: 0;
+    }
+    .ask-home input {
+      flex: 1;
+      min-width: 0;
+      height: 58px;
+      padding: 0 20px;
+      border: 2px solid var(--border-strong);
+      border-radius: 16px;
+      background: var(--bg-ffffff, #ffffff);
+      font: 600 16.5px/1.3 var(--font-sans);
+      color: var(--ink);
+    }
+    .ask-home input:focus { outline: 0; border-color: var(--navy); }
+    .ask-home button {
+      flex: none;
+      min-width: 116px;
+      height: 58px;
+      padding: 0 24px;
+      border: 2px solid #117a37;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.38), 0 4px 0 #117a37;
+      color: #ffffff;
+      font: 800 15.5px/1 var(--font-sans);
+      cursor: pointer;
+    }
+
+    /* ---- Color-Coded Tactile 3D Quick-Launch Studio Keycaps ---- */
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 26px;
+      transition: margin-top 0.4s ease, gap 0.4s ease;
+    }
+
+    .dash.is-scrolled .quick {
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .quick-label {
+      display: none;
+      font: 800 11.5px/1 var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-right: 3px;
+    }
+
+    .dash.is-scrolled .quick-label {
+      display: inline-block;
+    }
+
+    .quick a {
+      --q-accent: #1b6ef3;
+      --q-bg: var(--bg-ebf3ff, #ebf3ff);
+      --q-border: var(--bd-bfdbfe, #bfdbfe);
+      display: flex;
+      align-items: center;
+      gap: 8.5px;
+      min-height: 48px;
+      padding: 6px 18px 6px 7px;
+      border-radius: 999px;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--card-lip);
+      font: 800 13.2px/1.22 var(--font-sans);
+      color: var(--ink);
+      text-decoration: none;
+      transition: transform 90ms ease, box-shadow 90ms ease, border-color 140ms ease, background-color 140ms ease, padding 0.35s ease, min-height 0.35s ease;
+    }
+
+    .quick a[data-tool="syllabus"]  { --q-accent: #ea580c; --q-bg: var(--bg-fff3eb, #fff3eb); --q-border: var(--bd-fdba74, #fdba74); }
+    .quick a[data-tool="classpack"] { --q-accent: #1b6ef3; --q-bg: var(--bg-ebf3ff, #ebf3ff); --q-border: var(--bd-93c5fd, #93c5fd); }
+    .quick a[data-tool="cia"]       { --q-accent: #9333ea; --q-bg: var(--bg-f6eeff, #f6eeff); --q-border: var(--bd-d8b4fe, #d8b4fe); }
+    .quick a[data-tool="evaluator"] { --q-accent: #16a34a; --q-bg: var(--bg-e9fbf0, #e9fbf0); --q-border: var(--bd-86efac, #86efac); }
+
+    .dash.is-scrolled .quick a {
+      display: inline-flex;
+      min-height: 38px;
+      padding: 4px 13px 4px 6px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 var(--card-lip);
+      font-size: 13px;
+    }
+
+    .quick a:hover {
+      border-color: var(--q-border);
+      background: var(--q-bg);
+      color: color-mix(in srgb, var(--q-accent) var(--ink-keep, 100%), #fff);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 color-mix(in srgb, var(--q-border) 80%, #cbbba0);
+    }
+
+    .quick a:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--card-lip);
+    }
+
+    .quick a[hidden] { display: none !important; }
+    .quick .tile {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex: none;
+      transition: width 0.35s ease, height 0.35s ease, border-radius 0.35s ease;
+    }
+
+    .dash.is-scrolled .quick .tile {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+    }
+
+    .hero-show { order: -1; }
+    .dash.is-scrolled .hero-show-text { display: none; }
+    .dash.is-scrolled .hero-show-scene .scene { width: 112px; }
+
+    /* ---- "Scroll for Tools & Saved Work" Tactile Notifier Pill ---- */
+    .scroll-more-cue {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-ffffff, #ffffff);
+      box-shadow: 0 4px 0 var(--card-lip), 0 12px 24px -10px rgba(26, 34, 52, 0.12);
+      font: 800 13.5px/1 var(--font-sans);
+      color: var(--ink-soft);
+      cursor: pointer;
+      max-height: 54px;
+      opacity: 1;
+      transition:
+        opacity 0.32s ease,
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        max-height 0.38s ease,
+        padding 0.38s ease,
+        margin 0.38s ease,
+        border-width 0.38s ease;
+    }
+
+    .scroll-more-cue:hover {
+      border-color: var(--navy);
+      color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+      transform: translateY(-2px);
+    }
+
+    .scroll-more-arrow {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--navy-soft);
+      color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+      animation: cue-bob 1.6s ease-in-out infinite;
+    }
+
+    @keyframes cue-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    .dash.is-scrolled .scroll-more-cue {
+      opacity: 0;
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    /* ---- Below-the-Fold Content Reveal ("Continue where you left off", Suites, etc.) ---- */
+    .dash-below {
+      opacity: 0;
+      transform: translateY(28px);
+      pointer-events: none;
+      transition:
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dash.is-scrolled .dash-below {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    /* ---- Setup Onboarding Callout ---- */
+    .setup-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      margin-top: 24px;
+      background: var(--bg-fffbeb, #fffbeb);
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      box-shadow: 0 5px 0 #eab308;
+    }
+
+    .setup-banner p {
+      margin: 0;
+      flex: 1;
+      font: 600 15px/1.45 var(--font-sans);
+      color: var(--ink-soft);
+    }
+
+    .setup-banner p strong { color: var(--ink); font-weight: 800; }
+
+    .setup-banner a {
+      flex: none;
+      font: 800 14px/1 var(--font-sans);
+      color: #ffffff;
+      background: linear-gradient(180deg, #3b82f6 0%, #1b6ef3 100%);
+      border: 2px solid #104bb3;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.35), 0 4px 0 #104bb3;
+      padding: 12px 18px;
+      border-radius: 13px;
+      text-decoration: none;
+      transition: transform 80ms ease, box-shadow 80ms ease;
+    }
+
+    .setup-banner a:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #104bb3;
+    }
+
+    /* ---- Spacious Academic Suite Sections (Larger 120x120 Cast Sprites!) ---- */
+    .dash-section {
+      margin-top: 40px;
+    }
+
+    .dash-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .dash-head-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dash-section-kicker {
+      display: inline-block;
+      font: 800 11px/1 var(--font-sans);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+      margin-bottom: 5px;
+    }
+
+    .dash-section.plan .dash-section-kicker    { color: color-mix(in srgb, color-mix(in srgb, var(--c-plan) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+    .dash-section.prepare .dash-section-kicker { color: color-mix(in srgb, color-mix(in srgb, var(--c-prepare) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+    .dash-section.assess .dash-section-kicker  { color: color-mix(in srgb, color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+    .dash-section.inclass .dash-section-kicker { color: color-mix(in srgb, color-mix(in srgb, var(--c-inclass) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+
+    .dash-section-title {
+      font: 700 26px/1.18 var(--font-serif);
+      letter-spacing: -0.016em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .dash-section-sub {
+      font: 600 14.2px/1.4 var(--font-sans);
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .dash-section-link {
+      font: 800 14px/1 var(--font-sans);
+      color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 0 var(--card-lip);
+    }
+
+    .dash-section-link:hover { border-color: var(--navy); }
+
+    /* ---- Tool Icon Tiles + Card Mini Cast Sprites ---- */
+    .tile {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: color-mix(in srgb, var(--c-prepare) var(--ink-keep, 100%), #fff);
+      background: var(--c-prepare-bg);
+      border: 1.5px solid var(--c-prepare-border);
+    }
+
+    [data-cat="assess"] .tile, .tile[data-cat="assess"]   { color: color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff); background: var(--c-assess-bg); border-color: var(--c-assess-border); }
+    [data-cat="inclass"] .tile, .tile[data-cat="inclass"] { color: color-mix(in srgb, var(--c-inclass) var(--ink-keep, 100%), #fff); background: var(--c-inclass-bg); border-color: var(--c-inclass-border); }
+    .tile[data-cat="work"]                                { color: color-mix(in srgb, var(--c-work) var(--ink-keep, 100%), #fff); background: var(--c-work-bg); border-color: var(--c-work-border); }
+    [data-cat="plan"] .tile, .tile[data-cat="plan"]       { color: color-mix(in srgb, var(--c-plan) var(--ink-keep, 100%), #fff); background: var(--c-plan-bg); border-color: var(--c-plan-border); }
+
+    /* ---- Airy, Non-Claustrophobic Compositional Grids ---- */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .dash-section.plan .dash-grid,
+    .dash-section.assess .dash-grid,
+    .dash-section.inclass .dash-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tool-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 22px 24px;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .tool-card[hidden] { display: none !important; }
+
+    /* three to a row is too narrow for a picture beside the text */
+    @media (min-width: 1121px) { .dash-section.prepare .tool-card { flex-direction: column; } }
+
+    /* Always playing; the picture pops up with its card when you point at it */
+    .tool-card .scene { width: 108px; margin: 2px 0 0 -4px; transition: transform 0.26s var(--ease-bounce); }
+    .tool-card:hover .scene, .tool-card:focus-visible .scene { transform: scale(1.16) translateY(-2px); }
+
+    .tool-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tool-head-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 1px 0 7px;
+    }
+
+    .tool-name {
+      font: 700 18.5px/1.25 var(--font-serif);
+      color: var(--ink);
+      margin: 0;
+      letter-spacing: -0.012em;
+    }
+
+    .tool-tag {
+      font: 700 11px/1 var(--font-mono);
+      letter-spacing: 0.03em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--ink-soft);
+    }
+
+    .tool-desc {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    /* ---- Recent Work Tactile Board + Skeleton Rows ---- */
+    .recent-list {
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .recent-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 22px;
+      text-decoration: none;
+      color: inherit;
+      border-top: 1.5px solid var(--border);
+      transition: background-color 0.14s ease, padding-left 0.18s var(--ease-bounce);
+    }
+
+    .recent-row:first-child { border-top: 0; }
+    .recent-row:hover {
+      background: var(--bg-fffcf4, #fffcf4);
+      padding-left: 28px;
+    }
+
+    .recent-title {
+      font: 700 15.5px/1.35 var(--font-serif);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-kind {
+      font: 800 11.8px/1 var(--font-sans);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--navy-soft);
+      border: 1.5px solid var(--bd-bfdbfe, #bfdbfe);
+      color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+      white-space: nowrap;
+    }
+
+    .recent-when {
+      font: 600 12.5px/1 var(--font-mono);
+      color: var(--ink-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ---- Faculty Assurance Note ---- */
+    .dash-note {
+      margin-top: 48px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      box-shadow: 0 4px 0 var(--card-lip);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14.2px;
+      color: var(--ink-soft);
+    }
+
+    .dash-note code {
+      font: 700 12px/1 var(--font-mono);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--warn-soft);
+      border: 1.5px solid var(--warn-border);
+      color: color-mix(in srgb, var(--warn) var(--ink-keep, 100%), #fff);
+    }
+
+    @media (max-width: 1120px) {
+      .dash-grid,
+      .dash-section.plan .dash-grid,
+      .dash-section.assess .dash-grid,
+      .dash-section.inclass .dash-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .dash-section-sub { display: none; }
+    }
+
+    @media (min-width: 861px) and (max-height: 820px) {
+      .hero-show-scene .scene { width: 208px; }
+      .welcome-grid { gap: 8px; }
+      .welcome-meta-bar { margin-bottom: 10px; }
+      .welcome h1 { font-size: clamp(36px, calc(4vw / var(--ui-size, 1)), 52px); }
+      .dash-place { margin-top: 10px; }
+      .welcome-console-tray { margin-top: 22px; }
+      .quick { margin-top: 18px; }
+      .hero-stage { gap: 14px; padding: 14px 0 12px; }
+    }
+
+    /* phones held sideways (and other very short screens): drop the scene so the search box is in view */
+    @media (max-height: 500px) {
+      .hero-stage { min-height: 0; padding: 14px 0 10px; gap: 12px; }
+      .hero-show { display: none; }
+      .welcome-meta-bar { margin-bottom: 8px; }
+      .welcome h1 { font-size: clamp(26px, calc(4vw / var(--ui-size, 1)), 34px); }
+      .dash-place { margin-top: 6px; font-size: 14.5px; }
+      .welcome-console-tray { margin-top: 14px; }
+      .quick { margin-top: 12px; }
+    }
+
+    @media (max-width: 860px) {
+      .hero-show { gap: 14px; }
+      .hero-pose-bar { display: none; }
+      .hero-show-scene .scene { width: 150px; }
+      .hero-show-text { width: auto; max-width: 260px; }
+      .hero-show-text strong { font-size: 16.5px; }
+      .hero-show-text p { margin-bottom: 0; font-size: 13px; }
+    }
+
+    @media (max-width: 660px) {
+      .dash { padding: 0 14px 56px; }
+      .hero-stage { min-height: calc(calc(100vh / var(--ui-size, 1)) - var(--topbar-h, 54px)); padding: 14px 0; }
+      .dash.is-scrolled .hero-stage { padding-top: 14px; }
+      .welcome h1 { font-size: 30px; }
+      .dash-place { font-size: 15.5px; }
+      .ask-home { flex-direction: column; gap: 10px; }
+      .ask-home input { height: 52px; font-size: 16px; }
+      .ask-home button { width: 100%; height: 50px; }
+      .quick { gap: 8px; }
+      .dash.is-scrolled .quick-label { display: none; }
+      .scroll-more-cue { padding: 10px 16px; font-size: 12.5px; text-align: left; }
+      .quick a { min-height: 42px; padding: 4px 14px 4px 5px; font-size: 12.8px; }
+      .dash-grid,
+      .dash-section.plan .dash-grid,
+      .dash-section.assess .dash-grid,
+      .dash-section.inclass .dash-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .tool-card { padding: 18px 16px; }
+      .recent-row { grid-template-columns: 1fr auto; gap: 6px 10px; }
+      .recent-when { grid-column: 1 / -1; text-align: left; }
+      .setup-banner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .welcome-mesh i, .ai-status-dot::after, .scroll-more-arrow { animation: none !important; }
+      .hero-stage, .welcome, .dash-below, .scroll-more-cue { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  {{ site_nav("home") }}
+  <main class="dash" id="main">
+    <!-- Full-Viewport Spotlight Stage: shows ONLY the Big Card + Scroll Notifier until scrolled -->
+    <div class="hero-stage" id="heroStage">
+      <section class="welcome" aria-labelledby="greeting">
+        <div class="welcome-bg" aria-hidden="true">
+          <div class="welcome-mesh"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="welcome-grid">
+          <div class="welcome-desk">
+            <div class="welcome-meta-bar">
+              <span class="welcome-term-pill" id="dashDatePill">Faculty Studio</span>
+              <div class="ai-status" id="aiStatus" role="status"><span class="ai-status-dot" aria-hidden="true"></span><span id="aiStatusText">Checking AI…</span></div>
+              <span class="welcome-college-chip" id="heroCollegeChip" hidden></span>
+            </div>
+
+            <h1 id="greeting">Welcome</h1>
+            <p class="dash-place" id="heroCollege">Describe any question paper, class pack, slide deck or rubric in plain words and the right tool opens, ready to go.</p>
+
+            <div class="welcome-console-tray">
+              <form class="ask-home" action="/ask" method="get" role="search" data-ask-home>
+                <label class="visually-hidden" for="askHomeInput">Tell STERLING IQ what you need</label>
+                <input id="askHomeInput" name="q" type="search" placeholder="unit 2 marketing question paper, 20 marks" autocomplete="off" required />
+                <button type="submit">Open</button>
+              </form>
+            </div>
+          </div>
+
+          {% include "_hero_show.html" %}
+        </div>
+
+        <nav class="quick" aria-label="Quick actions">
+          <span class="quick-label">Quick start</span>
+          <a href="/syllabus" data-tool="syllabus" data-preview="syllabus"><span class="tile" data-cat="plan" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M8 7h8M8 11h6"/></svg></span><span>My Syllabus</span></a>
+          <a href="/class-pack" data-tool="classpack" data-preview="classpack"><span class="tile" data-cat="prepare" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><span>Prepare a class</span></a>
+          <a href="/cia-setter" data-tool="cia" data-preview="cia"><span class="tile" data-cat="assess" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span>Set a question paper</span></a>
+          <a href="/answer-evaluator" data-tool="evaluator" data-preview="evaluator"><span class="tile" data-cat="assess" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span><span>Mark answer sheets</span></a>
+        </nav>
+      </section>
+
+      <button type="button" class="scroll-more-cue" id="scrollMoreBtn" aria-controls="dashBelow">
+        <span>Scroll for recent work &amp; all 11 teaching tools</span>
+        <span class="scroll-more-arrow" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </button>
+    </div>
+
+    <!-- Below-the-Fold Dashboard Suites (Revealed smoothly when scrolled!) -->
+    <div class="dash-below" id="dashBelow">
+      <div class="setup-banner" id="setupBanner" hidden>
+        <span class="tile" data-cat="work" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
+        <p><strong>Personalise your studio:</strong> Add your department, programme and export preferences once, and every tool pre-fills them automatically.</p>
+        <a href="/setup">Configure settings</a>
+      </div>
+
+      <section class="dash-section" id="recentSection" aria-labelledby="sec-recent">
+        <div class="dash-section-head">
+          <div class="dash-head-left">
+            <div>
+              <span class="dash-section-kicker">RECENT ARCHIVE</span>
+              <h2 class="dash-section-title" id="sec-recent">Continue where you left off</h2>
+            </div>
+          </div>
+          <a class="dash-section-link" href="/my-work">View all saved work →</a>
+        </div>
+        <div class="recent-list" id="recentGrid">
+          <div class="recent-row" aria-hidden="true"><span class="sq-skel-line" style="width:62%;height:18px"></span><span class="sq-skel-pill" style="width:92px;height:22px"></span><span class="sq-skel-line" style="width:76px;height:14px;justify-self:end"></span></div>
+          <div class="recent-row" aria-hidden="true"><span class="sq-skel-line" style="width:48%;height:18px"></span><span class="sq-skel-pill" style="width:104px;height:22px"></span><span class="sq-skel-line" style="width:68px;height:14px;justify-self:end"></span></div>
+        </div>
+      </section>
+
+      {% set SECTIONS = [
+        {"cls": "plan", "num": "SUITE 01 · CURRICULUM & LITERATURE", "title": "Plan the semester", "sub": "Anchor your units, outcomes and scholarly readings once", "cards": [
+          {"tool": "syllabus", "href": "/syllabus", "name": "My Syllabus", "tag": "Units · COs · Schedule", "desc": "Upload or paste your syllabus once; every tool inherits units, topics, COs and semester dates."},
+          {"tool": "references", "href": "/references", "name": "References", "tag": "OpenAlex · APA/IEEE", "desc": "Search peer-reviewed papers and background readings with verified APA, Harvard, MLA and IEEE citations."},
+        ]},
+        {"cls": "prepare", "num": "SUITE 02 · LECTURE & SESSION DESIGN", "title": "Prepare a class", "sub": "Draft complete teaching packs, slide decks and case activities", "cards": [
+          {"tool": "classpack", "href": "/class-pack", "name": "Class Pack", "tag": "4-in-1 Pack", "desc": "Lesson plan, slide deck, speaker script and 5-minute exit quiz generated together in one click."},
+          {"tool": "ppt", "href": "/ppt-builder", "name": "Slides & Teaching Script", "tag": "PPTX + Notes", "desc": "Structured lecture slides with verbatim speaker notes you can refine by chatting."},
+          {"tool": "platform", "href": "/platform", "name": "Teaching Assistant", "tag": "6 Specialist Agents", "desc": "Corporate case studies, classroom activities, assignments and Python-verified quantitative problems."},
+        ]},
+        {"cls": "assess", "num": "SUITE 03 · EVALUATION & RUBRICS", "title": "Assess students", "sub": "CO-mapped exam papers, batch grading and kind rubric feedback", "cards": [
+          {"tool": "cia", "href": "/cia-setter", "name": "Question Paper", "tag": "Paper + Faculty Key", "desc": "CO-mapped internal test paper with a separate faculty-only marking scheme in Word and PDF."},
+          {"tool": "evaluator", "href": "/answer-evaluator", "name": "Mark Answer Sheets", "tag": "Single or Whole Class", "desc": "Evaluate typed or photographed scripts against your key and export an Excel marks register."},
+          {"tool": "feedback", "href": "/feedback-automation", "name": "Assignment Feedback", "tag": "Rubric Comments", "desc": "Constructive, criterion-by-criterion student feedback grounded in their own submission."},
+          {"tool": "rubric", "href": "/rubric-builder", "name": "Rubric Builder", "tag": "Editable Matrix", "desc": "Turn any assignment brief into a structured marking matrix with direct hand-off to Feedback."},
+        ]},
+        {"cls": "inclass", "num": "SUITE 04 · LIVE PROJECTOR STAGE", "title": "In the classroom", "sub": "Interactive team games and business maths you can see move", "cards": [
+          {"tool": "simulator", "href": "/simulator", "name": "Business Simulator", "tag": "Offline · Projector", "desc": "Live team strategy simulations for segmentation, break-even CVP charts and production matrices."},
+          {"tool": "explorer", "href": "/math-explorer", "name": "Math in Business", "tag": "28 topics", "desc": "Interactive mathematical curves, real company examples and voice explanations for management topics."},
+        ]},
+      ] %}
+
+      {% for section in SECTIONS %}
+      <section class="dash-section {{ section.cls }}" aria-labelledby="sec-{{ section.cls }}" data-tool-group data-cat="{{ section.cls }}">
+        <div class="dash-section-head">
+          <div class="dash-head-left">
+            <div>
+              <span class="dash-section-kicker">{{ section.num }}</span>
+              <h2 class="dash-section-title" id="sec-{{ section.cls }}">{{ section.title }}</h2>
+            </div>
+          </div>
+          <p class="dash-section-sub">{{ section.sub }}</p>
+        </div>
+        <div class="dash-grid">
+          {% for card in section.cards %}
+          <a class="tool-card" href="{{ card.href }}" data-tool="{{ card.tool }}">
+            <span class="scene" data-scene="{{ card.tool }}" aria-hidden="true"></span>
+            <div class="tool-body">
+              <div class="tool-head-row">
+                <h3 class="tool-name">{{ card.name }}</h3>
+                <span class="tool-tag">{{ card.tag }}</span>
+              </div>
+              <p class="tool-desc">{{ card.desc }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+
+      <p class="dash-note">
+        <span class="tile" data-cat="work" aria-hidden="true" style="width:36px;height:36px;border-radius:11px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        </span>
+        <span><strong>Faculty-in-the-loop assurance:</strong> Every AI output is an editable first draft prepared for your review. Items marked <code>CHECK</code> warrant a quick verify before sharing with students.</span>
+      </p>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='hero_show.js', v='2026121801') }}"></script>
+  <script>
+    (function () {
+      var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+      var dash = document.getElementById("main");
+      var scrollBtn = document.getElementById("scrollMoreBtn");
+      var below = document.getElementById("dashBelow");
+
+      /* ---- Full-Viewport Hero -> Scroll-to-Compact Transition ---- */
+      var isCompact = false;
+      var lockUntil = 0;
+
+      function setCompact(on) {
+        if (on === isCompact) return;
+        isCompact = on;
+        lockUntil = Date.now() + 560;
+        dash.classList.toggle("is-scrolled", on);
+      }
+
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY || window.pageYOffset || 0;
+        if (!isCompact && y > 16) {
+          setCompact(true);
+        } else if (isCompact && y <= 2 && Date.now() > lockUntil) {
+          setCompact(false);
+        }
+      }, { passive: true });
+
+      window.addEventListener("wheel", function (e) {
+        if (!isCompact && e.deltaY > 8) {
+          setCompact(true);
+        } else if (isCompact && e.deltaY < -14 && (window.scrollY || 0) <= 2 && Date.now() > lockUntil) {
+          setCompact(false);
+        }
+      }, { passive: true });
+
+      // opened already scrolled (Back, reload, a #link): show everything straight away
+      if ((window.scrollY || window.pageYOffset || 0) > 16 || location.hash) setCompact(true);
+
+      if (scrollBtn) {
+        scrollBtn.addEventListener("click", function () {
+          setCompact(true);
+          window.scrollTo({ top: 28, behavior: "smooth" });
+        });
+      }
+
+      if (below) {
+        below.addEventListener("focusin", function () {
+          if (!isCompact) setCompact(true);
+        });
+      }
+
+      if ((window.scrollY || 0) > 16) setCompact(true);
+
+      /* ---- Greeting & Institution Profile ---- */
+      var now = new Date();
+      var h = now.getHours();
+      var hello = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      var datePill = document.getElementById("dashDatePill");
+      if (datePill) {
+        try {
+          datePill.textContent = now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+        } catch (e) {}
+      }
+      var prof = window.SterlingProfile ? SterlingProfile.get() : {};
+      document.getElementById("greeting").textContent = prof.teacher ? hello + ", " + prof.teacher : hello;
+      var place = [prof.college, prof.department].filter(Boolean).join(" · ");
+      var chip = document.getElementById("heroCollegeChip");
+      if (place && chip) {
+        chip.textContent = place;
+        chip.hidden = false;
+      }
+      if (window.SterlingProfile && !SterlingProfile.isSet()) document.getElementById("setupBanner").hidden = false;
+
+      /* ---- Hero: show the tool being pointed at, or the one that matches what is being typed (hero_show.js) ---- */
+      var showTool = window.showTool;
+      document.querySelectorAll("[data-preview]").forEach(function (a) {
+        a.addEventListener("mouseenter", function () { showTool(a.getAttribute("data-preview")); });
+      });
+
+      document.addEventListener("input", function (e) {
+        if (!e.target || !e.target.closest || !e.target.closest(".welcome-console-tray")) return;
+        var v = String(e.target.value || "").toLowerCase();
+        if (/rubric|criteria/.test(v)) showTool("rubric");
+        else if (/feedback|comment/.test(v)) showTool("feedback");
+        else if (/slide|ppt|deck|presentation/.test(v)) showTool("ppt");
+        else if (/pack|lesson/.test(v)) showTool("classpack");
+        else if (/paper|cia|exam|quiz|test|mcq/.test(v)) showTool("cia");
+        else if (/mark|sheet|evaluate|grade/.test(v)) showTool("evaluator");
+        else if (/syllabus|semester/.test(v)) showTool("syllabus");
+        else if (/reference|reading|citation|doi/.test(v)) showTool("references");
+        else if (/simulat|team|game/.test(v)) showTool("simulator");
+        else if (/math|derivative|npv|matri/.test(v)) showTool("explorer");
+        else if (/case|activity|assign/.test(v)) showTool("platform");
+      });
+
+      /* ---- AI Engine Status ---- */
+      var box = document.getElementById("aiStatus");
+      var text = document.getElementById("aiStatusText");
+      var names = { openai: "OpenAI", gemini: "Google Gemini", anthropic: "Anthropic Claude" };
+      fetch("/api/cia-setter/status")
+        .then(function (r) { return r.json(); })
+        .then(function (s) {
+          if (s.configured) { box.classList.add("ok"); box.title = "Connected to " + (names[s.provider] || s.provider); text.textContent = "AI engine ready"; }
+          else { box.classList.add("off"); text.textContent = "AI key not configured"; }
+        })
+        .catch(function () { box.classList.add("off"); text.textContent = "Server unreachable"; });
+
+      /* ---- Recent Archive with Skeleton Transition ---- */
+      var recentSec = document.getElementById("recentSection");
+      var recentGrid = document.getElementById("recentGrid");
+      if (!window.SterlingHistory) { recentSec.hidden = true; return; }
+      var H = window.SterlingHistory;
+      var t0 = Date.now();
+      H.list().then(function (items) {
+        var wait = Math.max(0, 220 - (Date.now() - t0));
+        setTimeout(function () {
+          if (!items.length) { recentSec.hidden = true; return; }
+          recentGrid.innerHTML = items.slice(0, 4).map(function (it) {
+            var tool = H.TOOLS[it.tool] || { label: it.tool };
+            return '<a class="recent-row" href="' + esc(H.openUrl(it)) + '">' +
+              '<span class="recent-title" title="' + esc(it.title) + '">' + esc(it.title) + '</span>' +
+              '<span class="recent-kind">' + esc(tool.label) + '</span>' +
+              '<span class="recent-when">' + esc(H.formatWhen(it.updatedAt)) + '</span></a>';
+          }).join("");
+          recentSec.hidden = false;
+        }, wait);
+      }).catch(function () { recentSec.hidden = true; });
+    })();
+  </script>
+</body>
+</html>

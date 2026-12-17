@@ -1,0 +1,13 @@
+{% extends "auth/_base.html" %}
+{% from "auth/_widgets.html" import password_pair %}
+{% block title %}Choose a new password{% endblock %}
+{% block content %}
+<h1 class="auth-title">Choose a new password</h1>
+<p class="auth-sub">After this, you'll be signed out everywhere and can log in with the new password.</p>
+{% if error %}<div class="auth-alert auth-alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('auth.reset_password', token=token) }}" class="auth-form" data-once novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  {{ password_pair({}, autofocus=True, label="New password") }}
+  <button type="submit" class="auth-btn" data-busy="Saving…">Save new password</button>
+</form>
+{% endblock %}

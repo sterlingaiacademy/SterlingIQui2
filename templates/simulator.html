@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Business Simulator — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    .sim-tabs { display: inline-flex; flex-wrap: wrap; margin-bottom: 24px; }
+    .sim-tab { border: 0; background: transparent; cursor: pointer; }
+    .sim-tab:hover:not(.active) { color: var(--ink); }
+    .sim-grid { display: grid; grid-template-columns: minmax(320px, 390px) minmax(0, 1fr); align-items: start; }
+    .sim-grid > * { min-width: 0; }
+    .sim-field > label { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .sim-field > label strong { font-family: var(--font-mono); font-size: 13.5px; color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); background: var(--navy-soft); padding: 2px 8px; border-radius: 6px; }
+    .sim-select, .sim-input { width: 100%; }
+    .sim-range { width: 100%; accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); cursor: pointer; height: 6px; margin-top: 4px; }
+    .sim-subhead { display: block; font: 600 17px/1.3 var(--font-serif); color: var(--ink); margin: 6px 0 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    @media (min-width: 1620px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-box { min-width: 0; }
+    .kpi-val { font-size: clamp(19px, calc(1.85vw / var(--ui-size, 1)), 24px); margin-top: 5px; overflow-wrap: anywhere; }
+    @media (max-width: 400px) { .kpi-grid .kpi-box { padding: 14px 11px; } .kpi-grid .kpi-label { letter-spacing: 0; } .kpi-val { font-size: 16.5px; } }
+    @media (max-width: 330px) { .kpi-val { font-size: 14.5px; } }
+    .kpi-val.pos { color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+    .kpi-val.neg { color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+
+    /* Live SVG Visual Stage inside Simulator */
+    .sim-chart-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, var(--bg-fffdf9, #fffdf9) 0%, var(--bg-f8f5ed, #f8f5ed) 100%);
+      padding: 14px 16px 12px;
+      margin-bottom: 20px;
+    }
+    .sim-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sim-chart-title {
+      font: 700 11.5px/1 var(--font-mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .sim-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font: 500 12px/1 var(--font-sans);
+      color: var(--ink-soft);
+    }
+    .sim-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .sim-legend i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    /* Unit Economics Stacked Bar */
+    .ue-track {
+      display: flex;
+      height: 26px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .ue-seg {
+      height: 100%;
+      transition: width 0.28s var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 11px/1 var(--font-mono);
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ue-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+      font: 500 12.5px/1.3 var(--font-sans);
+      color: var(--ink-soft);
+    }
+
+    /* Stock Capacity Gauges */
+    .stock-gauges { display: grid; gap: 12px; }
+    .stock-row-head { display: flex; justify-content: space-between; font: 600 13px/1.3 var(--font-sans); margin-bottom: 5px; }
+    .stock-row-head span:last-child { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft); }
+    .stock-bar-wrap { position: relative; height: 14px; border-radius: 999px; background: var(--bg-eae5d9, #eae5d9); overflow: hidden; }
+    .stock-bar-fill { height: 100%; border-radius: 999px; background: var(--c-inclass); transition: width 0.25s var(--ease), background-color 0.2s ease; }
+    .stock-bar-fill.is-over { background: var(--danger); }
+    .stock-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink-fill, var(--ink)); z-index: 2; }
+
+    .sim-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .sim-table th, .sim-table td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+    .sim-table td.empty { color: var(--ink-muted); text-align: center; padding: 20px 10px; }
+    #simMx { grid-template-columns: minmax(320px, 385px) minmax(0, 1fr); }
+    #simMx .sim-table { table-layout: fixed; }
+    #simMx .sim-table th, #simMx .sim-table td { padding: 7px 6px; vertical-align: middle; }
+    #simMx .sim-table th:first-child { width: 22%; }
+    #simMx .mx-input { width: 100%; min-width: 0; border-radius: var(--radius-sm); padding: 6px 6px; font-size: 13.5px; font-family: var(--font-mono); text-align: right; -moz-appearance: textfield; appearance: textfield; }
+    #simMx .mx-input::-webkit-outer-spin-button, #simMx .mx-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .mx-work { font-size: 12.5px; background: linear-gradient(180deg, #1b4332 0%, #133124 100%); color: #f8fafc; border: 3px solid #b45309; border-radius: 16px; box-shadow: 0 4px 0 #78350f, inset 0 2px 6px rgba(0, 0, 0, 0.35); padding: 14px 16px; line-height: 1.8; margin-bottom: 18px; white-space: pre-wrap; word-break: break-word; overflow-x: hidden; }
+    .mx-work .eq { color: #fde047; font-weight: 700; }
+    .sim-btn { width: 100%; border: 1px solid #0f1f36; border-radius: var(--radius-md); padding: 13px 16px; background: var(--navy); color: #fff; font: 600 14.5px/1 var(--font-sans); cursor: pointer; transition: background-color 0.14s, transform 0.12s; }
+    .sim-btn:hover { background: var(--navy-hover); transform: translateY(-1px); }
+    .sim-prompt { padding: 13px 16px; margin-top: 20px; font-size: 14.5px; line-height: 1.58; color: var(--ink); }
+
+    /* Classroom Projector Mode */
+    body.sim-projector .sim-shell { max-width: 1480px; }
+    body.sim-projector .kpi-val { font-size: 32px; }
+    body.sim-projector .sim-prompt { font-size: 16.5px; }
+  </style>
+</head>
+<body>
+  {% call site_nav("simulator") %}
+    <button class="nav-btn" id="simProjectorBtn" type="button" aria-pressed="false" title="Enlarge figures for classroom projector">Projector view</button>
+  {% endcall %}
+  <main class="sim-shell" id="main">
+
+    <header class="sim-header page-band">
+      <div class="page-words">
+        <h1 class="sim-title">Business Simulator</h1>
+        <p class="sim-sub">Teams compete live on the projector. Works offline.</p>
+      </div>
+      {{ page_story("simulator") }}
+    </header>
+
+    <div class="sim-tabs">
+      <button class="sim-tab active" data-sim="seg" type="button">1. Segment &amp; channel</button>
+      <button class="sim-tab" data-sim="be" type="button">2. Pricing &amp; break-even</button>
+      <button class="sim-tab" data-sim="mx" type="button">3. Production matrices (QT)</button>
+    </div>
+
+    <!-- Sim 1: Market Segmentation -->
+    <div class="sim-grid" id="simSeg">
+      <div class="sim-card">
+        <div class="sim-card-title">Team strategy</div>
+        <div class="sim-field">
+          <label for="teamName">Team name</label>
+          <input class="sim-input" id="teamName" type="text" value="Team Alpha" />
+        </div>
+        <div class="sim-field">
+          <label for="segSelect">Customer segment</label>
+          <select class="sim-select" id="segSelect">
+            <option value="students">Students (Price ₹500 | Cost ₹300)</option>
+            <option value="professionals">Professionals (Price ₹1,500 | Cost ₹800)</option>
+            <option value="premium">Premium (Price ₹3,000 | Cost ₹1,600)</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label for="chanSelect">Marketing channel</label>
+          <select class="sim-select" id="chanSelect">
+            <option value="social">Social Media</option>
+            <option value="retail">Retail Activation</option>
+            <option value="digital">Digital Search Ads</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label><span>Marketing budget</span><strong id="budgetVal">₹1,00,000</strong></label>
+          <input class="sim-range" id="budgetRange" aria-label="Marketing budget" type="range" min="10000" max="200000" step="5000" value="100000" />
+        </div>
+        <button class="sim-btn" id="recordTeamBtn" type="button">Record on leaderboard</button>
+      </div>
+
+      <div class="sim-card">
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Acquisition cost (CAC)</div><div class="kpi-val" id="kpiCac">₹180</div></div>
+          <div class="kpi-box"><div class="kpi-label">Customers acquired</div><div class="kpi-val" id="kpiCust">555</div></div>
+          <div class="kpi-box"><div class="kpi-label">Revenue</div><div class="kpi-val" id="kpiRev">₹2,77,500</div></div>
+          <div class="kpi-box"><div class="kpi-label">Net contribution</div><div class="kpi-val pos" id="kpiProfit">₹11,000</div></div>
+        </div>
+
+        <div class="sim-chart-box" aria-label="Unit economics breakdown">
+          <div class="sim-chart-head">
+            <span class="sim-chart-title">Per-Customer Unit Economics</span>
+            <div class="sim-legend">
+              <span><i style="background:#5a6578"></i>Product cost</span>
+              <span><i style="background:#b47b22"></i>CAC</span>
+              <span><i style="background:#17724d"></i>Net margin / unit</span>
+            </div>
+          </div>
+          <div class="ue-track" id="ueTrack"></div>
+          <div class="ue-meta" id="ueMeta"></div>
+        </div>
+
+        <strong class="sim-subhead">Classroom Leaderboard</strong>
+        <div class="adm-table-wrap">
+          <table class="sim-table">
+            <thead><tr><th>Rank &amp; Team</th><th>Segment</th><th>Channel</th><th>Budget</th><th>Customers</th><th>Net contribution</th></tr></thead>
+            <tbody id="teamBoard"><tr><td colspan="6" class="empty">No teams recorded yet. Adjust parameters and click “Record on leaderboard”.</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="sim-prompt">
+          <strong>Ask the class:</strong> Why did this segment &amp; channel produce that profit? Is the largest customer volume always the most profitable strategy?
+        </div>
+      </div>
+    </div>
+
+    <!-- Sim 2: Break-Even -->
+    <div class="sim-grid hidden" id="simBe">
+      <div class="sim-card">
+        <div class="sim-card-title">Cost–volume–profit levers</div>
+        <div class="sim-field">
+          <label><span>Selling price / unit</span><strong id="bePriceVal">₹1,200</strong></label>
+          <input class="sim-range" id="bePrice" type="range" min="300" max="5000" step="50" value="1200" />
+        </div>
+        <div class="sim-field">
+          <label><span>Variable cost / unit</span><strong id="beVcVal">₹700</strong></label>
+          <input class="sim-range" id="beVc" type="range" min="100" max="4000" step="50" value="700" />
+        </div>
+        <div class="sim-field">
+          <label><span>Fixed costs / month</span><strong id="beFcVal">₹2,50,000</strong></label>
+          <input class="sim-range" id="beFc" type="range" min="50000" max="1000000" step="25000" value="250000" />
+        </div>
+        <div class="sim-field">
+          <label><span>Expected sales (units)</span><strong id="beVolVal">700 units</strong></label>
+          <input class="sim-range" id="beVol" type="range" min="50" max="2500" step="50" value="700" />
+        </div>
+      </div>
+
+      <div class="sim-card">
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Contribution / unit</div><div class="kpi-val" id="beMargin">₹500</div></div>
+          <div class="kpi-box"><div class="kpi-label">Break-even point</div><div class="kpi-val" id="beUnits">500 units</div></div>
+          <div class="kpi-box"><div class="kpi-label">Revenue</div><div class="kpi-val" id="beRev">₹8,40,000</div></div>
+          <div class="kpi-box"><div class="kpi-label">Profit / loss</div><div class="kpi-val pos" id="beProfit">₹1,00,000</div></div>
+        </div>
+
+        <div class="sim-chart-box">
+          <div class="sim-chart-head">
+            <span class="sim-chart-title">Live CVP Break-Even Diagram</span>
+            <div class="sim-legend">
+              <span><i style="background:#17724d"></i>Total Revenue</span>
+              <span><i style="background:#b42318"></i>Total Cost</span>
+              <span><i style="background:#b47b22"></i>Expected Volume</span>
+            </div>
+          </div>
+          <svg id="cvpSvg" viewBox="0 0 560 215" style="width:100%;height:auto;display:block" aria-label="Cost Volume Profit Break-Even Chart"></svg>
+        </div>
+
+        <div class="sim-prompt">
+          <strong>Ask the class:</strong> If a competitor forces a 10% price cut, how many extra units must the firm sell just to break even?
+        </div>
+      </div>
+    </div>
+
+    <!-- Sim 3: Matrices in manufacturing -->
+    <div class="sim-grid hidden" id="simMx">
+      <div class="sim-card">
+        <div class="sim-card-title">Production &amp; input matrix</div>
+        <div class="sim-field">
+          <label><span>Units of product A</span><strong id="mxAVal">100</strong></label>
+          <input class="sim-range" id="mxA" type="range" min="0" max="500" step="10" value="100" />
+        </div>
+        <div class="sim-field">
+          <label><span>Units of product B</span><strong id="mxBVal">150</strong></label>
+          <input class="sim-range" id="mxB" type="range" min="0" max="500" step="10" value="150" />
+        </div>
+        <strong class="sim-subhead">Material per unit (kg)</strong>
+        <span class="field-hint" style="margin-top:0;margin-bottom:8px">Edit any matrix cell to test sensitivity.</span>
+        <table class="sim-table">
+          <thead><tr><th>Material</th><th>Product A</th><th>Product B</th><th>In stock (kg)</th><th>₹ / kg</th></tr></thead>
+          <tbody>
+            <tr><td>Steel</td><td><input class="mx-input" id="mxSA" type="number" min="0" step="0.5" value="2" aria-label="Steel per unit of A" /></td><td><input class="mx-input" id="mxSB" type="number" min="0" step="0.5" value="3" aria-label="Steel per unit of B" /></td><td><input class="mx-input" id="mxSStock" type="number" min="0" step="10" value="800" aria-label="Steel in stock" /></td><td><input class="mx-input" id="mxSPrice" type="number" min="0" step="5" value="60" aria-label="Steel price per kg" /></td></tr>
+            <tr><td>Plastic</td><td><input class="mx-input" id="mxPA" type="number" min="0" step="0.5" value="1" aria-label="Plastic per unit of A" /></td><td><input class="mx-input" id="mxPB" type="number" min="0" step="0.5" value="2" aria-label="Plastic per unit of B" /></td><td><input class="mx-input" id="mxPStock" type="number" min="0" step="10" value="350" aria-label="Plastic in stock" /></td><td><input class="mx-input" id="mxPPrice" type="number" min="0" step="5" value="90" aria-label="Plastic price per kg" /></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sim-card">
+        <div class="mx-work" id="mxWork"></div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Steel needed</div><div class="kpi-val" id="mxSteel">650 kg</div></div>
+          <div class="kpi-box"><div class="kpi-label">Plastic needed</div><div class="kpi-val" id="mxPlastic">400 kg</div></div>
+          <div class="kpi-box"><div class="kpi-label">Material cost</div><div class="kpi-val" id="mxCost">₹0</div></div>
+          <div class="kpi-box"><div class="kpi-label">To buy (shortfall)</div><div class="kpi-val" id="mxShort">–</div></div>
+        </div>
+
+        <div class="sim-chart-box">
+          <div class="sim-chart-head">
+            <span class="sim-chart-title">Warehouse Stock Utilization</span>
+            <span class="sim-legend"><span><i style="background:var(--ink)"></i>In-stock limit</span></span>
+          </div>
+          <div class="stock-gauges" id="mxGauges"></div>
+        </div>
+
+        <div class="sim-prompt">
+          <strong>Ask the class:</strong> Which material runs out first? If steel prices rise 20%, which mix of A and B keeps material cost lowest for the same 250 units? How would a purchase manager use this matrix every month?
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const formatINR = (n) => "₹" + Number(n).toLocaleString("en-IN");
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Projector toggle
+      const projBtn = document.getElementById("simProjectorBtn");
+      if (projBtn) {
+        projBtn.addEventListener("click", () => {
+          const on = !document.body.classList.contains("sim-projector");
+          document.body.classList.toggle("sim-projector", on);
+          projBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          projBtn.textContent = on ? "Standard view" : "Projector view";
+        });
+      }
+
+      document.querySelectorAll(".sim-tab").forEach((t) => {
+        t.addEventListener("click", () => {
+          document.querySelectorAll(".sim-tab").forEach((x) => x.classList.remove("active"));
+          t.classList.add("active");
+          document.getElementById("simSeg").classList.toggle("hidden", t.dataset.sim !== "seg");
+          document.getElementById("simBe").classList.toggle("hidden", t.dataset.sim !== "be");
+          document.getElementById("simMx").classList.toggle("hidden", t.dataset.sim !== "mx");
+        });
+      });
+
+      // Sim 3: Matrices
+      (function () {
+        const $ = (id) => document.getElementById(id);
+        const n = (id) => Math.max(0, Number($(id).value) || 0);
+        const num = (v) => Number(v.toFixed(2)).toLocaleString("en-IN");
+        function updateMx() {
+          const a = n("mxA"), b = n("mxB");
+          $("mxAVal").textContent = num(a);
+          $("mxBVal").textContent = num(b);
+          const M = [[n("mxSA"), n("mxSB")], [n("mxPA"), n("mxPB")]];
+          const steel = M[0][0] * a + M[0][1] * b;
+          const plastic = M[1][0] * a + M[1][1] * b;
+          const sStock = n("mxSStock"), pStock = n("mxPStock");
+          const cost = steel * n("mxSPrice") + plastic * n("mxPPrice");
+          const shortS = Math.max(0, steel - sStock);
+          const shortP = Math.max(0, plastic - pStock);
+          $("mxWork").innerHTML =
+            `│ ${String(M[0][0]).padStart(4)}  ${String(M[0][1]).padStart(4)} │   │ ${String(a).padStart(4)} │   │ <span class="eq">${num(steel)}</span> │  steel (kg)\n` +
+            `│ ${String(M[1][0]).padStart(4)}  ${String(M[1][1]).padStart(4)} │ × │ ${String(b).padStart(4)} │ = │ <span class="eq">${num(plastic)}</span> │  plastic (kg)\n\n` +
+            `Steel   = ${M[0][0]} × ${a} + ${M[0][1]} × ${b} = <span class="eq">${num(steel)} kg</span>\n` +
+            `Plastic = ${M[1][0]} × ${a} + ${M[1][1]} × ${b} = <span class="eq">${num(plastic)} kg</span>`;
+          $("mxSteel").textContent = num(steel) + " kg";
+          $("mxPlastic").textContent = num(plastic) + " kg";
+          $("mxCost").textContent = formatINR(Math.round(cost));
+          const sh = $("mxShort");
+          if (shortS || shortP) {
+            sh.textContent = [shortS ? `Steel ${num(shortS)} kg` : "", shortP ? `Plastic ${num(shortP)} kg` : ""].filter(Boolean).join(" · ");
+            sh.className = "kpi-val neg";
+          } else {
+            sh.textContent = "None";
+            sh.className = "kpi-val pos";
+          }
+
+          // Render stock capacity bars
+          const renderGauge = (label, req, stock) => {
+            const cap = Math.max(req, stock, 1) * 1.12;
+            const fillPct = Math.min(100, (req / cap) * 100).toFixed(1);
+            const markPct = Math.min(100, (stock / cap) * 100).toFixed(1);
+            const over = req > stock;
+            return `<div>
+              <div class="stock-row-head"><span>${label}</span><span>${num(req)} / ${num(stock)} kg ${over ? "· SHORTFALL" : "· OK"}</span></div>
+              <div class="stock-bar-wrap">
+                <div class="stock-bar-fill ${over ? "is-over" : ""}" style="width:${fillPct}%"></div>
+                <span class="stock-marker" style="left:${markPct}%" title="Stock limit: ${num(stock)} kg"></span>
+              </div>
+            </div>`;
+          };
+          $("mxGauges").innerHTML = renderGauge("Steel", steel, sStock) + renderGauge("Plastic", plastic, pStock);
+        }
+        ["mxA", "mxB", "mxSA", "mxSB", "mxPA", "mxPB", "mxSStock", "mxPStock", "mxSPrice", "mxPPrice"].forEach((id) =>
+          $(id).addEventListener("input", updateMx));
+        updateMx();
+      })();
+
+      // Sim 1: Market Segmentation
+      const SEGMENTS = {
+        students: { label: "Students", price: 500, cost: 300, cac: { social: 180, retail: 400, digital: 260 } },
+        professionals: { label: "Professionals", price: 1500, cost: 800, cac: { social: 650, retail: 900, digital: 450 } },
+        premium: { label: "Premium", price: 3000, cost: 1600, cac: { social: 1600, retail: 1000, digital: 1200 } },
+      };
+      const CHANNELS = { social: "Social Media", retail: "Retail", digital: "Digital Ads" };
+      const segSelect = document.getElementById("segSelect");
+      const chanSelect = document.getElementById("chanSelect");
+      const budgetRange = document.getElementById("budgetRange");
+      const teamBoard = document.getElementById("teamBoard");
+      let runs = [];
+
+      function updateSeg() {
+        const s = SEGMENTS[segSelect.value];
+        const cac = s.cac[chanSelect.value];
+        const budget = Number(budgetRange.value);
+        const customers = Math.floor(budget / cac);
+        const revenue = customers * s.price;
+        const net = customers * (s.price - s.cost) - budget;
+        const unitNet = s.price - s.cost - cac;
+
+        document.getElementById("budgetVal").textContent = formatINR(budget);
+        document.getElementById("kpiCac").textContent = formatINR(cac);
+        document.getElementById("kpiCust").textContent = customers.toLocaleString("en-IN");
+        document.getElementById("kpiRev").textContent = formatINR(revenue);
+        const pEl = document.getElementById("kpiProfit");
+        pEl.textContent = formatINR(net);
+        pEl.className = `kpi-val ${net >= 0 ? "pos" : "neg"}`;
+
+        // Unit Economics visual bar (hide inline label when segment < 12% wide so text never clips)
+        const totalOut = Math.max(s.price, s.cost + cac, 1);
+        const costPct = (s.cost / totalOut) * 100;
+        const cacPct = (cac / totalOut) * 100;
+        const netPct = unitNet > 0 ? (unitNet / totalOut) * 100 : 0;
+        document.getElementById("ueTrack").innerHTML =
+          `<div class="ue-seg" style="width:${costPct.toFixed(1)}%;background:#475569" title="Product cost: ${formatINR(s.cost)}">${costPct >= 12 ? formatINR(s.cost) : ""}</div>` +
+          `<div class="ue-seg" style="width:${cacPct.toFixed(1)}%;background:${unitNet >= 0 ? "#b45309" : "#dc2626"}" title="CAC: ${formatINR(cac)}">${cacPct >= 12 ? formatINR(cac) : ""}</div>` +
+          (unitNet > 0 ? `<div class="ue-seg" style="width:${netPct.toFixed(1)}%;background:#15803d" title="Net unit profit: +${formatINR(unitNet)}">${netPct >= 12 ? "+" + formatINR(unitNet) : ""}</div>` : "");
+        document.getElementById("ueMeta").innerHTML =
+          `<span>Selling price: <strong>${formatINR(s.price)}</strong></span>` +
+          `<span style="color:${unitNet >= 0 ? "var(--emerald)" : "var(--danger)"};font-weight:600">${unitNet >= 0 ? "Net margin per customer: +" + formatINR(unitNet) : "Unit loss per customer: " + formatINR(unitNet)}</span>`;
+
+        return { team: document.getElementById("teamName").value.trim() || "Team", segment: s.label, channel: CHANNELS[chanSelect.value], budget, customers, net };
+      }
+
+      [segSelect, chanSelect, budgetRange].forEach((el) => el.addEventListener("input", updateSeg));
+      updateSeg();
+
+      document.getElementById("recordTeamBtn").addEventListener("click", () => {
+        const r = updateSeg();
+        runs.push(r);
+        runs.sort((a, b) => b.net - a.net);
+        teamBoard.innerHTML = runs.map((x, idx) => `
+          <tr>
+            <td><strong>#${idx + 1} · ${esc(x.team)}</strong></td>
+            <td>${esc(x.segment)}</td>
+            <td>${esc(x.channel)}</td>
+            <td>${formatINR(x.budget)}</td>
+            <td>${x.customers.toLocaleString("en-IN")}</td>
+            <td style="font-weight:700;font-family:var(--font-mono);color:${x.net >= 0 ? "var(--emerald)" : "var(--danger)"};">${formatINR(x.net)}</td>
+          </tr>
+        `).join("");
+      });
+
+      // Sim 2: Break-Even + Live CVP Chart
+      const bePrice = document.getElementById("bePrice");
+      const beVc = document.getElementById("beVc");
+      const beFc = document.getElementById("beFc");
+      const beVol = document.getElementById("beVol");
+      const cvpSvg = document.getElementById("cvpSvg");
+
+      function updateBe() {
+        const p = Number(bePrice.value), vc = Number(beVc.value), fc = Number(beFc.value), vol = Number(beVol.value);
+        const cm = p - vc;
+        const bep = cm > 0 ? Math.ceil(fc / cm) : "N/A";
+        const rev = p * vol;
+        const profit = cm * vol - fc;
+
+        document.getElementById("bePriceVal").textContent = formatINR(p);
+        document.getElementById("beVcVal").textContent = formatINR(vc);
+        document.getElementById("beFcVal").textContent = formatINR(fc);
+        document.getElementById("beVolVal").textContent = `${vol.toLocaleString("en-IN")} units`;
+        document.getElementById("beMargin").textContent = formatINR(cm);
+        document.getElementById("beUnits").textContent = typeof bep === "number" ? `${bep.toLocaleString("en-IN")} units` : bep;
+        document.getElementById("beRev").textContent = formatINR(rev);
+        const pEl = document.getElementById("beProfit");
+        pEl.textContent = formatINR(profit);
+        pEl.className = `kpi-val ${profit >= 0 ? "pos" : "neg"}`;
+
+        // Draw SVG CVP Chart
+        if (cvpSvg) {
+          const W = 560, H = 215, padL = 56, padR = 20, padT = 16, padB = 30;
+          const cw = W - padL - padR, ch = H - padT - padB;
+          const maxQ = Math.max(vol * 1.4, typeof bep === "number" && bep < 5000 ? bep * 1.45 : 1500, 500);
+          const maxY = Math.max(p * maxQ, fc + vc * maxQ, fc * 1.3, 1);
+          const x = (q) => (padL + (q / maxQ) * cw).toFixed(1);
+          const y = (val) => (padT + ch - (val / maxY) * ch).toFixed(1);
+
+          const x0 = x(0), xEnd = x(maxQ);
+          const y0 = y(0), yFc = y(fc);
+          const yRevEnd = y(p * maxQ), yTcEnd = y(fc + vc * maxQ);
+          const xVol = x(vol), yVolRev = y(rev), yVolTc = y(fc + vc * vol);
+
+          let zones = "";
+          let bepMark = "";
+          if (typeof bep === "number" && bep <= maxQ) {
+            const xb = x(bep), yb = y(p * bep);
+            const labelTxt = `BEP: ${bep.toLocaleString("en-IN")}`;
+            const pillW = Math.max(68, labelTxt.length * 6.8 + 12);
+            const lx = Math.max(padL + 6, Math.min(W - pillW - 8, Number(xb) - pillW / 2));
+            const ly = Number(yb) > 48 ? Number(yb) - 28 : Number(yb) + 12;
+            zones =
+              `<polygon points="${x0},${y0} ${x0},${yFc} ${xb},${yb}" fill="rgba(220,38,38,0.10)"/>` +
+              `<polygon points="${xb},${yb} ${xEnd},${yRevEnd} ${xEnd},${yTcEnd}" fill="rgba(22,163,74,0.13)"/>`;
+            bepMark =
+              `<circle cx="${xb}" cy="${yb}" r="5.5" fill="var(--bg-ffffff, #fff)" stroke="#1b6ef3" stroke-width="2.4"/>` +
+              `<rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${pillW.toFixed(1)}" height="18" rx="6" fill="var(--bg-ffffff, #ffffff)" stroke="#1b6ef3" stroke-width="1.3"/>` +
+              `<text x="${(lx + pillW / 2).toFixed(1)}" y="${(ly + 12.5).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">${labelTxt}</text>`;
+          }
+
+          cvpSvg.innerHTML =
+            `<line x1="${padL}" y1="${y0}" x2="${xEnd}" y2="${y0}" stroke="var(--bd-cfc6b6, #cbc3b3)" stroke-width="1.2"/>` +
+            `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${y0}" stroke="var(--bd-cfc6b6, #cbc3b3)" stroke-width="1.2"/>` +
+            `<line x1="${padL}" y1="${yFc}" x2="${xEnd}" y2="${yFc}" stroke="#9aa3b2" stroke-width="1" stroke-dasharray="4 4"/>` +
+            zones +
+            `<line x1="${xVol}" y1="${padT}" x2="${xVol}" y2="${y0}" stroke="#b47b22" stroke-width="1.6" stroke-dasharray="3 3"/>` +
+            `<line x1="${x0}" y1="${yFc}" x2="${xEnd}" y2="${yTcEnd}" stroke="#b42318" stroke-width="2.2" stroke-linecap="round"/>` +
+            `<line x1="${x0}" y1="${y0}" x2="${xEnd}" y2="${yRevEnd}" stroke="#17724d" stroke-width="2.4" stroke-linecap="round"/>` +
+            `<circle cx="${xVol}" cy="${yVolRev}" r="4" fill="#17724d"/>` +
+            `<circle cx="${xVol}" cy="${yVolTc}" r="4" fill="#b42318"/>` +
+            bepMark +
+            `<text x="${padL - 6}" y="${Number(yFc) + 4}" text-anchor="end" fill="var(--ink-muted, #656e80)" font-size="10" font-family="JetBrains Mono, monospace">FC</text>` +
+            `<text x="${xVol}" y="${H - 9}" text-anchor="middle" fill="var(--fg-92400e, #8c5d12)" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Q=${vol}</text>`;
+        }
+      }
+
+      [bePrice, beVc, beFc, beVol].forEach((el) => el.addEventListener("input", updateBe));
+      updateBe();
+    })();
+  </script>
+</body>
+</html>

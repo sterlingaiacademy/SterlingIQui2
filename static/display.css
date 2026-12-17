@@ -1,0 +1,303 @@
+/* =====================================================================
+   DISPLAY — dark colours, the display menu and the background doodles
+   ===================================================================== */
+
+/* ---- Dark colours ----
+   Every light surface, border, shadow and dark text colour in the stylesheets is written as
+   var(--bg-ffffff, #ffffff): the name is the role plus the light value, and the light value is the
+   fallback, so light mode needs nothing from this file. Dark mode sets the names here.
+   Roles: bg surface, bd border, sh shadow, fg text and icons; a trailing number is the opacity in %.
+   For a new colour, write it the same way and add its dark value below. */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ink-keep: 52%;          /* accent-coloured text is mixed towards white by the rest */
+    --ink-fill: #39455d;      /* solid ink backgrounds (toasts, markers) */
+    --bd-1a2234-14: rgba(255, 255, 255, 0.196);
+    --bd-86efac: #055f34;
+    --bd-93c5fd: #2c649e;
+    --bd-9fd6c8: #036959;
+    --bd-a9dcc3: #066446;
+    --bd-b4aa97: #5c6678;
+    --bd-b5e0d4: #0c5c4d;
+    --bd-b9c1cf: #54627b;
+    --bd-bfdbfe: #274d79;
+    --bd-bfe5d4: #165640;
+    --bd-c4cbe0: #4c5676;
+    --bd-cfc5ae: #464f61;
+    --bd-cfc6b6: #454e60;
+    --bd-d8b4fe: #6c4a8d;
+    --bd-dde3ea: #30394a;
+    --bd-e3dccf: #343d4e;
+    --bd-e3dcd0: #343d4e;
+    --bd-e5d5b5: #5f4916;
+    --bd-e5dec9: #333c4d;
+    --bd-e5ded2: #333c4d;
+    --bd-e8e4dc-70: rgba(47, 56, 72, 0.7);
+    --bd-eee8dc: #2c3545;
+    --bd-eef0f5: #262f3f;
+    --bd-f0b8ae: #8a4339;
+    --bd-f1dcae: #594200;
+    --bd-f1dfb5: #564100;
+    --bd-f2c97d: #6d4d00;
+    --bd-f4c7c2: #763d39;
+    --bd-f5d08a: #664800;
+    --bd-f6cfc8: #6c3a33;
+    --bd-fca5a5: #974548;
+    --bd-fcd34d: #5d4a01;
+    --bd-fdba74: #804b00;
+    --bd-ffffff: #1c2434;
+    --bg-101828-4: rgba(255, 255, 255, 0.056);
+    --bg-1a2234-14: rgba(255, 255, 255, 0.196);
+    --bg-1a2234-4: rgba(255, 255, 255, 0.063);
+    --bg-1a2234-6: rgba(255, 255, 255, 0.077);
+    --bg-1a2234-7: rgba(255, 255, 255, 0.098);
+    --bg-c3ccd7: #334457;
+    --bg-dbeafe: #203551;
+    --bg-dcfce7: #16382a;
+    --bg-e1e4ea: #171e2c;
+    --bg-e3e6ec: #171e2c;
+    --bg-e8e1d4: #171e2c;
+    --bg-e8f0ff: #253148;
+    --bg-e8f6ef: #1c362b;
+    --bg-e8f6f0: #1b362c;
+    --bg-e9edf3: #171e2c;
+    --bg-e9fbf0: #173526;
+    --bg-eae5d9: #171e2c;
+    --bg-eaf2ff: #243045;
+    --bg-ebe5d8: #171e2c;
+    --bg-ebe5da: #171e2c;
+    --bg-ebf3ff: #233044;
+    --bg-eef0f4: #171e2c;
+    --bg-eef1f6: #171e2c;
+    --bg-eef5ff: #233041;
+    --bg-eff6ff: #222f40;
+    --bg-f1f4f8: #131926;
+    --bg-f2ece0: #171e2c;
+    --bg-f3e8ff: #3a2a49;
+    --bg-f3ead6: #3f3110;
+    --bg-f3ebfd: #372b45;
+    --bg-f3efe5: #171e2c;
+    --bg-f4efe4: #171e2c;
+    --bg-f4efe4-45: rgba(23, 30, 44, 0.45);
+    --bg-f4f0e6: #171e2c;
+    --bg-f5f1e8: #171e2c;
+    --bg-f6eeff: #362a43;
+    --bg-f6f3ec-0: rgba(23, 30, 44, 0);
+    --bg-f6f3ec-94: rgba(23, 30, 44, 0.94);
+    --bg-f6f7fb: #131926;
+    --bg-f8f5ed: #131926;
+    --bg-f8fbff: #1d2535;
+    --bg-f9f6ef: #131926;
+    --bg-faf6ec: #131926;
+    --bg-faf7f0: #131926;
+    --bg-faf7f0-90: rgba(19, 25, 38, 0.9);
+    --bg-faf8f2: #131926;
+    --bg-fafbfc: #1d2535;
+    --bg-fdecec: #432829;
+    --bg-fdf6e7: #382c12;
+    --bg-fdfbf6: #1d2535;
+    --bg-fef2f2: #3e2828;
+    --bg-fef3c7: #3d3212;
+    --bg-fef3c7-25: rgba(251, 191, 36, 0.05);
+    --bg-fef3c7-80: rgba(251, 191, 36, 0.16);
+    --bg-fef3f2: #3d2826;
+    --bg-fef4f2: #3c2824;
+    --bg-fef6e2: #382c0b;
+    --bg-fef7e6: #372c10;
+    --bg-fff1e6: #3f2a18;
+    --bg-fff3eb: #3b2619;
+    --bg-fff8eb: #332a14;
+    --bg-fffaeb: #342c12;
+    --bg-fffbeb: #332c10;
+    --bg-fffcf4: #1d2535;
+    --bg-fffcf5: #1d2535;
+    --bg-fffdf5: #1d2535;
+    --bg-fffdf7: #1d2535;
+    --bg-fffdf8: #1d2535;
+    --bg-fffdf9: #1d2535;
+    --bg-fffefb: #1d2535;
+    --bg-ffffff: #1d2535;
+    --bg-ffffff-60: rgba(29, 37, 53, 0.6);
+    --bg-ffffff-70: rgba(29, 37, 53, 0.7);
+    --bg-ffffff-72: rgba(29, 37, 53, 0.72);
+    --bg-ffffff-75: rgba(29, 37, 53, 0.75);
+    --bg-ffffff-78: rgba(29, 37, 53, 0.78);
+    --bg-ffffff-85: rgba(29, 37, 53, 0.85);
+    --fg-0b5e43: #a0d5bd;
+    --fg-0b6b59: #96d1c0;
+    --fg-0d6b4f: #97d2b9;
+    --fg-104bb3: #a6c6ff;
+    --fg-111827-8: rgba(229, 237, 250, 0.08);
+    --fg-117a37: #8fd19b;
+    --fg-18212d: #dfe6f3;
+    --fg-1a2234: #dde4f2;
+    --fg-1f4e9a: #a6c8ff;
+    --fg-3d485e: #c0c7d5;
+    --fg-3d6fc2: #92bbfe;
+    --fg-3f4a59: #bfc7d4;
+    --fg-5b667b: #acb3c0;
+    --fg-667183: #a5acb9;
+    --fg-6b21a8: #d4b6fe;
+    --fg-6b6b76: #bbbbc4;
+    --fg-7a4d06: #e3bc90;
+    --fg-7a4f05: #e1bc8f;
+    --fg-8c96ab: #8e94a1;
+    --fg-92400e: #f5b08f;
+    --fg-93370d: #fcae91;
+    --fg-9aa2b1: #878d9a;
+    --fg-b42318: #ffa495;
+    --fg-b45309: #f2a47a;
+    --fg-b54708: #faa17d;
+    --fg-b84106: #fe9f7d;
+    --fg-c25447: #f39b8e;
+    --fg-d97706: #eca165;
+    --sh-93c5fd: #0b3965;
+    --sh-b8d3ff: #1b3765;
+    --sh-bbf7d0: #004424;
+    --sh-bfdbfe: #1a395d;
+    --sh-c5dcff: #20385c;
+    --sh-cfc5ae: #0b101a;
+    --sh-d6ccb8: #0b101a;
+    --sh-dcd4c4: #0b101a;
+    --sh-ddd4c3: #0b101a;
+    --sh-e6be70: #4a3400;
+    --sh-e9d5ff: #422c57;
+    --sh-ebe4d7: #0b101a;
+    --sh-fca5a5: #5e2024;
+    --sh-fed7aa: #503000;
+    --sh-fff3d6: #433615;
+    --sh-ffffff: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Maths demos paint dark lines on cream: flip the brightness and keep the hues. */
+@media screen {
+  html[data-theme="dark"] .visual-canvas-wrap canvas { filter: invert(0.9) hue-rotate(180deg); }
+  html[data-theme="dark"] .ex-mini { --bg-ffffff-85: rgba(255, 255, 255, 0.85); }   /* slide theme thumbnails */
+}
+
+/* Deck design swatches are dark themselves: give them an edge. */
+@media screen {
+  html[data-theme="dark"] .sd-sw input:not(:checked) + .sd-mini { box-shadow: 0 0 0 1px var(--ink-faint); }
+}
+
+/* Letterhead previews show a printed page, so they stay white paper. */
+@media screen {
+  html[data-theme="dark"] :is(.lh-paper, .ex-page, .ex-slide-logo) {
+    color-scheme: light;
+    --surface: #fff; --ink: #1a2234; --ink-muted: #5b667b; --border: #e3dcd0; --border-strong: #cfc6b6;
+    --bg-ffffff: #fff; --bg-eef0f4: #eef0f4; --bg-e3e6ec: #e3e6ec; --fg-1f4e9a: #1f4e9a;
+    --bg-e1e4ea: #e1e4ea; --fg-111827-8: rgba(17, 24, 39, 0.08);
+  }
+}
+
+/* Top-bar page buttons rely on a light shadow for their edge, which dark mode does not have. */
+@media screen {
+  html[data-theme="dark"] .site-page-actions > :is(button, a) { border: 1.5px solid var(--border-strong); }
+}
+
+@media (max-width: 400px) { .app-explore-pill { white-space: normal; max-width: 100%; } }
+
+/* ---- Display menu (top bar) ---- */
+.site-display { position: relative; flex: none; }
+.site-display-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: 800 15px/1 var(--font-sans);
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 var(--card-lip);
+}
+.site-display-btn:hover,
+.site-display-btn[aria-expanded="true"] { border-color: var(--navy); }
+.site-display-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.site-display .site-dropdown {
+  left: auto;
+  right: 0;
+  top: calc(100% + 10px);
+  bottom: auto;
+  width: 248px;
+  padding: 14px;
+}
+.display-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.display-set + .display-set { margin-top: 14px; }
+.display-set legend { padding: 0; margin-bottom: 7px; font: 800 12.5px/1 var(--font-sans); color: var(--ink-muted); }
+.display-opts {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--surface-well);
+  box-shadow: var(--well-inset);
+}
+.display-opts label { flex: 1; position: relative; cursor: pointer; }
+.display-opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.display-opts span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: 10px;
+  font: 700 13px/1 var(--font-sans);
+  color: var(--ink-soft);
+}
+.display-opts input:checked + span { background: var(--navy); color: #fff; box-shadow: 0 2px 0 var(--navy-lip); }
+.display-opts input:focus-visible + span { box-shadow: var(--ring); }
+.display-opts label:hover input:not(:checked) + span { color: var(--ink); }
+
+/* ---- Background doodles: a few classroom line drawings in the corners of the page ---- */
+.site-doodles {
+  position: absolute;   /* on the first screen only: they scroll away, so they never sit behind later text */
+  z-index: -1;
+  inset: var(--topbar-h) 0 auto var(--side-w);
+  height: calc(100vh / var(--ui-size, 1) - var(--topbar-h));
+  overflow: hidden;
+  pointer-events: none;
+}
+html.nav-rail body > .site-doodles { left: var(--side-rail); }
+.page-shell .site-doodles { left: 0; }   /* Math in Business: the menu is already outside its page box */
+.site-doodles svg {
+  position: absolute;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.3;
+}
+html[data-theme="dark"] .site-doodles svg { opacity: 0.36; }
+/* My Work, Manage college and My settings have titles and lists straight on the page: no drawings behind them */
+body:has(> .mw, > .adm, > .setup) .site-doodles { display: none; }
+.doodle-plane  { width: min(250px, 17%); right: 3%; top: 7%; color: var(--accent); animation: doodle-drift 9s ease-in-out infinite alternate; }
+.doodle-pencil { width: 92px; left: 3%; top: 16%; color: var(--gold); animation: doodle-tilt 7s ease-in-out infinite alternate; }
+.doodle-book   { width: 104px; right: 4%; bottom: 9%; color: #16a34a; animation: doodle-tilt 8s ease-in-out infinite alternate-reverse; }
+.doodle-grade  { width: 84px; left: 4%; bottom: 13%; color: #9333ea; animation: doodle-drift 8s ease-in-out infinite alternate-reverse; }
+.doodle-star   { width: 30px; left: 15%; top: 8%; color: var(--accent); }
+@keyframes doodle-drift { to { transform: translate(-10px, 9px) rotate(-2deg); } }
+@keyframes doodle-tilt  { to { transform: rotate(7deg) translateY(-5px); } }
+
+@media (max-width: 900px) {
+  .site-doodles, html.nav-rail body > .site-doodles { left: 0; }
+}
+@media (max-width: 640px) {
+  .site-display-btn { width: 34px; height: 34px; font-size: 13.5px; }
+  .doodle-plane { width: 130px; right: -14px; top: 3%; }
+  .doodle-pencil { width: 46px; left: 8px; top: 5%; }
+  /* cards fill a phone screen, so only the open space at the top of Home gets drawings */
+  .doodle-book, .doodle-grade, .doodle-star, body:not([data-cat=""]) .site-doodles { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-doodles svg { animation: none; }
+}
+@media print {
+  html { zoom: 1 !important; }
+  .site-doodles, .site-display { display: none; }
+}

@@ -1,0 +1,57 @@
+{% extends "auth/_base.html" %}
+{% from "auth/_widgets.html" import method_tabs, phone_input, password_pair, otp_input %}
+{% block title %}Forgot password{% endblock %}
+{% block content %}
+{% if sent %}
+  <div class="auth-icon" aria-hidden="true">✉</div>
+  <h1 class="auth-title">Check your email</h1>
+  {% if send_failed %}
+    <div class="auth-alert auth-alert-error" role="alert">We couldn't send the email just now. Please try again in a few minutes{% if channels.phone %}, or reset with your mobile number{% endif %}.</div>
+  {% else %}
+    <p class="auth-sub">If <strong>{{ email }}</strong> has a STERLING IQ account, we've sent a link to choose a new password. It works for 1 hour.</p>
+    <p class="auth-note">Nothing arrived after a few minutes? Check your spam folder, or try again.</p>
+  {% endif %}
+  <p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+
+{% elif pending %}
+  <h1 class="auth-title">Enter your code</h1>
+  <p class="auth-sub">If <strong>{{ pending_masked }}</strong> has an account, we've sent it a 6-digit code by SMS. Enter it with your new password.</p>
+  <form method="post" action="{{ url_for('auth.reset_phone_verify') }}" class="auth-form" data-once novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {{ otp_input(errors.otp) }}
+    {{ password_pair(errors, label="New password") }}
+    <button type="submit" class="auth-btn" data-busy="Saving…">Save new password</button>
+  </form>
+  <div class="auth-otp-actions">
+    <form method="post" action="{{ url_for('auth.reset_phone_resend') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="auth-link-btn" data-countdown="{{ resend_in }}">Send the code again</button>
+    </form>
+    <a class="auth-link-btn" href="{{ url_for('auth.forgot_password', method='email') }}">Use email instead</a>
+  </div>
+
+{% else %}
+  <h1 class="auth-title">Forgot your password?</h1>
+  <p class="auth-sub">No problem. We'll help you choose a new one.</p>
+  {{ method_tabs(method, url_for('auth.forgot_password'), "Reset with") }}
+
+  <form method="post" action="{{ url_for('auth.forgot_password') }}" class="auth-form" data-once data-method-panel="email" {% if method != 'email' %}hidden{% endif %} novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="auth-field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@college.edu.in" {% if method == 'email' %}autofocus{% endif %} />
+      <span class="auth-help">We'll email you a reset link.</span>
+    </div>
+    <button type="submit" class="auth-btn" data-busy="Sending…">Send reset link</button>
+  </form>
+
+  <form method="post" action="{{ url_for('auth.reset_phone_send') }}" class="auth-form" data-once data-method-panel="phone" {% if method != 'phone' %}hidden{% endif %} novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {% if not channels.phone %}<div class="auth-alert auth-alert-info">Reset by SMS code is coming soon. For now, please ask your college admin to help you get back in.</div>{% endif %}
+    {{ phone_input(countries, form.country or countries[0].code, form.phone or '', errors.phone, autofocus=(method == 'phone'), id_prefix="fp-") }}
+    <button type="submit" class="auth-btn" data-busy="Sending code…" {% if not channels.phone %}disabled{% endif %}>Send OTP</button>
+    <p class="auth-fine">We'll text a 6-digit code to the number on your account.</p>
+  </form>
+  <p class="auth-switch">Remembered it? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endif %}
+{% endblock %}

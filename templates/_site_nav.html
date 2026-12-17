@@ -1,0 +1,181 @@
+{#
+  Shared navigation for every page: the journey line at the bottom (Plan, Prepare, In class, Assess) with a picture
+  tray for each stop, and a small row of controls at the top. page_story(active) draws a page's own scene.
+#}
+{# "step" tools are the main path through a unit, in order. The others help at that stage and are drawn smaller. #}
+{% set NAV_GROUPS = [
+  {"id": "plan", "label": "Plan", "items": [
+    {"id": "syllabus", "step": 1, "href": "/syllabus", "title": "My Syllabus", "desc": "Units, topics and COs, reused by every tool"},
+    {"id": "references", "href": "/references", "title": "References", "desc": "Real papers and readings with citations"},
+  ]},
+  {"id": "prepare", "label": "Prepare", "items": [
+    {"id": "classpack", "step": 2, "href": "/class-pack", "title": "Class Pack", "desc": "Lesson plan, slides, script and quiz in one go"},
+    {"id": "ppt", "href": "/ppt-builder", "title": "Slides & Teaching Script", "desc": "A detailed deck you can refine by chatting"},
+    {"id": "platform", "href": "/platform", "title": "Teaching Assistant", "desc": "Case studies, activities, assignments, course plans"},
+  ]},
+  {"id": "inclass", "label": "In class", "items": [
+    {"id": "simulator", "step": 3, "href": "/simulator", "title": "Business Simulator", "desc": "Teams compete live on the projector"},
+    {"id": "explorer", "href": "/math-explorer", "title": "Math in Business", "desc": "Where a maths topic is used in real companies"},
+  ]},
+  {"id": "assess", "label": "Assess", "items": [
+    {"id": "cia", "step": 4, "href": "/cia-setter", "title": "Question Paper", "desc": "Internal test paper with answer key"},
+    {"id": "evaluator", "step": 5, "href": "/answer-evaluator", "title": "Mark Answer Sheets", "desc": "One student or the whole class"},
+    {"id": "feedback", "step": 6, "href": "/feedback-automation", "title": "Assignment Feedback", "desc": "Rubric comments, no marks"},
+    {"id": "rubric", "href": "/rubric-builder", "title": "Rubric Builder", "desc": "A marking rubric from an assignment brief"},
+  ]},
+] %}
+
+{% set ASSET_V = "2026121810" %}
+{% set NAV_ICONS = {
+  "syllabus": '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6"/>',
+  "references": '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  "rubric": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  "home": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  "classpack": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  "ppt": '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/>',
+  "platform": '<circle cx="12" cy="12" r="8.5"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5"/>',
+  "cia": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  "evaluator": '<path d="m9 12 2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/>',
+  "feedback": '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+  "simulator": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  "explorer": '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h3M9.5 7.5v3M13.5 9h2.5M8.2 14.5l2.6 2.6M10.8 14.5l-2.6 2.6M13.5 15.8h2.5"/>',
+  "mywork": '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+} %}
+{% macro nav_icon(name) -%}
+<svg class="site-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ NAV_ICONS[name] | safe }}</svg>
+{%- endmacro %}
+{# what comes after each tool; static/next_step.js uses it too. Feedback is the end of the path. #}
+{% set NEXT = {"syllabus": "classpack", "references": "classpack", "classpack": "simulator", "ppt": "simulator", "platform": "simulator", "simulator": "cia", "explorer": "cia", "cia": "evaluator", "evaluator": "feedback", "rubric": "feedback"} %}
+{% macro page_story(active) -%}
+<div class="page-story">
+  <span class="scene page-scene" aria-hidden="true"></span>
+  {% for group in NAV_GROUPS %}{% for item in group['items'] %}{% if item['id'] == NEXT.get(active) %}
+  <a class="page-next" href="{{ item['href'] }}" data-tool="{{ item['id'] }}" data-tip="{{ item['title'] }}"><span class="scene" data-scene="{{ item['id'] }}" aria-hidden="true"></span><span>Next: <b>{{ item['title'] }}</b></span></a>
+  {% endif %}{% endfor %}{% endfor %}
+</div>
+{%- endmacro %}
+{% macro site_nav(active) -%}
+{% set acct = sterling_account() %}
+{% set ns = namespace(section="", page="", cat="", icon="") %}
+{% for group in NAV_GROUPS %}{% for item in group['items'] %}{% if item['id'] == active %}{% set ns.section = group['label'] %}{% set ns.page = item['title'] %}{% set ns.cat = group['id'] %}{% set ns.icon = item['id'] %}{% endif %}{% endfor %}{% endfor %}
+{% if active == 'home' %}{% set ns.icon = 'home' %}{% elif active == 'mywork' %}{% set ns.icon = 'mywork' %}{% set ns.cat = 'work' %}{% endif %}
+{% if not ns.page %}{% set ns.page = {"home": "Home", "mywork": "My Work", "setup": "My settings", "admin": "Manage college", "platform-admin": "Platform admin"}.get(active, "") %}{% endif %}
+{# stylesheets before the sidebar markup, so nothing is drawn unstyled on a first visit #}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" />
+<link rel="stylesheet" href="{{ url_for('static', filename='scenes/scenes.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='design.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='site_nav.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='theme.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='ask_bar.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='glow.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='display.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='tutorial.css', v=ASSET_V) }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='paper.css', v=ASSET_V) }}" />
+<script src="{{ url_for('static', filename='display.js', v=ASSET_V) }}"></script>
+<script>try { if (localStorage.getItem("sq-motion") === "off") document.documentElement.classList.add("motion-off"); } catch (e) {}</script>
+<a class="skip-link" href="#content">Skip to the page</a>
+<aside class="site-nav" id="siteNav" aria-label="STERLING IQ">
+  <nav class="site-menu" aria-label="Main menu">
+    <span class="site-sheet" aria-hidden="true"></span>
+    <a class="site-link site-stop{% if active == 'home' %} is-here{% endif %}" data-cat="home" href="/" data-tip="Home"{% if active == 'home' %} aria-current="page"{% endif %}><span class="site-dot">{{ nav_icon("home") }}</span><span class="site-stop-name">Home</span></a>
+    {% for group in NAV_GROUPS %}
+    <div class="site-section" data-tool-group data-site-group data-cat="{{ group['id'] }}">
+      <button class="site-group-btn site-stop{% if group['id'] == ns.cat %} is-here{% endif %}" type="button" aria-expanded="false" aria-controls="tray-{{ group['id'] }}"><span class="site-dot">{{ nav_icon(group['items'][0]['id'] if group['id'] != 'assess' else 'evaluator') }}</span><span class="site-stop-name site-section-label">{{ group['label'] }}</span></button>
+      <div class="site-dropdown site-tray" id="tray-{{ group['id'] }}" hidden>
+        {% for item in group['items'] %}
+        <a class="site-link{% if not item.step %} is-extra{% endif %}{% if item['id'] == active %} is-active{% endif %}" data-tool="{{ item['id'] }}" href="{{ item['href'] }}" data-tip="{{ item['title'] }}" data-tip-desc="{{ item['desc'] }}" title="{{ item['desc'] }}"{% if item['id'] == active %} aria-current="page"{% endif %}><span class="scene" data-scene="{{ item['id'] }}" aria-hidden="true"></span>{{ nav_icon(item['id']) }}<span>{% if item.step %}<b class="step-no">{{ item.step }}</b>{% endif %}{{ item['title'] }}</span></a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <a class="site-link site-stop{% if active == 'mywork' %} is-here{% endif %}" data-cat="work" href="/my-work" data-tip="My Work" data-tip-desc="Everything you have made"{% if active == 'mywork' %} aria-current="page"{% endif %}><span class="site-dot">{{ nav_icon("mywork") }}</span><span class="site-stop-name">My Work</span></a>
+  </nav>
+</aside>
+<script>document.body.classList.add("has-line"); document.body.dataset.cat = "{{ ns.cat }}"; document.body.dataset.page = "{{ active }}";</script>
+<div class="site-topbar">
+  <a class="site-brand" href="/" aria-label="STERLING IQ home">
+    <img src="{{ url_for('static', filename='sterling-iq-shield.png', v=ASSET_V) }}" alt="" class="brand-shield" />
+    <span class="brand-name">Sterling <span class="brand-iq">IQ</span></span>
+  </a>
+  <div class="site-page-actions">{% if caller %}{{ caller() }}{% endif %}</div>
+  <button class="site-search" type="button" data-command-open aria-label="Search tools (Ctrl K)" title="Search tools (Ctrl K)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  </button>
+  <button class="tut-btn" type="button" data-tutorial="{{ active }}" aria-label="Tutorial: how to use this page" title="How to use this page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 4M12 17.3v.01"/></svg><span>Tutorial</span></button>
+  <div class="site-display" data-site-group>
+    <button class="site-group-btn site-display-btn" type="button" aria-expanded="false" aria-controls="site-menu-display" aria-label="Display: size and light or dark" title="Size and theme">Aa</button>
+    <div class="site-dropdown" id="site-menu-display" hidden>
+      <fieldset class="display-set">
+        <legend>Size</legend>
+        <div class="display-opts">
+          {% for v, label in [("small", "Small"), ("big", "Big"), ("extra", "Extra")] %}<label><input type="radio" name="display-size" value="{{ v }}" data-display="sq-size" /><span>{{ label }}</span></label>{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="display-set">
+        <legend>Theme</legend>
+        <div class="display-opts">
+          {% for v, label in [("light", "Light"), ("dark", "Dark")] %}<label><input type="radio" name="display-theme" value="{{ v }}" data-display="sq-theme" /><span>{{ label }}</span></label>{% endfor %}
+        </div>
+      </fieldset>
+    </div>
+  </div>
+  {% if acct %}
+  <div class="site-group site-account" data-site-group>
+    <button class="site-group-btn site-account-btn{% if active in ('setup', 'admin', 'platform-admin') %} is-active{% endif %}" type="button" aria-expanded="false" aria-controls="site-menu-account" aria-label="Your account: {{ acct.name }}">
+      <span class="site-avatar" aria-hidden="true">{{ (acct.firstName or acct.name)[:1] | upper }}</span>
+    </button>
+    <div class="site-dropdown" id="site-menu-account" hidden>
+      <div class="site-account-head">
+        <strong>{{ acct.name }}</strong>
+        <span>{{ acct.roleLabel }}, {{ acct.college or "Faculty Workspace" }}</span>
+        <span>{{ acct.email }}</span>
+      </div>
+      <div class="side-status-dock" id="sideStatusDock" aria-live="polite"></div>
+      <a class="site-dropdown-item{% if active == 'setup' %} is-active{% endif %}" href="/setup">My settings</a>
+      {% if acct.canManageCollege %}
+      <a class="site-dropdown-item{% if active == 'admin' %} is-active{% endif %}" href="/admin/">Manage college</a>
+      {% endif %}
+      {% if acct.isPlatformAdmin %}
+      <a class="site-dropdown-item{% if active == 'platform-admin' %} is-active{% endif %}" href="/platform-admin/">Platform admin</a>
+      {% endif %}
+      <form method="post" action="/logout" class="site-logout-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="site-dropdown-item site-logout-btn">Log out</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<div id="content" tabindex="-1"></div>
+{% if active not in ('setup', 'admin', 'platform-admin') %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="site-flash-wrap">
+      {% for category, message in messages %}
+        <div class="adm-flash adm-flash-{{ category if category in ('error', 'success') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+{% endif %}
+<meta name="csrf-token" content="{{ csrf_token() }}" />
+<script>window.STERLING_NEXT = {{ NEXT | tojson }};</script>
+<script>window.STERLING_ACCOUNT = {{ acct | tojson }};</script>
+<script src="{{ url_for('static', filename='ui.js', v=ASSET_V) }}"></script>
+<script src="{{ url_for('static', filename='site_nav.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='profile.js', v=ASSET_V) }}"></script>
+<script src="{{ url_for('static', filename='history.js', v=ASSET_V) }}"></script>
+<script src="{{ url_for('static', filename='next_step.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='examples.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='word_export.js', v=ASSET_V) }}"></script>
+<script src="{{ url_for('static', filename='pdf_brand.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='ask_bar.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='references_addon.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='rubric_handoff.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='motion.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='tutorial.js', v=ASSET_V) }}" defer></script>
+<script src="{{ url_for('static', filename='live_sheet.js', v=ASSET_V) }}" defer></script>
+{%- endmacro %}

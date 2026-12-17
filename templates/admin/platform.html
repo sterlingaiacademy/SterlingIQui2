@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Platform admin — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+</head>
+<body>
+  {{ site_nav("platform-admin") }}
+  <main class="adm" id="main">
+    <div class="adm-head page-band">
+      <div class="page-words">
+        <h1 class="adm-title">Colleges on STERLING IQ</h1>
+        <p class="adm-sub">Add colleges and invite their admins.</p>
+      </div>
+      <div class="adm-stats">
+        <div class="adm-stat"><b>{{ colleges|length }}</b><span>Colleges</span></div>
+        <div class="adm-stat"><b>{{ colleges|selectattr('status', 'equalto', 'active')|list|length }}</b><span>Active</span></div>
+        <div class="adm-stat"><b>{{ user_counts.values()|sum - user_counts.get(None, 0) }}</b><span>College users</span></div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="adm-flash adm-flash-{{ category if category in ('error', 'success') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="adm-grid">
+      <div>
+        <section class="adm-card">
+          <h2>Add a college</h2>
+          <p class="adm-hint">Emails its admin an invitation link, valid for 7 days.</p>
+          <form method="post" action="{{ url_for('platform_admin.create_college') }}" class="adm-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label>College name<input type="text" name="name" required placeholder="e.g. St. Xavier's College of Commerce" /></label>
+            <label>College admin's email<input type="email" name="admin_email" required placeholder="principal@college.edu.in" /></label>
+            <label>Allowed email domains <span class="adm-help">optional</span><input type="text" name="allowed_email_domains" placeholder="e.g. xaviers.edu.in" /><span class="adm-help">Teachers joining with the code must use these domains.</span></label>
+            <button class="adm-btn" type="submit">Create college</button>
+          </form>
+          {% if new_link %}
+          <p class="adm-hint" style="margin:16px 0 0"><strong>Admin invitation for {{ new_college }}</strong> (shown once; send it only to that person):</p>
+          <div class="adm-linkbox">
+            <input type="text" readonly value="{{ new_link }}" id="newLink" aria-label="Invitation link" />
+            <button type="button" class="adm-btn adm-btn-sm" data-copy="#newLink">Copy link</button>
+          </div>
+          {% endif %}
+        </section>
+
+        {% if recent %}
+        <section class="adm-card">
+          <h2>Recent platform activity</h2>
+          <ul class="adm-list">
+            {% for a in recent %}
+            <li><div>{{ a.action.replace('college.', '').replace('platform.', '').replace('_', ' ') | capitalize }} · {{ a.target }}<br /><small>{{ a.actor.full_name if a.actor else '—' }} · {{ a.created_at.strftime('%d %b %Y, %H:%M') }} UTC</small></div></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </div>
+
+      <section class="adm-card">
+        <h2>All colleges</h2>
+        {% if colleges %}
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>College</th><th>Join code</th><th>People</th><th>Saved work</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for c in colleges %}
+              <tr>
+                <td class="adm-person"><strong>{{ c.name }}</strong><span>Created {{ c.created_at.strftime('%d %b %Y') }}{% if c.domain_list() %} · @{{ c.domain_list()|join(', @') }}{% endif %}{% if not admin_counts.get(c.id) %} · <em class="adm-warn-text">no admin yet</em>{% endif %}</span></td>
+                <td><code>{{ c.join_code }}</code></td>
+                <td>{{ user_counts.get(c.id, 0) }}</td>
+                <td>{{ work_counts.get(c.id, 0) }}</td>
+                <td>{% if c.status == 'active' %}<span class="adm-pill adm-pill-ok">Active</span>{% else %}<span class="adm-pill adm-pill-off">Paused</span>{% endif %}</td>
+                <td>
+                  <div class="adm-actions">
+                    <form method="post" action="{{ url_for('platform_admin.set_status', inst_id=c.id) }}" {% if c.status == 'active' %}data-confirm="Pause {{ c.name }}? Nobody from this college will be able to log in until you reactivate it."{% endif %}>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input type="hidden" name="active" value="{{ '0' if c.status == 'active' else '1' }}" />
+                      <button class="adm-btn {{ 'adm-btn-danger' if c.status == 'active' else 'adm-btn-ghost' }} adm-btn-sm" type="submit">{{ 'Pause' if c.status == 'active' else 'Reactivate' }}</button>
+                    </form>
+                    <details>
+                      <summary class="adm-btn adm-btn-ghost adm-btn-sm">Invite admin</summary>
+                      <form method="post" action="{{ url_for('platform_admin.invite_admin', inst_id=c.id) }}" class="adm-inline" style="margin-top:8px">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <input type="text" name="email" placeholder="admin email" aria-label="Admin email for {{ c.name }}" required />
+                        <button class="adm-btn adm-btn-sm" type="submit">Send</button>
+                      </form>
+                    </details>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}<div class="adm-empty">No colleges yet. Add the first one on the left.</div>{% endif %}
+      </section>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+      form.addEventListener("submit", function (e) { if (!confirm(form.getAttribute("data-confirm"))) e.preventDefault(); });
+    });
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.querySelector(btn.getAttribute("data-copy"));
+        navigator.clipboard.writeText((el.value || el.textContent).trim()).then(function () {
+          var old = btn.textContent; btn.textContent = "Copied ✓";
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

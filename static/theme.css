@@ -1,0 +1,619 @@
+/* =====================================================================
+   STERLING IQ — TACTILE COMPONENTS, EMPTY STATES & RESPONSIVE UI
+   ===================================================================== */
+
+html:not(:has(#ambientCanvas)),
+html:not(:has(#ambientCanvas)) body {
+  height: auto;
+  min-height: 100%;
+}
+
+html:not(:has(#ambientCanvas)) body {
+  overflow-y: visible;
+}
+
+#ambientCanvas {
+  opacity: 0.72;
+}
+
+/* ---- Tactile 3D "Try an example" Pill ---- */
+.try-example {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.try-example-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 13.5px/1 var(--font-sans);
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #f59e0b;
+  background: linear-gradient(180deg, var(--bg-fffdf5, #fffdf5) 0%, var(--bg-fef3c7, #fef3c7) 100%);
+  color: var(--fg-92400e, #92400e);
+  box-shadow: inset 0 1px 0 var(--sh-ffffff, #ffffff), 0 3.5px 0 #d97706;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease, background 120ms ease;
+}
+
+.try-example-btn svg {
+  color: var(--fg-d97706, #d97706);
+  transition: transform 0.28s var(--ease-bounce);
+}
+
+.try-example-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: inset 0 1px 0 var(--sh-ffffff, #ffffff), 0 5px 0 #d97706;
+}
+
+.try-example-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0.5px 0 #d97706;
+}
+
+.try-example-btn:hover svg {
+  transform: rotate(18deg) scale(1.15);
+}
+
+.try-example-note {
+  font: 700 13.5px/1.4 var(--font-sans);
+  color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff);
+}
+
+/* ---- Output Toolbars & Message Folios ---- */
+.cia-toolbar, .eval-toolbar, .fb-toolbar, .plat-toolbar, .ppt-toolbar, .cp-toolbar, .sim-toolbar,
+.cia-output-toolbar, .eval-output-toolbar, .fb-output-toolbar, .plat-output-toolbar, .ppt-output-toolbar {
+  border-bottom: 2px dashed var(--border);
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+/* Clean separation when Mark Answer Sheets export row wraps */
+.eval-export {
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1.5px solid var(--border);
+}
+
+.cia-group-label, .fb-group-label, .eval-export-label {
+  font: 800 11px/1 var(--font-sans) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft) !important;
+  margin: 0 4px 0 4px;
+  align-self: center;
+}
+
+.cia-thread, .eval-thread, .fb-thread, .plat-thread, .ppt-thread, .cp-thread, .sim-thread {
+  gap: 18px;
+  max-height: calc(68vh / var(--ui-size, 1));
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.cia-msg, .eval-msg, .fb-msg, .plat-msg, .ppt-msg, .cp-msg, .ref-msg, .rub-msg, .syl-msg, .sim-msg {
+  font-size: 15px;
+  line-height: 1.72;
+  border-radius: 18px;
+  padding: 22px 24px;
+}
+
+.cia-msg.assistant, .eval-msg.assistant, .fb-msg.assistant, .plat-msg.assistant, .ppt-msg.assistant,
+.cp-msg.assistant, .ref-msg.assistant, .rub-msg.assistant, .syl-msg.assistant, .sim-msg.assistant {
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border);
+  border-left: 5px solid var(--accent, var(--gold));
+  box-shadow: 0 4px 0 var(--card-lip);
+  color: var(--ink);
+}
+
+.cia-msg.user, .eval-msg.user, .fb-msg.user, .plat-msg.user, .ppt-msg.user,
+.cp-msg.user, .ref-msg.user, .rub-msg.user, .syl-msg.user, .sim-msg.user {
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cia-msg.error, .eval-msg.error, .fb-msg.error, .plat-msg.error, .ppt-msg.error,
+.cp-msg.error, .ref-msg.error, .rub-msg.error, .syl-msg.error, .sim-msg.error {
+  background: var(--danger-soft);
+  border: 2px solid var(--danger-border);
+  color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff);
+  font-weight: 600;
+}
+
+/* ---- Tactile Tables ---- */
+.cia-msg table, .eval-msg table, .fb-msg table, .plat-msg table, .ppt-msg table, .cp-msg table,
+.ref-msg table, .rub-msg table, .syl-msg table, .sim-msg table,
+.plat-table, .eval-report-table, .sim-table, .class-table, .pack-preview table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-ffffff, #ffffff);
+}
+
+.cia-msg th, .eval-msg th, .fb-msg th, .plat-msg th, .ppt-msg th, .cp-msg th,
+.ref-msg th, .rub-msg th, .syl-msg th, .sim-msg th,
+.plat-table th, .eval-report-table th, .sim-table th, .class-table th, .pack-preview th {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  text-align: left;
+  padding: 11px 13px;
+  border-bottom: 2px solid var(--border);
+}
+
+.cia-msg td, .eval-msg td, .fb-msg td, .plat-msg td, .ppt-msg td, .cp-msg td,
+.ref-msg td, .rub-msg td, .syl-msg td, .sim-msg td,
+.plat-table td, .eval-report-table td, .sim-table td, .class-table td, .pack-preview td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--bd-eee8dc, #eee8dc);
+  vertical-align: top;
+}
+
+.cia-msg tr:last-child td, .eval-msg tr:last-child td, .fb-msg tr:last-child td, .plat-msg tr:last-child td,
+.ppt-msg tr:last-child td, .cp-msg tr:last-child td, .plat-table tr:last-child td,
+.eval-report-table tr:last-child td, .sim-table tr:last-child td, .class-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* =====================================================================
+   EMPTY STATES
+   ===================================================================== */
+.cia-empty, .eval-empty, .fb-empty, .plat-empty, .ppt-empty, .cp-empty, .ref-empty, .rub-empty, .syl-empty, .sim-empty {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 520px;
+  padding: 38px 32px;
+  margin: 28px auto;
+  text-align: center;
+  border: 2.5px dashed var(--border-strong);
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 25%, var(--bg-ffffff, #ffffff) 0%, var(--bg-faf6ec, #faf6ec) 100%);
+  box-shadow: inset 0 2px 0 var(--sh-ffffff, #ffffff);
+}
+
+.cia-empty strong, .eval-empty strong, .fb-empty strong, .plat-empty strong, .ppt-empty strong,
+.cp-empty strong, .ref-empty strong, .rub-empty strong, .syl-empty strong, .sim-empty strong {
+  display: block;
+  font: 700 23px/1.28 var(--font-serif);
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+
+/* An empty page, waiting. The page's own scene is already in the header. */
+.cia-empty::before, .eval-empty::before, .fb-empty::before, .plat-empty::before, .ppt-empty::before,
+.cp-empty::before, .ref-empty::before, .rub-empty::before, .syl-empty::before, .sim-empty::before {
+  content: "";
+  display: block;
+  width: 176px;
+  height: 132px;
+  margin: 0 auto 14px;
+  border: 0;
+  background: var(--scene-blank) center / contain no-repeat;
+}
+
+/* ---- Follow-up Bar ---- */
+.cia-followup, .eval-followup, .fb-followup, .plat-followup, .ppt-followup, .cp-followup, .sim-followup {
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--border);
+}
+
+.cia-followup button, .eval-followup button, .fb-followup button,
+.plat-followup button, .ppt-followup button, .cp-followup button, .sim-followup button {
+  font: 800 14.5px/1 var(--font-sans);
+  border-radius: 14px;
+  padding: 0 22px;
+  /* same colour as the page's main button (design.css --accent), so one page never mixes two button colours */
+  background: var(--accent, var(--navy));
+  color: #ffffff;
+  border: 2px solid var(--accent-lip, var(--navy-lip));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 var(--accent-lip, var(--navy-lip));
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.cia-followup button:active:not(:disabled), .eval-followup button:active:not(:disabled),
+.fb-followup button:active:not(:disabled), .plat-followup button:active:not(:disabled),
+.ppt-followup button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--accent-lip, var(--navy-lip));
+}
+
+/* ---- Teaching Assistant Tactile Agent Keycaps (Fixes corner clip & contrast!) ---- */
+.agent-pill {
+  border-radius: 14px;
+  padding: 13px 15px;
+  border: 2px solid var(--border);
+  background: var(--bg-ffffff, #ffffff);
+  box-shadow: 0 3.5px 0 var(--card-lip);
+  transition: transform 100ms ease, box-shadow 100ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.agent-pill:hover {
+  border-color: var(--c-prepare-border);
+  background: var(--bg-f8fbff, #f8fbff);
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 0 var(--sh-c5dcff, #c5dcff);
+}
+
+.agent-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--card-lip);
+}
+
+.agent-pill.active {
+  background: var(--c-prepare-bg);
+  border: 2px solid var(--navy);
+  box-shadow: 0 3.5px 0 var(--sh-93c5fd, #93c5fd);
+}
+
+.agent-pill.active .agent-pill-name { color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+.agent-pill.active .agent-pill-desc { color: var(--ink-soft); }
+.agent-pill-name { font: 800 14.5px/1.3 var(--font-sans); color: var(--ink); }
+.agent-pill-desc { font: 500 13px/1.38 var(--font-sans); color: var(--ink-soft); }
+
+.quick-chip {
+  font: 700 13px/1.2 var(--font-sans);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-ffffff, #ffffff);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--card-lip);
+  transition: transform 90ms ease, box-shadow 90ms ease, border-color 120ms ease;
+}
+
+.quick-chip:hover {
+  border-color: var(--gold);
+  background: var(--gold-wash);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4.5px 0 #fcd34d;
+}
+
+.quick-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--card-lip);
+}
+
+/* ---- Simulator, Class Pack & Slides ---- */
+.pack-dl-btn:not(:disabled) {
+  border-color: var(--bd-93c5fd, #93c5fd);
+  background: linear-gradient(180deg, var(--bg-ffffff, #ffffff) 0%, var(--bg-ebf3ff, #ebf3ff) 100%);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+  box-shadow: inset 0 1px 0 var(--sh-ffffff, #ffffff), 0 4px 0 var(--sh-93c5fd, #93c5fd);
+}
+
+.pack-dl-btn:not(:disabled):hover {
+  background: var(--navy);
+  border-color: var(--navy-lip);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 5px 0 var(--navy-lip);
+}
+
+.kpi-box {
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 0 var(--card-lip);
+}
+
+.kpi-val {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.018em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.kpi-label {
+  font: 800 11.5px/1.3 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.slide-preview {
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  box-shadow: 0 4px 0 var(--card-lip);
+  background: var(--bg-ffffff, #ffffff);
+}
+
+.sim-prompt {
+  border: 2px solid var(--c-inclass-border);
+  border-left: 6px solid var(--c-inclass);
+  background: var(--c-inclass-bg);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--sh-bbf7d0, #bbf7d0);
+}
+
+.ppt-check {
+  border-radius: 12px;
+  background: var(--surface-well);
+  border: 2px solid var(--border);
+  font: 700 13.8px/1.3 var(--font-sans);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+  transition: all 120ms ease;
+}
+
+.ppt-check:has(input:checked) {
+  border-color: var(--navy-lip);
+  background: var(--navy-soft);
+  color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+  box-shadow: 0 2.5px 0 var(--sh-93c5fd, #93c5fd);
+}
+
+/* Rubric Builder: align empty #rubOut to 760px like .rub-ask so it never looks lopsided! */
+.rub-shell #rubOut:not(:has(#rubResult:not([hidden]))) {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---- AI Working Panel + Full Skeleton Stage (static/ui.js) ---- */
+.ui-loader {
+  position: sticky;
+  top: calc(var(--topbar-h, 60px) + 10px);
+  z-index: 4;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--bg-fffdf7, #fffdf7);
+  border: 2px solid #fbbf24;
+  box-shadow: 0 6px 0 #eab308, 0 18px 38px -10px rgba(26, 34, 52, 0.18);
+  animation: ui-pop 0.2s var(--ease-bounce);
+}
+
+.ui-loader-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* While the AI works, show this page's scene doing the same job. */
+.ui-loader-spin {
+  flex: none;
+  width: 116px;
+  height: 87px;
+  background: var(--art, var(--scene-blank)) center / contain no-repeat;
+}
+
+.ui-loader-text { min-width: 0; }
+.ui-loader-title { font: 800 16px/1.3 var(--font-sans); color: var(--ink); }
+.ui-loader-step  { font: 600 13.8px/1.38 var(--font-sans); color: var(--ink-soft); min-height: 19px; }
+
+.ui-loader-time {
+  margin-left: auto;
+  font: 700 13px/1 var(--font-mono);
+  color: var(--fg-92400e, #92400e);
+  background: var(--bg-fef3c7, #fef3c7);
+  border: 1.5px solid var(--bd-fcd34d, #fcd34d);
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-loader-bar {
+  position: relative;
+  margin-top: 14px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-f3ead6, #f3ead6);
+  border: 1.5px solid var(--bd-e5d5b5, #e5d5b5);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.ui-loader-fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1b6ef3 0%, #22c55e 55%, #fbbf24 100%);
+  transform-origin: left;
+  transform: scaleX(0.06);
+  transition: transform 0.4s linear;
+}
+
+.ui-loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--bg-ffffff-75, rgba(255, 255, 255, 0.75)), transparent);
+  animation: sq-sheen 1.4s ease-in-out infinite;
+}
+
+.ui-loader.is-finished { border-color: #4ade80; box-shadow: 0 6px 0 #16a34a; }
+.ui-loader.is-finished .ui-loader-bar::after { display: none; }
+.ui-loader.is-finished .ui-loader-spin { background-image: var(--scene-done); }
+.ui-loader.is-finished .ui-loader-fill { background: #22c55e; }
+.ui-loader.is-finished .ui-loader-title { color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+
+/* ---- Tactile Skeuomorphic File Dropzones ---- */
+.dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 2.5px dashed var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface-well);
+  box-shadow: var(--well-inset);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.dropzone:hover, .dropzone.is-over {
+  border-color: var(--navy-lip);
+  background: var(--navy-soft);
+}
+
+.dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.dropzone-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border);
+  box-shadow: 0 3px 0 var(--card-lip);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+}
+
+.dropzone-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dropzone-text strong { font: 700 14.5px/1.3 var(--font-sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dropzone-text span { font: 600 12px/1.3 var(--font-mono); color: var(--ink-muted); }
+
+.dropzone.has-files { border-style: solid; border-color: var(--emerald); background: var(--emerald-soft); }
+.dropzone.has-files .dropzone-icon { background: #22c55e; border-color: #16a34a; color: #ffffff; box-shadow: 0 3px 0 #117a37; }
+.dropzone.has-files strong { color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+
+.eval-upload-box, .fb-upload-box { background: none !important; border: 0 !important; padding: 0 !important; }
+.eval-upload-row { display: block !important; }
+.eval-upload-row > span, .fb-upload-label { display: block; margin: 12px 0 6px; font: 700 13.8px/1.3 var(--font-sans); color: var(--ink); }
+
+/* =====================================================================
+   RESPONSIVE LAYOUTS (Zero Overflow, Non-Claustrophobic Mobile)
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+@media (min-width: 1700px) {
+  .cia-shell, .eval-shell, .fb-shell, .plat-shell, .ppt-shell, .cp-shell, .ref-shell, .rub-shell, .syl-shell, .sim-shell, .dash, .mw, .setup, .adm {
+    max-width: 1440px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .cia-grid, .eval-grid, .fb-grid, .ppt-grid, .cp-grid, .sim-grid, .plat-grid, #simMx {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .cia-grid > *, .eval-grid > *, .fb-grid > *, .ppt-grid > *, .cp-grid > *, .sim-grid > *, .plat-grid > *, #simMx > * {
+    min-width: 0;
+  }
+  .cia-output-card, .eval-output-card, .fb-output-card, .plat-output-card, .ppt-output-card, .cp-output-card, .sim-output-card {
+    min-height: 0;
+  }
+  .cia-thread, .eval-thread, .fb-thread, .plat-thread, .ppt-thread, .cp-thread, .sim-thread, .pack-preview {
+    max-height: none;
+  }
+  .cia-shell, .eval-shell, .fb-shell, .plat-shell, .ppt-shell, .cp-shell, .ref-shell, .rub-shell, .syl-shell, .sim-shell, .dash, .mw, .setup, .adm {
+    padding: 24px 22px 64px;
+  }
+}
+
+@media (max-width: 720px) {
+  .cia-header, .eval-header, .fb-header, .plat-header, .ppt-header, .cp-header, .rub-header, .syl-header, .sim-header {
+    grid-template-columns: minmax(0, 1fr) 132px;
+    padding: 18px 16px;
+    column-gap: 12px;
+  }
+  .cia-header::after, .eval-header::after, .fb-header::after, .plat-header::after,
+  .ppt-header::after, .cp-header::after, .rub-header::after, .syl-header::after, .sim-header::after {
+    width: 132px;
+    height: 99px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* phones: the scene sits in the header's top-right corner so the intro text gets the full width */
+  .cia-header, .eval-header, .fb-header, .plat-header, .ppt-header, .cp-header, .rub-header, .syl-header, .sim-header {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 16px 18px;
+  }
+  .cia-header::after, .eval-header::after, .fb-header::after, .plat-header::after,
+  .ppt-header::after, .cp-header::after, .rub-header::after, .syl-header::after, .sim-header::after {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 80px;
+    height: 60px;
+    margin: 0;
+  }
+  .cia-header > :nth-child(-n+2), .eval-header > :nth-child(-n+2), .fb-header > :nth-child(-n+2), .plat-header > :nth-child(-n+2), .ppt-header > :nth-child(-n+2), .cp-header > :nth-child(-n+2), .rub-header > :nth-child(-n+2), .syl-header > :nth-child(-n+2), .sim-header > :nth-child(-n+2) { margin-right: 82px; }
+  body { font-size: 15px; }
+  .cia-shell, .eval-shell, .fb-shell, .plat-shell, .ppt-shell, .cp-shell, .ref-shell, .rub-shell, .syl-shell, .sim-shell, .dash, .mw, .setup, .adm {
+    padding: 16px 14px 52px;
+  }
+  .cia-title, .eval-title, .fb-title, .plat-title, .ppt-title, .cp-title, .ref-title, .rub-title, .syl-title, .sim-title, .mw-title, .setup-title, .adm-title {
+    font-size: 26px;
+  }
+  .cia-card, .eval-card, .fb-card, .plat-card, .ppt-card, .cp-card, .ref-card, .rub-card, .syl-card, .sim-card, .ctx-bar {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+  .cia-input, .eval-input, .fb-input, .plat-input, .ppt-input, .cp-input, .ref-input, .rub-input, .syl-input, .sim-input,
+  .cia-textarea, .eval-textarea, .fb-textarea, .plat-textarea, .ppt-textarea, .cp-textarea, .ref-textarea, .rub-textarea, .syl-textarea, .sim-textarea,
+  .cia-select, .eval-select, .fb-select, .plat-select, .ppt-select, .cp-select, .ref-select, .rub-select, .syl-select, .sim-select, .mx-input,
+  .cmdk-input, .auth-field input, .auth-field select, input[type="text"], input[type="email"], input[type="search"], input[type="number"], input[type="tel"], textarea, select {
+    font-size: 16px !important;
+  }
+  .cia-form-row, .eval-form-row, .fb-form-row, .ppt-row, .ppt-checks, .pack-downloads {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .kpi-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .cia-primary-btn, .eval-primary-btn, .fb-primary-btn, .plat-primary-btn, .ppt-primary-btn, .cp-primary-btn, .ref-primary-btn, .rub-primary-btn, .syl-primary-btn, .sim-primary-btn {
+    width: 100%;
+    min-height: 50px;
+  }
+  /* Wrap tabs cleanly so Tab 3 on Simulator is NEVER clipped off-screen! */
+  .sim-tabs, .pack-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .sim-tab, .pack-tab { flex: 1 1 auto; text-align: center; }
+
+  .cia-msg table, .eval-msg table, .fb-msg table, .plat-msg table, .ppt-msg table, .cp-msg table, .ref-msg table, .rub-msg table, .syl-msg table, .sim-msg table,
+  .pack-preview table, .plat-table, .eval-report-table, .sim-table, .class-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+  .dropzone-text strong { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

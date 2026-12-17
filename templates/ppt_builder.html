@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Slides &amp; Teaching Script — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Shared look comes from design.css + theme.css; these are layout rules for this page only. */
+    .ppt-grid { display: grid; align-items: start; }
+    .ppt-field > label { display: block; }
+    .ppt-input, .ppt-textarea, .ppt-select { display: block; width: 100%; }
+    .ppt-textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+    .ppt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ppt-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ppt-check { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--border); color: var(--ink); cursor: pointer; }
+    .ppt-check input { accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); width: 17px; height: 17px; flex: none; }
+    .ppt-btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .ppt-primary-btn, .ppt-secondary-btn { width: 100%; cursor: pointer; }
+    .ppt-secondary-btn { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+    .ppt-primary-btn:disabled, .ppt-secondary-btn:disabled { cursor: not-allowed; }
+
+    .ppt-output-card { display: flex; flex-direction: column; }
+    .ppt-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ppt-toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ppt-mini-btn { cursor: pointer; }
+    .ppt-mini-btn.accent { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .ppt-mini-btn.accent:hover:not(:disabled) { background: var(--navy-hover); border-color: var(--navy-hover); }
+    .ppt-mini-btn:disabled { cursor: not-allowed; }
+    .ppt-thread { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(64vh / var(--ui-size, 1)); padding-right: 4px; }
+
+    /* Slide preview */
+    .deck-view { display: flex; flex-direction: column; gap: 14px; }
+    .slide-preview { border: 1px solid var(--border); overflow: hidden; background: var(--bg-ffffff, #fff); }
+    .slide-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); }
+    .slide-preview-title { font-size: 15px; }
+    .slide-preview-body { padding: 14px 16px; }
+    .slide-block-label, .slide-script-label { font-size: 13.5px; font-weight: 600; color: var(--ink-muted); margin: 0 0 6px; }
+    .slide-bullets { margin: 0 0 12px 20px; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+    .slide-script-box { background: var(--gold-wash); border: 1px solid var(--border-brass); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 13.8px; line-height: 1.58; color: var(--ink-soft); }
+    .deck-badge { display: inline-block; margin-left: 8px; font: 600 12px/1.2 var(--font-mono); color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); background: var(--emerald-soft); border: 1px solid var(--emerald-border); border-radius: 999px; padding: 2px 9px; vertical-align: middle; }
+
+    /* Chat */
+    .ppt-chat-msg { border-radius: var(--radius-md); padding: 12px 15px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; }
+    .ppt-chat-msg.user { background: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink-soft); }
+    .ppt-chat-msg.assistant { background: var(--bg-ffffff, #fff); border: 1px solid var(--border); color: var(--ink); }
+    .ppt-chat-msg.error { background: var(--bg-fef3f2, #fef3f2); border: 1px solid var(--bd-f4c7c2, #f4c7c2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .ppt-followup { display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .ppt-followup input { flex: 1; }
+    .ppt-followup button { border: none; padding: 0 18px; color: #fff; cursor: pointer; }
+    .ppt-followup button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Working status (functional spinner) */
+    .ppt-status { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 15px; font-size: 14.5px; color: var(--ink-soft); background: var(--surface-subtle); }
+    .ppt-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--navy-soft); border-top-color: var(--navy); animation: ppt-spin 0.8s linear infinite; flex: none; }
+    @keyframes ppt-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .ppt-spinner { animation: none; } }
+    /* Design picker (static/pdf_brand.js) tints the slide preview with the chosen theme */
+    .sd-tinted .slide-preview-head { background: var(--sd-title-bg); border-bottom: 2px solid var(--sd-accent); }
+    .sd-tinted .slide-preview-head .slide-preview-title { color: #fff; }
+    .ppt-status-time { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+    @media (max-width: 520px) { .ppt-row, .ppt-checks { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  {% call site_nav("ppt") %}
+        <button class="nav-btn subtle" id="resetDeckBtn" type="button">New deck</button>
+    {% endcall %}
+  <div class="ppt-shell">
+
+    <section class="ppt-header page-band">
+      <div class="page-words" data-examples="ppt">
+        <h1 class="ppt-title">Slides &amp; Teaching Script</h1>
+        <p class="ppt-sub">A deck, and what to say on every slide.</p>
+      </div>
+      {{ page_story("ppt") }}
+    </section>
+
+    <div class="ppt-grid">
+      <!-- Left: class details -->
+      <form class="ppt-card" id="pptForm">
+        <div class="ppt-card-title">Class details</div>
+
+        <div class="ppt-field">
+          <label for="subjectInput">Subject</label>
+          <input class="ppt-input" id="subjectInput" type="text" placeholder="e.g. Marketing Management" />
+        </div>
+
+        <div class="ppt-field">
+          <label for="topicInput">Topic</label>
+          <input class="ppt-input" id="topicInput" type="text" placeholder="e.g. Market segmentation" />
+        </div>
+
+        <div class="ppt-field">
+          <label for="promptInput">Notes for the AI (optional)</label>
+          <textarea class="ppt-textarea" id="promptInput" placeholder="e.g. Use Indian examples, 8 slides, a 10-minute group activity"></textarea>
+        </div>
+
+        <details class="more-options">
+          <summary>Class settings</summary>
+          <div class="ppt-row">
+            <div class="ppt-field">
+              <label for="progSelect">Programme</label>
+              <select class="ppt-select" id="progSelect">
+                <option value="MBA" selected>MBA</option>
+                <option value="BBA">BBA</option>
+                <option value="Retail Management">Retail Management</option>
+                <option value="Logistics Management">Logistics Management</option>
+                <option value="Travel & Tourism">Travel &amp; Tourism</option>
+              </select>
+            </div>
+            <div class="ppt-field">
+              <label for="durationInput">Duration (mins)</label>
+              <input class="ppt-input" id="durationInput" type="number" min="15" value="60" />
+            </div>
+          </div>
+
+          <div class="ppt-field">
+            <label>Include</label>
+            <div class="ppt-checks">
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Core Theory & Intuition" checked /><span>Core theory</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Real-World Business Applications" checked /><span>Real-world uses</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Worked Numerical / Practical Example" checked /><span>Worked example</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Indian / Global Case Study" checked /><span>Case study</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Recent Research & Academic Citations" /><span>Research</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Classroom Activity & Discussion Questions" checked /><span>Class activity</span></label>
+              <label class="ppt-check"><input type="checkbox" name="inc" value="Key Takeaways & Summary" checked /><span>Key takeaways</span></label>
+            </div>
+          </div>
+        </details>
+
+        <div class="ppt-btn-stack">
+          <button class="ppt-primary-btn" id="generateDeckBtn" type="submit">Generate slides</button>
+          <button class="ppt-secondary-btn" id="askFirstBtn" type="button" title="The AI asks a few questions before building the slides.">Plan with AI first</button>
+        </div>
+      </form>
+
+      <!-- Right: slide preview, script and downloads -->
+      <section class="ppt-card ppt-output-card">
+        <div class="ppt-toolbar">
+          <span class="ppt-card-title" style="margin-bottom:0;">Slides &amp; script</span>
+          <div class="ppt-toolbar-actions">
+            <button class="ppt-mini-btn" id="cancelBtn" type="button" hidden>Cancel</button>
+            <button class="ppt-mini-btn accent" id="dlPptxBtn" type="button" disabled>Download PPTX</button>
+            <button class="ppt-mini-btn" id="dlScriptPdfBtn" type="button" disabled aria-label="Download teaching script (PDF)" title="Opens the print dialog. Choose &quot;Save as PDF&quot;.">Script (PDF)</button>
+          </div>
+        </div>
+        <div data-design-picker data-tint-target=".ppt-output-card"></div>
+
+        <div class="ppt-thread" id="pptThread">
+          <div class="ppt-empty" id="pptEmpty">
+            <strong>No slides yet</strong>
+            Enter a topic and click <em>Generate slides</em>.
+          </div>
+        </div>
+
+        <form class="ppt-followup" id="followupForm">
+          <input
+            class="ppt-input"
+            id="followupInput" aria-label="Ask for changes to the slides"
+            type="text"
+            placeholder="Ask for changes, e.g. Add a case on Blinkit"
+            autocomplete="off"
+          />
+          <button id="followupBtn" type="submit">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const pptForm = $("pptForm");
+      const askFirstBtn = $("askFirstBtn");
+      const followupForm = $("followupForm");
+      const followupInput = $("followupInput");
+      const generateDeckBtn = $("generateDeckBtn");
+      const followupBtn = $("followupBtn");
+      const resetDeckBtn = $("resetDeckBtn");
+      const cancelBtn = $("cancelBtn");
+      const dlPptxBtn = $("dlPptxBtn");
+      const dlScriptPdfBtn = $("dlScriptPdfBtn");
+      const pptThread = $("pptThread");
+      const pptEmpty = $("pptEmpty");
+
+      // Planning chat (Mode A questions) before a deck exists.
+      let conversation = [];
+      // The teacher's original request, kept so edits can be sent compactly.
+      let firstRequest = "";
+      let currentDeck = null;
+      let deckView = null;
+      let historyId = null; // My Work entry for this deck
+      let controller = null;
+      let statusEl = null;
+      let statusTimer = null;
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function slugify(text, fallback) {
+        return (String(text || fallback).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) || fallback;
+      }
+
+      // ---------- Busy / progress ----------
+
+      function statusMessage(seconds, editing) {
+        if (editing) return seconds < 25 ? "Updating your deck…" : "Still updating — larger decks can take a minute…";
+        if (seconds < 6) return "Planning the slides…";
+        if (seconds < 25) return "Writing slide content…";
+        if (seconds < 60) return "Writing the teacher's notes…";
+        return "Almost there — larger decks can take up to two minutes…";
+      }
+
+      function showStatus(editing) {
+        hideStatus();
+        statusEl = document.createElement("div");
+        statusEl.className = "ppt-status";
+        statusEl.setAttribute("role", "status");
+        statusEl.innerHTML = '<span class="ppt-spinner" aria-hidden="true"></span><span class="ppt-status-text"></span><span class="ppt-status-time"></span>';
+        pptThread.appendChild(statusEl);
+        pptThread.scrollTop = pptThread.scrollHeight;
+        const started = Date.now();
+        const tick = () => {
+          const secs = Math.floor((Date.now() - started) / 1000);
+          statusEl.querySelector(".ppt-status-text").textContent = statusMessage(secs, editing);
+          statusEl.querySelector(".ppt-status-time").textContent = `${secs}s`;
+        };
+        tick();
+        statusTimer = setInterval(tick, 1000);
+      }
+
+      function hideStatus() {
+        if (statusTimer) clearInterval(statusTimer);
+        statusTimer = null;
+        if (statusEl) statusEl.remove();
+        statusEl = null;
+      }
+
+      function setBusy(busy, editing) {
+        [generateDeckBtn, askFirstBtn, followupBtn, followupInput].forEach((el) => { el.disabled = busy; });
+        generateDeckBtn.textContent = busy ? "Working…" : "Generate slides";
+        followupBtn.textContent = busy ? "Working…" : "Send";
+        cancelBtn.hidden = !busy;
+        if (busy) showStatus(editing);
+        else hideStatus();
+      }
+
+      function appendChat(role, text) {
+        if (pptEmpty) pptEmpty.classList.add("hidden");
+        const div = document.createElement("div");
+        div.className = `ppt-chat-msg ${role}`;
+        div.textContent = text;
+        pptThread.appendChild(div);
+        pptThread.scrollTop = pptThread.scrollHeight;
+      }
+
+      // ---------- Preview (shows everything the PPTX will contain) ----------
+
+      function slideHtml(s) {
+        const parts = [];
+        if (s.formula) {
+          parts.push(`<div style="background:var(--navy-soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;font-size:16px;color:color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);font-weight:700;text-align:center;">${escapeHtml(s.formula)}</div>`);
+        }
+        const cards = Array.isArray(s.cards) ? s.cards.filter((c) => c && (c.heading || c.body)) : [];
+        if (cards.length) {
+          parts.push(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">${cards.map((c) => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;">${c.heading ? `<div style="font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:4px;">${escapeHtml(c.heading)}</div>` : ""}<div style="font-size:15px;color:var(--ink-soft);line-height:1.45;">${escapeHtml(c.body)}</div></div>`).join("")}</div>`);
+        }
+        const bullets = Array.isArray(s.bullets) ? s.bullets : [];
+        const table = s.table || {};
+        const hasTable = (table.headers && table.headers.length) || (table.rows && table.rows.length);
+        const left = bullets.length ? `<ul class="slide-bullets">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : "";
+        let right = "";
+        if (hasTable) {
+          const ths = (table.headers || []).map((h) => `<th style="background:var(--surface-subtle);color:var(--ink);padding:6px 8px;border:1px solid var(--border);text-align:left;">${escapeHtml(h)}</th>`).join("");
+          const trs = (table.rows || []).map((r) => `<tr>${r.map((c) => `<td style="padding:6px 8px;border:1px solid var(--border);">${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+          right += `<table style="width:100%;border-collapse:collapse;font-size:15px;margin-bottom:10px;background:var(--surface);">${ths ? `<thead><tr>${ths}</tr></thead>` : ""}<tbody>${trs}</tbody></table>`;
+        }
+        if (s.case_summary) {
+          right += `<div style="background:var(--surface-subtle);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px;font-size:15px;color:var(--ink);"><strong>Case context:</strong> ${escapeHtml(s.case_summary)}</div>`;
+        }
+        if (left && right) {
+          parts.push(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start;"><div>${left}</div><div>${right}</div></div>`);
+        } else {
+          parts.push(left + right);
+        }
+        if (Array.isArray(s.diagram_steps) && s.diagram_steps.length) {
+          parts.push(`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${s.diagram_steps.map((st, i) => `${i > 0 ? '<span style="color:var(--ink-muted);font-weight:700;">→</span>' : ""}<span style="background:var(--navy-soft);color:color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);padding:5px 10px;border-radius:var(--radius-sm);font-size:14.5px;font-weight:700;">${escapeHtml(st)}</span>`).join("")}</div>`);
+        }
+
+        const notes = [];
+        if (s.teacher_script) notes.push(`<div>${escapeHtml(s.teacher_script)}</div>`);
+        if (s.real_world_example) notes.push(`<div style="margin-top:6px;"><strong>Real-world example:</strong> ${escapeHtml(s.real_world_example)}</div>`);
+        if (s.board_cue) notes.push(`<div style="margin-top:4px;"><strong>Board cue:</strong> ${escapeHtml(s.board_cue)}</div>`);
+        if (s.ask_class) notes.push(`<div style="margin-top:4px;color:color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);"><strong>Ask the class:</strong> ${escapeHtml(s.ask_class)}</div>`);
+        const notesHtml = notes.length
+          ? `<div class="slide-script-box"><div class="slide-script-label">Speaker notes${s.time_minutes ? ` · about ${escapeHtml(s.time_minutes)} min` : ""}</div>${notes.join("")}</div>`
+          : "";
+
+        return `
+          <div class="slide-preview-head">
+            <span class="slide-preview-title">Slide ${escapeHtml(s.slide_no)}: ${escapeHtml(s.title)}</span>
+          </div>
+          <div class="slide-preview-body">
+            <div class="slide-block-label">On the slide</div>
+            ${parts.join("")}
+            ${notesHtml}
+          </div>`;
+      }
+
+      function renderDeck(deck, edited) {
+        if (pptEmpty) pptEmpty.classList.add("hidden");
+        if (!deckView) {
+          deckView = document.createElement("div");
+          deckView.className = "deck-view";
+        }
+        const refs = Array.isArray(deck.references) ? deck.references : [];
+        deckView.innerHTML = `
+          <div class="ppt-chat-msg assistant" style="white-space:normal;">
+            <strong>${escapeHtml(deck.deck_title)}</strong>${edited ? '<span class="deck-badge">Updated</span>' : ""}
+            <div style="font-size:15px;color:var(--ink-soft);">${escapeHtml(deck.deck_subtitle)} · ${(deck.slides || []).length} slides${refs.length ? " + references" : ""}. Long slides continue on a "(cont.)" slide in the PPTX.</div>
+          </div>
+          ${(deck.slides || []).map((s) => `<div class="slide-preview">${slideHtml(s)}</div>`).join("")}
+          ${refs.length ? `<div class="slide-preview"><div class="slide-preview-head"><span class="slide-preview-title">References</span></div><div class="slide-preview-body"><ul class="slide-bullets">${refs.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul></div></div>` : ""}`;
+        pptThread.appendChild(deckView); // moves the single deck view to the end
+        deckView.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+
+      // ---------- Requests ----------
+
+      async function sendTurn(messages, { editing = false, onQuestion } = {}) {
+        controller = new AbortController();
+        setBusy(true, editing);
+        try {
+          const resp = await fetch("/api/ppt-builder", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages }),
+            signal: controller.signal,
+          });
+          let data;
+          try {
+            data = await resp.json();
+          } catch (_) {
+            data = { error: `Server error (${resp.status}).` };
+          }
+          if (!resp.ok || data.error) {
+            appendChat("error", data.error || "Request failed.");
+            return;
+          }
+          if (data.type === "deck" && data.deck) {
+            const edited = Boolean(currentDeck);
+            currentDeck = data.deck;
+            conversation = [];
+            hideStatus();
+            renderDeck(currentDeck, edited);
+            saveToMyWork();
+            dlPptxBtn.disabled = false;
+            dlScriptPdfBtn.disabled = false;
+          } else {
+            if (onQuestion) onQuestion(data.reply || "");
+            appendChat("assistant", data.reply || "");
+          }
+        } catch (err) {
+          if (err.name === "AbortError") appendChat("error", "Cancelled. Nothing was changed.");
+          else appendChat("error", `Network error: ${err.message}`);
+        } finally {
+          controller = null;
+          setBusy(false);
+        }
+      }
+
+      function startFresh() {
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        conversation = [];
+        firstRequest = "";
+        currentDeck = null;
+        deckView = null;
+        pptThread.innerHTML = "";
+        dlPptxBtn.disabled = true;
+        dlScriptPdfBtn.disabled = true;
+      }
+
+      // Plain chat turn (planning questions before a deck exists).
+      function sendPlanningTurn(text) {
+        const msgs = [...conversation, { role: "user", content: text }];
+        firstRequest = msgs.filter((m) => m.role === "user").map((m) => m.content).join("\n\n");
+        appendChat("user", text);
+        sendTurn(msgs, {
+          onQuestion: (reply) => { conversation = [...msgs, { role: "assistant", content: reply }]; },
+        });
+      }
+
+      // Edit an existing deck: send the original request, the current deck and the instruction only.
+      function sendEditTurn(text) {
+        appendChat("user", text);
+        sendTurn(
+          [
+            { role: "user", content: firstRequest },
+            { role: "assistant", content: JSON.stringify(currentDeck) },
+            { role: "user", content: text },
+          ],
+          { editing: true },
+        );
+      }
+
+      pptForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const prog = $("progSelect").value;
+        const duration = $("durationInput").value.trim() || "60";
+        const subj = $("subjectInput").value.trim();
+        const topic = $("topicInput").value.trim();
+        const custom = $("promptInput").value.trim();
+        const includes = Array.from(document.querySelectorAll('input[name="inc"]:checked')).map((c) => c.value);
+
+        if (!topic && !custom) {
+          appendChat("error", "Enter a topic first, or click 'Plan with AI first'.");
+          return;
+        }
+
+        const userMsg = [
+          "Create a classroom PPT and Teacher's Script (Mode B).",
+          `Programme: ${prog} | Duration: ${duration} minutes`,
+          subj ? `Subject: ${subj}` : "",
+          topic ? `Topic: ${topic}` : "",
+          includes.length ? `Include: ${includes.join(", ")}` : "",
+          custom ? `Instructions: ${custom}` : "",
+        ].filter(Boolean).join("\n");
+
+        startFresh();
+        sendPlanningTurn(userMsg);
+      });
+
+      askFirstBtn.addEventListener("click", () => {
+        const subj = $("subjectInput").value.trim();
+        const topic = $("topicInput").value.trim();
+        const duration = $("durationInput").value.trim() || "60";
+        const userMsg = `I want to create a class PPT${subj ? ` for ${subj}` : ""}${topic ? ` on ${topic}` : ""}. Duration: ${duration} minutes. Please ask me what I want to include first (Mode A).`;
+        startFresh();
+        sendPlanningTurn(userMsg);
+      });
+
+      followupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = followupInput.value.trim();
+        if (!text) return;
+        followupInput.value = "";
+        if (currentDeck) sendEditTurn(text);
+        else sendPlanningTurn(text);
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        if (controller) controller.abort();
+      });
+
+      resetDeckBtn.addEventListener("click", () => {
+        if (controller) controller.abort();
+        startFresh();
+        pptThread.appendChild(pptEmpty);
+        pptEmpty.classList.remove("hidden");
+      });
+
+      // ---------- Downloads ----------
+
+      dlPptxBtn.addEventListener("click", async () => {
+        if (!currentDeck) return;
+        const orig = dlPptxBtn.textContent;
+        dlPptxBtn.disabled = true;
+        dlPptxBtn.textContent = "Building PPT…";
+        try {
+          const resp = await fetch("/api/ppt-builder/export-pptx", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.assign({ deck: currentDeck }, window.SterlingDesign ? SterlingDesign.get() : {})),
+          });
+          if (!resp.ok) {
+            appendChat("error", "Could not build the PPTX. Please try again.");
+            return;
+          }
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${slugify(currentDeck.deck_title, "class-presentation")}.pptx`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+          appendChat("error", `Network error: ${err.message}`);
+        } finally {
+          dlPptxBtn.disabled = false;
+          dlPptxBtn.textContent = orig;
+        }
+      });
+
+      // The script is printed from HTML so the browser's own fonts render
+      // every symbol (Σ, ×, ≤, ᵀ, ⁻¹, ₹). Choose "Save as PDF" in the dialog.
+      function scriptDocumentHtml(deck) {
+        const slides = (deck.slides || []).map((s) => {
+          const rows = [];
+          if (s.teacher_script) rows.push(`<p><span class="k">What to say</span>${escapeHtml(s.teacher_script)}</p>`);
+          if (s.real_world_example) rows.push(`<p><span class="k">Real-world example</span>${escapeHtml(s.real_world_example)}</p>`);
+          if (s.board_cue) rows.push(`<p><span class="k">Board cue</span>${escapeHtml(s.board_cue)}</p>`);
+          if (s.formula) rows.push(`<p><span class="k">Formula on slide</span>${escapeHtml(s.formula)}</p>`);
+          if (s.ask_class) rows.push(`<p class="ask"><span class="k">Ask the class</span>${escapeHtml(s.ask_class)}</p>`);
+          return `<section><h2>Slide ${escapeHtml(s.slide_no)}: ${escapeHtml(s.title)}${s.time_minutes ? `<span class="t">${escapeHtml(s.time_minutes)} min</span>` : ""}</h2>${rows.join("")}</section>`;
+        }).join("");
+        const refs = (deck.references || []).length
+          ? `<section><h2>References</h2><ul>${deck.references.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul></section>`
+          : "";
+        const title = `${slugify(deck.deck_title, "class")}-teaching-script`;
+        return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Times New Roman", Times, serif; color: var(--fg-18212d, #18212d); font-size: 12pt; line-height: 1.5; }
+  h1 { color: var(--fg-1f4e9a, #1f4e9a); font-size: 20pt; margin: 0 0 2pt; }
+  .sub { color: var(--fg-3f4a59, #3f4a59); margin: 0 0 14pt; }
+  section { break-inside: avoid; border-top: 1px solid var(--bd-dde3ea, #dde3ea); padding-top: 8pt; margin-top: 10pt; }
+  h2 { color: var(--fg-1f4e9a, #1f4e9a); font-size: 14pt; margin: 0 0 4pt; }
+  .t { float: right; font-size: 10pt; color: var(--fg-3f4a59, #3f4a59); background: var(--bg-f1f4f8, #f1f4f8); border-radius: 4pt; padding: 1pt 7pt; }
+  p { margin: 3pt 0; }
+  .k { display: block; font-size: 9.5pt; font-weight: 600; color: var(--fg-667183, #667183); }
+  .ask { color: var(--fg-1f4e9a, #1f4e9a); }
+</style></head><body>
+<h1>Teacher's Classroom Guide &amp; Script</h1>
+<p class="sub">${escapeHtml(deck.deck_title)}${deck.deck_subtitle ? ` · ${escapeHtml(deck.deck_subtitle)}` : ""}</p>
+${slides}${refs}
+</body></html>`;
+      }
+
+      dlScriptPdfBtn.addEventListener("click", () => {
+        if (!currentDeck) return;
+        const frame = document.createElement("iframe");
+        frame.setAttribute("aria-hidden", "true");
+        frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+        document.body.appendChild(frame);
+        const doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(scriptDocumentHtml(currentDeck));
+        doc.close();
+        setTimeout(() => {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          setTimeout(() => frame.remove(), 60000);
+        }, 250);
+      });
+
+      // ---------- My Work (saved history) ----------
+      const HISTORY_FIELDS = ["progSelect", "durationInput", "subjectInput", "topicInput", "promptInput"];
+      async function saveToMyWork() {
+        if (!currentDeck) return;
+        const slides = (currentDeck.slides || []).map((s) => s.title).filter(Boolean);
+        historyId = await SterlingHistory.save({
+          id: historyId,
+          tool: "ppt",
+          title: currentDeck.deck_title || "Class presentation",
+          summary: `${(currentDeck.slides || []).length} slides: ${slides.join(" · ")}`,
+          state: { deck: currentDeck, firstRequest, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+        });
+      }
+      // College setup: this college's programmes
+      if (window.SterlingProfile) SterlingProfile.fillProgrammes($("progSelect"));
+
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (!item || item.tool !== "ppt" || !(item.state || {}).deck) {
+          appendChat("error", "That saved deck could not be found in this browser.");
+          return;
+        }
+        SterlingHistory.restoreFields(item.state.fields);
+        currentDeck = item.state.deck;
+        firstRequest = item.state.firstRequest || "";
+        historyId = item.id;
+        pptThread.innerHTML = "";
+        renderDeck(currentDeck, false);
+        dlPptxBtn.disabled = false;
+        dlScriptPdfBtn.disabled = false;
+      })();
+    })();
+  </script>
+</body>
+</html>

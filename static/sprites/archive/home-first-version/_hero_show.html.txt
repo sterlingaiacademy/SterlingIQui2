@@ -1,0 +1,16 @@
+<div class="hero-show" id="heroShow">
+  <button type="button" class="hero-show-scene" id="heroNext" aria-label="Show the next tool" title="Show the next tool">
+    <span class="scene" id="heroScene" data-scene="cia" aria-hidden="true"></span>
+  </button>
+  <div class="hero-show-text">
+    <strong id="heroName">Question Paper</strong>
+    <p id="heroLine">Questions matched to your course outcomes, with a separate answer key.</p>
+    <div class="hero-pose-bar" role="group" aria-label="See what each tool does">
+      <button type="button" class="hero-pose-btn is-active" data-pose="cia">Papers</button>
+      <button type="button" class="hero-pose-btn" data-pose="ppt">Slides</button>
+      <button type="button" class="hero-pose-btn" data-pose="evaluator">Marking</button>
+      <button type="button" class="hero-pose-btn" data-pose="syllabus">Syllabus</button>
+      <button type="button" class="hero-pose-btn" data-pose="simulator">In class</button>
+    </div>
+  </div>
+</div>

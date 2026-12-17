@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Class Pack — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Shared look comes from design.css + theme.css; these are layout rules for this page only. */
+    .cp-grid { display: grid; align-items: start; }
+    .cp-field > label { display: block; }
+    .cp-input, .cp-textarea, .cp-select { display: block; width: 100%; }
+    .cp-input.cp-input-short { max-width: 180px; }
+    .cp-textarea { resize: vertical; min-height: 76px; }
+    .cp-check { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink); cursor: pointer; }
+    .cp-check input { accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); width: 17px; height: 17px; flex: none; }
+    .cp-primary-btn { width: 100%; cursor: pointer; margin-top: 4px; }
+    .cp-primary-btn:disabled { cursor: not-allowed; }
+    .pack-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .pack-dl-btn { cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+    .pack-dl-btn svg { flex: none; opacity: 0.85; }
+    .pack-dl-btn span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pack-dl-btn small { font: 500 11px/1 var(--font-mono); opacity: 0.72; text-transform: uppercase; }
+    .pack-dl-btn:disabled { cursor: not-allowed; }
+    .pack-tabs { display: inline-flex; flex-wrap: wrap; margin-bottom: 18px; }
+    .pack-tab { border: 0; background: transparent; cursor: pointer; }
+    .pack-preview { max-height: calc(64vh / var(--ui-size, 1)); overflow-y: auto; line-height: 1.6; color: var(--ink); }
+  </style>
+</head>
+<body>
+  {{ site_nav("classpack") }}
+  <div class="cp-shell">
+
+    <section class="cp-header page-band">
+      <div class="page-words" data-examples="classpack">
+        <h1 class="cp-title">Class Pack</h1>
+        <p class="cp-sub">Lesson plan, slides, script and quiz from one topic.</p>
+      </div>
+      {{ page_story("classpack") }}
+    </section>
+
+    <div class="cp-grid">
+      <form class="cp-card" id="packForm">
+        <div class="cp-card-title">Class details</div>
+        <div class="cp-field">
+          <label for="cpSubject">Subject *</label>
+          <input class="cp-input" id="cpSubject" type="text" placeholder="e.g. Marketing Management" required />
+        </div>
+        <div class="cp-field">
+          <label for="cpTopic">Topic *</label>
+          <input class="cp-input" id="cpTopic" type="text" placeholder="e.g. Segmentation, targeting and positioning" required />
+        </div>
+        <div class="cp-field">
+          <label for="cpDuration">Duration (mins) *</label>
+          <input class="cp-input cp-input-short" id="cpDuration" type="number" min="15" value="60" required />
+        </div>
+
+        <details class="more-options">
+          <summary>More options</summary>
+          <div class="cp-field">
+            <label for="cpProg">Programme</label>
+            <select class="cp-select" id="cpProg">
+              <option value="MBA" selected>MBA</option>
+              <option value="BBA">BBA</option>
+              <option value="Retail Management">Retail</option>
+              <option value="Logistics Management">Logistics</option>
+              <option value="Travel & Tourism">Travel &amp; Tourism</option>
+            </select>
+          </div>
+          <div class="cp-field">
+            <label for="cpCos">Course outcomes (optional)</label>
+            <textarea class="cp-textarea" id="cpCos" placeholder="e.g. CO1: Explain STP"></textarea>
+          </div>
+          <label class="cp-check">
+            <input type="checkbox" id="cpIndian" checked />
+            <span>Prefer Indian examples (₹)</span>
+          </label>
+        </details>
+
+        <button class="cp-primary-btn" id="cpSubmitBtn" type="submit">Generate class pack</button>
+      </form>
+
+      <section class="cp-card cp-output-card">
+        <div class="cp-card-title">Your class pack</div>
+        <div class="pack-downloads">
+          <button class="pack-dl-btn" id="dlLessonDocx" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+            <span>Lesson plan <small>Word · .docx</small></span>
+          </button>
+          <button class="pack-dl-btn" id="dlClassPptx" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg>
+            <span>Slides <small>PowerPoint · .pptx</small></span>
+          </button>
+          <button class="pack-dl-btn" id="dlScriptPdf" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+            <span>Teaching script <small>Printable · .pdf</small></span>
+          </button>
+          <button class="pack-dl-btn" id="dlQuizPdf" type="button" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            <span>Exit quiz + key <small>Student &amp; Key · .pdf</small></span>
+          </button>
+        </div>
+        <div data-design-picker></div>
+
+        <div class="pack-tabs">
+          <button class="pack-tab active" data-view="lesson" type="button">Lesson plan</button>
+          <button class="pack-tab" data-view="slides" type="button">Slides &amp; script</button>
+          <button class="pack-tab" data-view="quiz" type="button">Exit quiz</button>
+        </div>
+
+        <div class="pack-preview" id="packPreview"><div class="cp-empty"><strong>No class pack yet</strong>Enter a subject and topic, then click <em>Generate class pack</em>.</div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById("packForm");
+      const btn = document.getElementById("cpSubmitBtn");
+      const preview = document.getElementById("packPreview");
+      const dlLessonDocx = document.getElementById("dlLessonDocx");
+      const dlClassPptx = document.getElementById("dlClassPptx");
+      const dlScriptPdf = document.getElementById("dlScriptPdf");
+      const dlQuizPdf = document.getElementById("dlQuizPdf");
+
+      let currentPack = null;
+      let activeView = "lesson";
+      let historyId = null; // My Work entry for this pack
+      const HISTORY_FIELDS = ["cpProg", "cpDuration", "cpSubject", "cpTopic", "cpCos", "cpIndian"];
+
+      function renderView() {
+        if (!currentPack) return;
+        if (activeView === "lesson") {
+          preview.innerHTML = SterlingMarkdown.render(currentPack.lesson_plan_markdown || "");
+        } else if (activeView === "slides") {
+          const slides = (currentPack.deck && currentPack.deck.slides) || [];
+          preview.innerHTML = SterlingMarkdown.render(slides.map((s) =>
+            `### Slide ${s.slide_no}: ${s.title}\n` +
+            (s.bullets || []).map((b) => `- ${b}`).join("\n") +
+            `\n\n**What to say:** ${s.teacher_script || ""}\n` +
+            (s.real_world_example ? `\n**Real-world example:** ${s.real_world_example}\n` : "")
+          ).join("\n\n"));
+        } else if (activeView === "quiz") {
+          const qs = (currentPack.exit_quiz && currentPack.exit_quiz.questions) || [];
+          preview.innerHTML = SterlingMarkdown.render(qs.map((q) =>
+            `**Q${q.q_no}. ${q.question}**\n` +
+            (q.options || []).map((o) => `- ${o}`).join("\n") +
+            `\n\n*Answer:* ${q.correct_answer} — ${q.explanation || ""}`
+          ).join("\n\n"));
+        }
+      }
+
+      document.querySelectorAll(".pack-tab").forEach((t) => {
+        t.addEventListener("click", () => {
+          document.querySelectorAll(".pack-tab").forEach((x) => x.classList.remove("active"));
+          t.classList.add("active");
+          activeView = t.dataset.view;
+          renderView();
+        });
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        btn.textContent = "Generating class pack...";
+        preview.textContent = "Preparing your class pack...";
+        try {
+          const resp = await fetch("/api/class-pack", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              programme: document.getElementById("cpProg").value,
+              duration: document.getElementById("cpDuration").value,
+              subject: document.getElementById("cpSubject").value.trim(),
+              topic: document.getElementById("cpTopic").value.trim(),
+              cos: document.getElementById("cpCos").value.trim(),
+              indian_context: document.getElementById("cpIndian").checked,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            preview.textContent = data.error || "Failed to generate pack.";
+            return;
+          }
+          currentPack = data.pack;
+          historyId = await SterlingHistory.save({
+            id: null,
+            tool: "classpack",
+            title: [document.getElementById("cpSubject").value.trim(), document.getElementById("cpTopic").value.trim()].filter(Boolean).join(" · ") || "Class pack",
+            summary: currentPack.lesson_plan_markdown || "",
+            state: { pack: currentPack, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+          });
+          dlLessonDocx.disabled = false;
+          dlClassPptx.disabled = false;
+          dlScriptPdf.disabled = false;
+          dlQuizPdf.disabled = false;
+          renderView();
+        } catch (err) {
+          preview.textContent = `Network error: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Generate class pack";
+        }
+      });
+
+      dlLessonDocx.addEventListener("click", async () => {
+        if (!currentPack) return;
+        const resp = await fetch("/api/export-docx", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: `${document.getElementById("cpSubject").value.trim()} — Lesson Plan`,
+            subtitle: `${document.getElementById("cpProg").value} · ${document.getElementById("cpTopic").value.trim()}`,
+            content: currentPack.lesson_plan_markdown || "",
+          }),
+        });
+        if (!resp.ok) return alert("DOCX export failed.");
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "lesson-plan.docx";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      dlClassPptx.addEventListener("click", async () => {
+        if (!currentPack || !currentPack.deck) return;
+        const resp = await fetch("/api/ppt-builder/export-pptx", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({ deck: currentPack.deck }, window.SterlingDesign ? SterlingDesign.get() : {})),
+        });
+        if (!resp.ok) return alert("PPTX export failed.");
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "class-slides.pptx";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      function savePdfLines(filename, title, blocks) {
+        if (!window.jspdf || !window.jspdf.jsPDF) return;
+        const { jsPDF } = window.jspdf;
+        const doc = (window.SterlingPDF && SterlingPDF.create()) || new jsPDF({ unit: "pt", format: "a4" }); // page size from My settings
+        const margin = 44;
+        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+        const pageHeight = doc.internal.pageSize.getHeight();
+        let y = window.SterlingPDF ? SterlingPDF.letterhead(doc, { minY: 48, margin }) : 48;
+
+        function add(txt, style, size, gap) {
+          doc.setFont("times", style);
+          doc.setFontSize(size);
+          const clean = String(txt || "").replace(/₹/g, "Rs. ").replace(/—/g, "-").replace(/–/g, "-");
+          for (const line of doc.splitTextToSize(clean, maxWidth)) {
+            if (y + gap > pageHeight - margin) { doc.addPage(); y = margin; }
+            doc.text(line, margin, y);
+            y += gap;
+          }
+        }
+
+        add(title, "bold", 15, 22);
+        y += 6;
+        for (const b of blocks) {
+          if (b.pageBreak) { doc.addPage(); y = 48; continue; }
+          add(b.text, b.style || "normal", b.size || 10.5, b.gap || 15);
+        }
+        if (window.SterlingPDF) SterlingPDF.finish(doc, { margin });
+        doc.save(filename);
+      }
+
+      dlScriptPdf.addEventListener("click", () => {
+        if (!currentPack || !currentPack.deck) return;
+        const blocks = [];
+        for (const s of currentPack.deck.slides || []) {
+          blocks.push({ text: `Slide ${s.slide_no}: ${s.title} [${s.time_minutes || 5} min]`, style: "bold", size: 12, gap: 18 });
+          if (s.teacher_script) blocks.push({ text: `What to say: ${s.teacher_script}` });
+          if (s.real_world_example) blocks.push({ text: `Real-World Example: ${s.real_world_example}` });
+          if (s.board_cue) blocks.push({ text: `Board Cue: ${s.board_cue}` });
+          if (s.ask_class) blocks.push({ text: `Ask the Class: ${s.ask_class}`, style: "italic", gap: 20 });
+        }
+        savePdfLines("teaching-script.pdf", "Teacher's Classroom Script", blocks);
+      });
+
+      dlQuizPdf.addEventListener("click", () => {
+        if (!currentPack || !currentPack.exit_quiz) return;
+        const qs = currentPack.exit_quiz.questions || [];
+        const blocks = [];
+        for (const q of qs) {
+          blocks.push({ text: `Q${q.q_no}. ${q.question}`, style: "bold", size: 11, gap: 16 });
+          for (const opt of q.options || []) blocks.push({ text: `   ${opt}` });
+          blocks.push({ text: " ", gap: 8 });
+        }
+        blocks.push({ pageBreak: true });
+        blocks.push({ text: "FACULTY ONLY — Exit Quiz Answer Key", style: "bold", size: 13, gap: 20 });
+        for (const q of qs) {
+          blocks.push({ text: `Q${q.q_no}. ${q.correct_answer} — ${q.explanation || ""}`, gap: 16 });
+        }
+        savePdfLines("exit-quiz-and-key.pdf", "5-Minute Exit Quiz", blocks);
+      });
+
+      // ---------- My Work (reopen a saved pack) ----------
+      // College setup: programmes and Indian-examples default
+      if (window.SterlingProfile) {
+        SterlingProfile.fillProgrammes(document.getElementById("cpProg"));
+        if (!SterlingHistory.openIdFromUrl()) document.getElementById("cpIndian").checked = SterlingProfile.get().indian !== false;
+      }
+
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (!item || item.tool !== "classpack" || !(item.state || {}).pack) {
+          preview.textContent = "That saved class pack could not be found in this browser.";
+          return;
+        }
+        SterlingHistory.restoreFields(item.state.fields);
+        currentPack = item.state.pack;
+        historyId = item.id;
+        dlLessonDocx.disabled = false;
+        dlClassPptx.disabled = false;
+        dlScriptPdf.disabled = false;
+        dlQuizPdf.disabled = false;
+        renderView();
+      })();
+    })();
+  </script>
+</body>
+</html>

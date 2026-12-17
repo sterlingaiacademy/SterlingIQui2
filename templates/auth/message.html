@@ -1,0 +1,7 @@
+{% extends "auth/_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="auth-title">{{ heading }}</h1>
+<p class="auth-sub">{{ message }}</p>
+<a class="auth-btn" href="{{ action_url }}">{{ action_text }}</a>
+{% endblock %}

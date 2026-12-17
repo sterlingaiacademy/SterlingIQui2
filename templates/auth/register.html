@@ -1,0 +1,155 @@
+{% extends "auth/_base.html" %}
+{% from "auth/_widgets.html" import method_tabs, phone_input, password_pair, otp_input %}
+{% block title %}Create your account{% endblock %}
+{% block content %}
+
+{% macro college_field(errors) -%}
+  {% if code_locked and college %}
+    <div class="auth-college">
+      <span class="auth-college-icon" aria-hidden="true">🏛</span>
+      <div><small>You're joining</small><strong>{{ college.name }}</strong></div>
+      <input type="hidden" name="join_code" value="{{ form.join_code }}" />
+      <input type="hidden" name="code_locked" value="1" />
+    </div>
+  {% else %}
+  <div class="auth-field{% if errors.join_code %} has-error{% elif college %} is-ok{% endif %}">
+    <label for="join_code-{{ caller() }}">College join code</label>
+    <input id="join_code-{{ caller() }}" name="join_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="{{ form.join_code }}" placeholder="e.g. GRN-7K2QX4" data-join-code />
+    <span class="auth-help" data-code-hint aria-live="polite">{% if errors.join_code %}{{ errors.join_code }}{% elif college %}✓ {{ college.name }}{% else %}Your college admin or HOD gives you this code.{% endif %}</span>
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+{% if invitation %}
+  <p class="auth-kicker-sm">Invitation</p>
+  <h1 class="auth-title">Join {{ invitation.institution.name }}</h1>
+  <p class="auth-sub">You've been invited as a <strong>{{ invite_role|lower }}</strong>. Choose a password to finish.</p>
+{% elif pending %}
+  <h1 class="auth-title">Enter your code</h1>
+  <p class="auth-sub">We sent a 6-digit code by SMS to <strong>{{ pending_masked }}</strong>. It works for 10 minutes.</p>
+{% else %}
+  <h1 class="auth-title">Create your account</h1>
+  <p class="auth-sub">Sign up with your email or your mobile number. It takes under a minute.</p>
+{% endif %}
+
+{% if errors.form %}<div class="auth-alert auth-alert-error" role="alert">{{ errors.form }}</div>{% endif %}
+
+{% if invitation %}
+  {# ---------- invitation: email fixed by the link ---------- #}
+  <form method="post" action="{{ url_for('auth.register') }}" class="auth-form" data-once novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="invite" value="{{ invite_token }}" />
+    <div class="auth-field{% if errors.full_name %} has-error{% endif %}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.full_name }}" placeholder="e.g. Prof. Anil Kumar" autofocus />
+      {% if errors.full_name %}<span class="auth-help">{{ errors.full_name }}</span>{% endif %}
+    </div>
+    <div class="auth-field">
+      <label for="email">Email</label>
+      <input id="email" type="email" value="{{ form.email }}" disabled />
+      <span class="auth-help auth-help-ok">✓ Confirmed by your invitation</span>
+    </div>
+    {{ password_pair(errors) }}
+    <button type="submit" class="auth-btn" data-busy="Creating your account…">Join {{ invitation.institution.name }}</button>
+  </form>
+
+{% elif pending %}
+  {# ---------- phone step 2: code + password ---------- #}
+  <ol class="auth-progress" aria-label="Progress"><li class="done">Your details</li><li class="current">Code &amp; password</li></ol>
+  <form method="post" action="{{ url_for('auth.phone_verify') }}" class="auth-form" data-once novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {{ otp_input(errors.otp) }}
+    {{ password_pair(errors) }}
+    <button type="submit" class="auth-btn" data-busy="Checking…">Complete registration</button>
+  </form>
+  <div class="auth-otp-actions">
+    <form method="post" action="{{ url_for('auth.phone_resend') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="auth-link-btn" data-countdown="{{ resend_in }}">Send the code again</button>
+    </form>
+    <form method="post" action="{{ url_for('auth.phone_restart') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="auth-link-btn">Change number</button>
+    </form>
+  </div>
+  <p class="auth-note">No SMS after a minute? Check the number is right and that the phone has signal, then send the code again.</p>
+
+{% else %}
+  {{ method_tabs(method, url_for('auth.register', code=form.join_code) if code_locked else url_for('auth.register'), "Sign up with") }}
+
+  {# ---------- Option A: email ---------- #}
+  <form method="post" action="{{ url_for('auth.register') }}" class="auth-form" data-once data-method-panel="email" {% if method != 'email' %}hidden{% endif %} novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {% call college_field(errors if method == 'email' else {}) %}email{% endcall %}
+    <div class="auth-field{% if errors.full_name and method == 'email' %} has-error{% endif %}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.full_name }}" placeholder="e.g. Prof. Anil Kumar" />
+      {% if errors.full_name and method == 'email' %}<span class="auth-help">{{ errors.full_name }}</span>{% endif %}
+    </div>
+    <div class="auth-field{% if errors.email %} has-error{% endif %}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required value="{{ form.email }}" placeholder="name@college.edu.in" />
+      <span class="auth-help">{% if errors.email %}{{ errors.email }}{% elif channels.email_confirm %}We'll email you a link to confirm it's you.{% else %}You'll use this email to log in.{% endif %}</span>
+    </div>
+    {{ password_pair(errors if method == 'email' else {}) }}
+    <button type="submit" class="auth-btn" data-busy="Creating your account…">Create account</button>
+  </form>
+
+  {# ---------- Option B: mobile ----------
+     With Twilio set up: step 1 here sends an SMS code (Send OTP), step 2 is code + password.
+     Without Twilio: number + password, account created at once (number saved as not verified). #}
+  <form method="post" action="{{ url_for('auth.phone_send') if channels.phone else url_for('auth.phone_register') }}" class="auth-form" data-once data-method-panel="phone" {% if method != 'phone' %}hidden{% endif %} novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    {% if channels.phone %}
+    <ol class="auth-progress" aria-label="Progress"><li class="current">Your details</li><li>Code &amp; password</li></ol>
+    {% endif %}
+    {% call college_field(errors if method == 'phone' else {}) %}phone{% endcall %}
+    <div class="auth-field{% if errors.full_name and method == 'phone' %} has-error{% endif %}">
+      <label for="full_name_p">Full name</label>
+      <input id="full_name_p" name="full_name" type="text" autocomplete="name" required value="{{ form.full_name }}" placeholder="e.g. Prof. Anil Kumar" />
+      {% if errors.full_name and method == 'phone' %}<span class="auth-help">{{ errors.full_name }}</span>{% endif %}
+    </div>
+    {{ phone_input(countries, form.country, form.phone, errors.phone, id_prefix="reg-") }}
+    {% if channels.phone %}
+    <button type="submit" class="auth-btn" data-busy="Sending code…">Send OTP</button>
+    <p class="auth-fine">We'll text you a 6-digit code. Standard SMS rates may apply.</p>
+    {% else %}
+    {{ password_pair(errors if method == 'phone' else {}, p="m-") }}
+    <button type="submit" class="auth-btn" data-busy="Creating your account…">Create account</button>
+    {% endif %}
+  </form>
+{% endif %}
+
+<p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    document.querySelectorAll("[data-join-code]").forEach(function (code) {
+      var field = code.closest(".auth-field"), hint = field.querySelector("[data-code-hint]"), timer = null;
+      var original = hint.textContent;
+      function check() {
+        var v = code.value.trim();
+        if (v.length < 6) { hint.textContent = original; field.classList.remove("is-ok"); return; }
+        fetch("{{ url_for('auth.check_code') }}?code=" + encodeURIComponent(v))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ok) {
+              field.classList.add("is-ok"); field.classList.remove("has-error");
+              hint.textContent = "✓ " + d.college + (d.domains && d.domains.length ? " · use your @" + d.domains.join(" or @") + " email" : "");
+            } else {
+              field.classList.remove("is-ok");
+              hint.textContent = d.message || "No college found with this code yet. Check it with your college admin.";
+            }
+          }).catch(function () {});
+      }
+      code.addEventListener("input", function () {
+        clearTimeout(timer); timer = setTimeout(check, 350);
+        // keep the code the same on both tabs
+        document.querySelectorAll("[data-join-code]").forEach(function (o) { if (o !== code) o.value = code.value; });
+      });
+    });
+  })();
+</script>
+{% endblock %}

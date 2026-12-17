@@ -1,0 +1,50 @@
+/* The tool scenes at the top of Home and on the sign-in pages (templates/_hero_show.html).
+   Plays each tool's scene in turn. window.showTool(id) jumps to one. */
+(function () {
+  var SHOW = {
+    cia:        ["Question Paper", "Questions matched to your course outcomes, with a separate answer key."],
+    ppt:        ["Slides & Teaching Script", "A full deck with speaker notes for every slide."],
+    evaluator:  ["Mark Answer Sheets", "Marks with reasons, and a register for the whole class."],
+    classpack:  ["Class Pack", "Lesson plan, slides, script and exit quiz from one topic."],
+    syllabus:   ["My Syllabus", "Save it once and every tool knows your units and outcomes."],
+    rubric:     ["Rubric Builder", "A marking grid you can edit, from a one-line brief."],
+    feedback:   ["Assignment Feedback", "Comments tied to your rubric and the student's own words."],
+    references: ["References", "Real papers with ready-made APA, Harvard, MLA or IEEE citations."],
+    platform:   ["Teaching Assistant", "Case studies, activities, assignments and worked problems."],
+    simulator:  ["Business Simulator", "Teams compete live on the projector."],
+    explorer:   ["Math in Business", "28 topics with moving graphs and real business uses."]
+  };
+  var ORDER = Object.keys(SHOW);
+  var heroScene = document.getElementById("heroScene");
+  var heroShow = document.getElementById("heroShow");
+  var poseBtns = Array.prototype.slice.call(document.querySelectorAll(".hero-pose-btn"));
+  var lastShown = Date.now();
+
+  function showTool(id) {
+    lastShown = Date.now();
+    if (heroScene.getAttribute("data-scene") === id) return;
+    heroScene.setAttribute("data-scene", id);
+    document.getElementById("heroName").textContent = SHOW[id][0];
+    document.getElementById("heroLine").textContent = SHOW[id][1];
+    poseBtns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-pose") === id); });
+  }
+  window.showTool = showTool;
+  function showNext() { showTool(ORDER[(ORDER.indexOf(heroScene.getAttribute("data-scene")) + 1) % ORDER.length]); }
+
+  poseBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () { showTool(btn.getAttribute("data-pose")); });
+  });
+  document.getElementById("heroNext").addEventListener("click", showNext);
+  // Move on after each scene has played through. Wait while someone is typing or pointing at it.
+  if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    ORDER.forEach(function (id) {   // fetched early, so a change never shows an empty gap
+      var m = /url\("?([^")]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--scene-" + id));
+      if (m) new Image().src = m[1];
+    });
+    setInterval(function () {
+      var box = document.activeElement;
+      if (document.hidden || Date.now() - lastShown < 9600 || heroShow.matches(":hover") || (box && box.tagName === "INPUT" && box.value.trim())) return;
+      showNext();
+    }, 400);
+  }
+})();

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>References — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Layout only: colours and type come from static/design.css and static/theme.css. */
+    .ref-shell [hidden], .ref-fab[hidden], .ref-pop[hidden] { display: none !important; }
+    .ref-shell { max-width: 1240px; }
+
+    /* ---------- Search home (before the first search) ---------- */
+    .ref-hero { max-width: 720px; margin: calc(9vh / var(--ui-size, 1)) auto 0; text-align: center; }
+    .ref-hero .ref-title { font-size: 40px; }
+    .ref-hero .ref-sub { margin: 8px auto 0; }
+    .ref-search { position: relative; margin-top: 26px; text-align: left; }
+    .ref-box { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 5px 6px 5px 18px; background: var(--bg-ffffff, #fff); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 14px -6px rgba(16, 24, 40, 0.10); transition: border-color 0.12s, box-shadow 0.12s; }
+    .ref-box:hover { border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .ref-box:focus-within { border-color: var(--navy); box-shadow: var(--ring), 0 4px 14px -6px rgba(16, 24, 40, 0.10); }
+    .ref-search.is-open .ref-box { border-radius: 26px 26px 0 0; border-bottom-color: var(--border); }
+    .ref-box-icon { flex: none; color: var(--ink-muted); display: flex; }
+    .ref-q { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 17px/1.3 var(--font-sans); color: var(--ink); padding: 10px 4px; }
+    .ref-q::-webkit-search-cancel-button { display: none; }
+    .ref-clear { flex: none; width: 40px; height: 40px; border: 0; background: transparent; border-radius: 50%; color: var(--ink-muted); cursor: pointer; display: grid; place-items: center; transition: background-color 0.12s; }
+    .ref-clear:hover { background: var(--surface-subtle); color: var(--ink); }
+    .ref-go.ref-primary-btn { flex: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; cursor: pointer; }
+    .ref-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 0; padding: 6px 0 8px; list-style: none; background: var(--bg-ffffff, #fff); border: 1px solid var(--navy); border-top: 1px solid var(--border); border-radius: 0 0 22px 22px; box-shadow: 0 0 0 4px rgba(48, 86, 211, 0.14), var(--shadow-float); max-height: calc(60vh / var(--ui-size, 1)); overflow-y: auto; }
+    .ref-sug { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 7px 18px; cursor: pointer; }
+    .ref-sug[aria-selected="true"], .ref-sug:hover { background: var(--surface-subtle); }
+    .ref-sug-icon { flex: none; color: var(--fg-9aa2b1, #9aa2b1); display: flex; }
+    .ref-sug-text { flex: 1; min-width: 0; }
+    .ref-sug-label { display: block; font: 400 15px/1.3 var(--font-sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ref-sug-label mark { background: none; color: inherit; font-weight: 700; }
+    .ref-sug-detail { display: block; font: 400 12.5px/1.3 var(--font-sans); color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ref-sug-x { flex: none; border: 0; background: transparent; color: var(--fg-9aa2b1, #9aa2b1); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; line-height: 1; }
+    .ref-sug-x:hover { background: var(--bg-e9edf3, #e9edf3); color: var(--ink); }
+    .ref-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+    .ref-chip { font: 500 13.5px/1.2 var(--font-sans); border-radius: 999px; padding: 9px 14px; min-height: 38px; border: 1px solid var(--border-strong); background: var(--bg-ffffff, #fff); color: var(--ink-soft); cursor: pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+    .ref-chip:hover { border-color: rgba(48, 86, 211, 0.5); background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .ref-chip[aria-pressed="true"] { border-color: rgba(48, 86, 211, 0.55); background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .ref-hero-note { margin-top: 22px; font-size: 13px; color: var(--ink-muted); }
+
+    /* ---------- Results mode: the box moves to the top ---------- */
+    .ref-shell.is-results .ref-hero { max-width: none; margin: 0 0 6px; text-align: left; }
+    .ref-shell.is-results .ref-hero .ref-title, .ref-shell.is-results .ref-hero .ref-sub,
+    .ref-shell.is-results .ref-examples, .ref-shell.is-results .ref-hero-note, .ref-shell.is-results .ref-hero-scene { display: none; }
+    .ref-shell.is-results .ref-search { margin-top: 0; max-width: 760px; }
+    .ref-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 8px; }
+    .ref-main { min-width: 0; }
+    .ref-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+    .ref-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 10px 14px; border: 0; background: transparent; font: 500 14.5px/1 var(--font-sans); color: var(--ink-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; transition: color 0.12s, border-color 0.12s; }
+    .ref-tab:hover { color: var(--ink); }
+    .ref-tab[aria-selected="true"] { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); border-bottom-color: var(--navy); font-weight: 600; }
+    .ref-count { font: 600 11.5px/1 var(--font-sans); padding: 3px 7px; border-radius: 999px; background: var(--surface-subtle); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .ref-tab[aria-selected="true"] .ref-count { background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .ref-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0 4px; }
+    .ref-filters .ref-chip { min-height: 36px; padding: 7px 12px; }
+    .ref-sort { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-muted); }
+    .ref-sort select { font: 500 13.5px/1 var(--font-sans); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; min-height: 36px; background: var(--bg-ffffff, #fff); color: var(--ink); }
+    .ref-status { font-size: 13px; color: var(--ink-muted); padding: 6px 0 2px; min-height: 22px; }
+
+    /* result cards, Google style */
+    .ref-results { display: flex; flex-direction: column; }
+    .ref-result { padding: 16px 0 18px; border-bottom: 1px solid var(--border); min-width: 0; }
+    .ref-result:last-child { border-bottom: 0; }
+    .ref-crumb { font: 400 12.5px/1.4 var(--font-sans); color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ref-rtitle { margin: 3px 0 4px; font: 600 18px/1.35 var(--font-serif); letter-spacing: -0.005em; }
+    .ref-rtitle a { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); text-decoration: none; overflow-wrap: anywhere; }
+    .ref-rtitle a:hover { color: color-mix(in srgb, var(--gold-deep) var(--ink-keep, 100%), #fff); text-decoration: underline; }
+    .ref-by { font: 500 13.2px/1.45 var(--font-sans); color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); overflow-wrap: anywhere; }
+    .ref-snip { margin: 6px 0 0; font: 400 14.5px/1.55 var(--font-sans); color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .ref-snip.is-open { -webkit-line-clamp: unset; display: block; }
+    .ref-more { border: 0; background: none; padding: 2px 0; font: 500 13px var(--font-sans); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); cursor: pointer; }
+    .ref-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .ref-badge { font: 600 12px/1 var(--font-sans); padding: 5px 9px; border-radius: 999px; background: var(--surface-subtle); color: var(--ink-soft); border: 1px solid var(--border); }
+    .ref-badge.is-free { background: var(--bg-e8f6f0, #e8f6f0); color: var(--fg-0d6b4f, #0d6b4f); border-color: var(--bd-bfe5d4, #bfe5d4); }
+    .ref-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .ref-act { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 7px 12px; font: 500 13.5px/1 var(--font-sans); border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg-ffffff, #fff); color: var(--ink); cursor: pointer; text-decoration: none; transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+    .ref-act:hover { background: var(--surface-subtle); border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .ref-act.is-added { background: var(--navy-soft); border-color: rgba(48, 86, 211, 0.45); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .ref-bg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
+    .ref-thumb { width: 88px; height: 88px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-subtle); }
+    .ref-skel { padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .ref-skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--bg-eef1f6, #eef1f6), var(--bg-f6f7fb, #f6f7fb), var(--bg-eef1f6, #eef1f6)); background-size: 200% 100%; animation: ref-shimmer 1.2s linear infinite; margin-bottom: 9px; }
+    .ref-skel i:nth-child(1) { width: 30%; height: 10px; } .ref-skel i:nth-child(2) { width: 75%; height: 16px; } .ref-skel i:nth-child(3) { width: 55%; } .ref-skel i:nth-child(4) { width: 92%; }
+    @keyframes ref-shimmer { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .ref-skel i { animation: none; } }
+    .ref-note { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; margin: 14px 0; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--border); font-size: 14.5px; color: var(--ink-soft); }
+    .ref-note strong { color: var(--ink); }
+    .ref-note .ref-act { margin-left: auto; flex: none; }
+    .ref-empty { margin: 20px auto; }
+
+    /* web overview */
+    .ref-answer { padding: 16px 0 4px; font-size: 15.5px; line-height: 1.7; color: var(--ink); overflow-wrap: anywhere; }
+    .ref-answer p { margin: 0 0 10px; } .ref-answer ul, .ref-answer ol { margin: 0 0 10px 20px; }
+    .ref-answer-tag { display: inline-flex; gap: 6px; align-items: center; font: 600 12px/1 var(--font-sans); padding: 5px 10px; border-radius: 999px; background: var(--gold-wash); border: 1px solid var(--border-brass); color: color-mix(in srgb, var(--gold-deep) var(--ink-keep, 100%), #fff); }
+    .ref-sources { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: src; }
+    .ref-source { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+    .ref-source-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-subtle); border: 1px solid var(--border); display: grid; place-items: center; font: 600 12px var(--font-mono); color: var(--ink-soft); }
+    .ref-source-text { flex: 1; min-width: 0; }
+    .ref-source-text a { font-weight: 600; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); text-decoration: none; overflow-wrap: anywhere; }
+    .ref-source-text a:hover { text-decoration: underline; }
+    .ref-source-site { display: block; font-size: 12.5px; color: var(--ink-muted); }
+
+    /* ---------- Reading list ---------- */
+    .ref-shell .ref-list { position: sticky; top: calc(var(--topbar-h, 58px) + 16px); max-height: calc(calc(100vh / var(--ui-size, 1)) - var(--topbar-h, 58px) - 32px); display: flex; flex-direction: column; padding: 18px; }
+    .ref-list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .ref-list-head .ref-card-title { margin: 0; font-size: 19px; }
+    .ref-list-close { display: none; margin-left: auto; }
+    .ref-style { display: flex; gap: 2px; padding: 3px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+    .ref-style button { flex: 1; min-height: 34px; border: 0; background: transparent; border-radius: 8px; font: 500 13px/1 var(--font-sans); color: var(--ink-muted); cursor: pointer; transition: background-color 0.12s, color 0.12s; }
+    .ref-style button[aria-pressed="true"] { background: var(--bg-ffffff, #fff); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08); }
+    .ref-list-items { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; list-style: none; }
+    .ref-li { position: relative; padding: 10px 34px 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; }
+    .ref-li-n { font-weight: 600; color: var(--ink-muted); margin-right: 4px; }
+    .ref-li-x { position: absolute; right: 0; top: 6px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--fg-9aa2b1, #9aa2b1); cursor: pointer; font-size: 18px; line-height: 1; }
+    .ref-li-x:hover { background: var(--surface-subtle); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .ref-list-empty { padding: 22px 8px; text-align: center; font-size: 13.5px; color: var(--ink-muted); }
+    .ref-list-empty strong { display: block; font: 600 16px/1.3 var(--font-serif); color: var(--ink); margin-bottom: 4px; }
+    .ref-list-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ref-list-actions .ref-mini-btn { min-height: 40px; cursor: pointer; }
+    .ref-list-actions .ref-primary-btn { grid-column: 1 / -1; padding: 12px; cursor: pointer; }
+    .ref-fab { display: none; }
+    .ref-scrim { display: none; }
+
+    /* ---------- Cite popover ---------- */
+    .ref-pop { position: absolute; z-index: 40; width: min(520px, calc(calc(100vw / var(--ui-size, 1)) - 24px)); background: var(--bg-ffffff, #fff); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); padding: 8px; }
+    .ref-pop-head { display: flex; align-items: center; padding: 6px 8px 8px; font: 600 15px var(--font-sans); color: var(--ink); }
+    .ref-pop-head button { margin-left: auto; }
+    .ref-pop-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 8px; border-top: 1px solid var(--border); }
+    .ref-pop-style { font: 600 12px/1.6 var(--font-sans); color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .ref-pop-text { font-size: 13.5px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; user-select: text; }
+    .ref-pop .ref-act { min-height: 32px; padding: 6px 10px; }
+    .ref-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-muted); cursor: pointer; font-size: 20px; line-height: 1; }
+    .ref-x:hover { background: var(--surface-subtle); color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .ref-layout { grid-template-columns: minmax(0, 1fr); }
+      .ref-shell .ref-list { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; top: auto; max-height: calc(82vh / var(--ui-size, 1)); border-radius: 18px 18px 0 0; transform: translateY(105%); transition: transform 0.2s var(--ease); box-shadow: 0 -10px 40px rgba(16, 24, 40, 0.18); padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+      .ref-shell .ref-list.is-open { transform: none; }
+      .ref-list-close { display: inline-grid; place-items: center; }
+      .ref-scrim.is-open { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.35); }
+      .ref-fab { position: fixed; z-index: 50; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 18px; border-radius: 999px; border: 0; background: var(--ink-fill, var(--ink)); color: #fff; font: 600 14.5px/1 var(--font-sans); box-shadow: var(--shadow-float); cursor: pointer; }
+      .ref-fab .ref-count { background: rgba(255, 255, 255, 0.18); color: #fff; }
+      .ref-main { padding-bottom: 72px; }
+    }
+    @media (max-width: 640px) {
+      .ref-hero { margin-top: calc(3vh / var(--ui-size, 1)); }
+      .ref-hero .ref-title { font-size: 30px; }
+      .ref-box { min-height: 52px; padding-left: 14px; }
+      .ref-q { font-size: 16px; }
+      .ref-go.ref-primary-btn { width: auto; min-height: 42px; padding: 10px 16px; }
+      .ref-go-label { display: none; }
+      .ref-go-icon { display: block !important; }
+      .ref-sort { margin-left: 0; width: 100%; }
+      .ref-actions { margin-left: 0; width: 100%; }
+      .ref-actions .ref-act { flex: 1; justify-content: center; min-height: 40px; }
+      .ref-thumb { width: 64px; height: 64px; }
+      .ref-pop { position: fixed; left: 0 !important; right: 0; bottom: 0; top: auto !important; width: 100%; border-radius: 18px 18px 0 0; max-height: calc(80vh / var(--ui-size, 1)); overflow-y: auto; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+      .ref-pop-row { grid-template-columns: minmax(0, 1fr) auto; }
+      .ref-pop-style { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ref-list { transition: none; } }
+  </style>
+</head>
+<body>
+  {% call site_nav("references") %}
+    <button class="nav-btn subtle" id="refNewBtn" type="button">New search</button>
+  {% endcall %}
+  <main class="ref-shell" id="refShell" data-ask-own="references" data-ai-ready="{{ 'true' if ai_ready else 'false' }}">
+
+    <section class="ref-hero page-band" id="refHero">
+      <div class="page-words">
+      <h1 class="ref-title">Find readings</h1>
+      <p class="ref-sub">Real papers, with citations ready to paste.</p>
+      <form class="ref-search" id="refForm" role="search" autocomplete="off">
+        <div class="ref-box">
+          <span class="ref-box-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <input class="ref-q" id="refQuery" type="search" enterkeyhint="search" placeholder="e.g. market segmentation in India"
+                 aria-label="Search for readings" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="refSuggest" spellcheck="false" />
+          <button class="ref-clear" id="refClear" type="button" aria-label="Clear search" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+          <button class="ref-primary-btn ref-go" id="refGo" type="submit" aria-label="Search"><span class="ref-go-label">Search</span><svg class="ref-go-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        </div>
+        <ul class="ref-suggest" id="refSuggest" role="listbox" aria-label="Suggestions" hidden></ul>
+      </form>
+      <div class="ref-examples" id="refExamples" aria-label="Try a search">
+        <button class="ref-chip" type="button" data-q="Market segmentation">Market segmentation</button>
+        <button class="ref-chip" type="button" data-q="Working capital management">Working capital management</button>
+        <button class="ref-chip" type="button" data-q="Consumer behaviour in India">Consumer behaviour in India</button>
+        <button class="ref-chip" type="button" data-q="Supply chain resilience">Supply chain resilience</button>
+        <button class="ref-chip" type="button" data-q="Digital payments UPI">Digital payments UPI</button>
+      </div>
+      <p class="ref-hero-note">From OpenAlex and Wikipedia. APA, Harvard, MLA and IEEE.</p>
+      </div>
+      {{ page_story("references") }}
+    </section>
+
+    <section class="ref-layout" id="refResults" hidden>
+      <div class="ref-main">
+        <div class="ref-tabs" role="tablist" aria-label="Result type">
+          <button class="ref-tab" role="tab" id="refTabPapers" aria-controls="refPanePapers" aria-selected="true" data-tab="papers">Papers <span class="ref-count" id="refCountPapers">0</span></button>
+          <button class="ref-tab" role="tab" id="refTabBackground" aria-controls="refPaneBackground" aria-selected="false" tabindex="-1" data-tab="background">Background <span class="ref-count" id="refCountBackground">0</span></button>
+          <button class="ref-tab" role="tab" id="refTabWeb" aria-controls="refPaneWeb" aria-selected="false" tabindex="-1" data-tab="web">Web overview <span class="ref-count" id="refCountWeb">AI</span></button>
+        </div>
+
+        <div role="tabpanel" id="refPanePapers" aria-labelledby="refTabPapers">
+          <div class="ref-filters">
+            <button class="ref-chip" type="button" id="refFRecent" aria-pressed="false">Last 10 years</button>
+            <button class="ref-chip" type="button" id="refFFree" aria-pressed="false">Free to read</button>
+            <label class="ref-sort">Sort
+              <select id="refSort" aria-label="Sort papers">
+                <option value="relevance">Most relevant</option>
+                <option value="cited">Most cited</option>
+              </select>
+            </label>
+          </div>
+          <div class="ref-status" id="refStatus" role="status" aria-live="polite"></div>
+          <div class="ref-results" id="refPapers"></div>
+        </div>
+        <div role="tabpanel" id="refPaneBackground" aria-labelledby="refTabBackground" hidden>
+          <div class="ref-results" id="refBackground"></div>
+        </div>
+        <div role="tabpanel" id="refPaneWeb" aria-labelledby="refTabWeb" hidden>
+          <div id="refWeb"></div>
+        </div>
+      </div>
+
+      <aside class="ref-card ref-list" id="refList" aria-label="Reading list">
+        <div class="ref-list-head">
+          <h2 class="ref-card-title">Reading list</h2>
+          <span class="ref-count" id="refListCount">0</span>
+          <button class="ref-x ref-list-close" id="refListClose" type="button" aria-label="Close reading list">&times;</button>
+        </div>
+        <div class="ref-style" role="group" aria-label="Citation style" id="refStyle">
+          <button type="button" data-style="apa" aria-pressed="true">APA</button>
+          <button type="button" data-style="harvard" aria-pressed="false">Harvard</button>
+          <button type="button" data-style="mla" aria-pressed="false">MLA</button>
+          <button type="button" data-style="ieee" aria-pressed="false">IEEE</button>
+        </div>
+        <ol class="ref-list-items" id="refListItems"></ol>
+        <div class="ref-list-actions">
+          <button class="ref-mini-btn" id="refCopyAll" type="button" disabled>Copy all</button>
+          <button class="ref-mini-btn" id="refWord" type="button" disabled>Word</button>
+          <button class="ref-mini-btn" id="refText" type="button" disabled>Text file</button>
+          <button class="ref-mini-btn" id="refClearList" type="button" disabled>Clear</button>
+          <button class="ref-primary-btn" id="refSave" type="button" disabled>Save to My Work</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <button class="ref-fab" id="refFab" type="button" hidden aria-controls="refList">Reading list <span class="ref-count" id="refFabCount">0</span></button>
+  <div class="ref-scrim" id="refScrim"></div>
+  <div class="ref-pop" id="refPop" role="dialog" aria-label="Cite" hidden></div>
+
+  <script>
+  (function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : "");
+    const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
+    const STYLES = { apa: "APA 7", harvard: "Harvard", mla: "MLA 9", ieee: "IEEE" };
+    const LIST_KEY = "sterling.refs.list";
+    const STYLE_KEY = "sterling.refs.style";
+    const shell = $("refShell"), form = $("refForm"), input = $("refQuery"), sugBox = $("refSuggest");
+    const aiReady = shell.dataset.aiReady === "true";
+
+    const state = {
+      query: "", tab: "papers", filters: { recent: false, free: false, sort: "relevance" },
+      papers: [], background: [], web: null, webStatus: "idle", searchSeq: 0, webSeq: 0,
+      list: [], style: "apa", historyId: null,
+    };
+    try { state.list = JSON.parse(localStorage.getItem(LIST_KEY) || "[]").filter((x) => x && x.title); } catch (_) { state.list = []; }
+    state.style = STYLES[localStorage.getItem(STYLE_KEY)] ? localStorage.getItem(STYLE_KEY) : "apa";
+    const byId = {};  // every result shown, by id, for the Cite / Add buttons
+
+    async function api(url, body, method) {
+      const resp = await fetch(url, { method: method || "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+      let data = {};
+      try { data = await resp.json(); } catch (_) {}
+      if (!resp.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.status = resp.status; e.data = data; throw e; }
+      return data;
+    }
+
+    /* ---------------- typeahead ---------------- */
+    let sugItems = [], sugIndex = -1, sugTimer = null, sugSeq = 0, suppressAutoSuggest = false;
+    const ICONS = {
+      recent: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      syllabus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/></svg>',
+      search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    };
+    function highlight(label, q) {
+      const t = String(label || ""), words = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return esc(t);
+      const lower = t.toLowerCase(), marks = new Array(t.length).fill(false);
+      words.forEach((w) => { let i = lower.indexOf(w); while (i !== -1) { for (let k = i; k < i + w.length; k++) marks[k] = true; i = lower.indexOf(w, i + w.length); } });
+      let out = "", open = false;
+      for (let i = 0; i < t.length; i++) {
+        if (marks[i] && !open) { out += "<mark>"; open = true; }
+        if (!marks[i] && open) { out += "</mark>"; open = false; }
+        out += esc(t[i]);
+      }
+      return out + (open ? "</mark>" : "");
+    }
+    function closeSuggest() {
+      sugBox.hidden = true; sugItems = []; sugIndex = -1;
+      form.classList.remove("is-open"); input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
+    }
+    function renderSuggest(q) {
+      if (!sugItems.length || document.activeElement !== input) { closeSuggest(); return; }
+      sugBox.innerHTML = sugItems.map((s, i) => `
+        <li class="ref-sug" role="option" id="refSug${i}" data-i="${i}" aria-selected="${i === sugIndex}">
+          <span class="ref-sug-icon" aria-hidden="true">${ICONS[s.kind] || ICONS.search}</span>
+          <span class="ref-sug-text"><span class="ref-sug-label">${highlight(s.label, q)}</span>${s.detail ? `<span class="ref-sug-detail">${esc(s.detail)}</span>` : ""}</span>
+          ${s.kind === "recent" ? `<button class="ref-sug-x" type="button" data-forget="${i}" aria-label="Remove ${esc(s.label)} from recent searches" tabindex="-1">&times;</button>` : ""}
+        </li>`).join("");
+      sugBox.hidden = false; form.classList.add("is-open"); input.setAttribute("aria-expanded", "true");
+      if (sugIndex >= 0) input.setAttribute("aria-activedescendant", "refSug" + sugIndex); else input.removeAttribute("aria-activedescendant");
+    }
+    function loadSuggest() {
+      if (suppressAutoSuggest) return;
+      clearTimeout(sugTimer);
+      sugTimer = setTimeout(async () => {
+        const q = input.value.trim(), seq = ++sugSeq;
+        try {
+          const resp = await fetch("/api/references/suggest?q=" + encodeURIComponent(q));
+          const data = await resp.json();
+          if (seq !== sugSeq) return;
+          sugItems = (data.suggestions || []).filter((s) => s.query && s.query.toLowerCase() !== q.toLowerCase() || s.kind === "recent").slice(0, 8);
+          sugIndex = -1;
+          renderSuggest(q);
+        } catch (_) { closeSuggest(); }
+      }, 110);
+    }
+    input.addEventListener("input", () => { $("refClear").hidden = !input.value; loadSuggest(); });
+    input.addEventListener("focus", loadSuggest);
+    input.addEventListener("click", () => { if (sugBox.hidden) loadSuggest(); });
+    input.addEventListener("blur", () => setTimeout(closeSuggest, 140));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (sugBox.hidden) { loadSuggest(); return; }
+        e.preventDefault();
+        const n = sugItems.length;
+        sugIndex = e.key === "ArrowDown" ? (sugIndex + 1) % n : (sugIndex <= 0 ? n - 1 : sugIndex - 1);
+        renderSuggest(input.value);
+      } else if (e.key === "Escape") {
+        if (!sugBox.hidden) { e.preventDefault(); closeSuggest(); }
+      } else if (e.key === "Enter" && sugIndex >= 0 && sugItems[sugIndex]) {
+        e.preventDefault();
+        input.value = sugItems[sugIndex].query;
+        closeSuggest(); runSearch(input.value);
+      }
+    });
+    sugBox.addEventListener("mousedown", (e) => e.preventDefault());  // keep focus in the box
+    sugBox.addEventListener("click", async (e) => {
+      const x = e.target.closest("[data-forget]");
+      if (x) {
+        const s = sugItems[+x.dataset.forget];
+        try { await api("/api/references/recent", { query: s.query }, "DELETE"); } catch (_) {}
+        loadSuggest();
+        return;
+      }
+      const li = e.target.closest(".ref-sug");
+      if (!li) return;
+      input.value = sugItems[+li.dataset.i].query;
+      closeSuggest(); runSearch(input.value);
+    });
+    $("refClear").addEventListener("click", () => { input.value = ""; $("refClear").hidden = true; input.focus(); loadSuggest(); });
+    form.addEventListener("submit", (e) => { e.preventDefault(); closeSuggest(); runSearch(input.value); });
+    $("refExamples").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-q]");
+      if (b) { input.value = b.dataset.q; runSearch(b.dataset.q); }
+    });
+
+    /* ---------------- search ---------------- */
+    function skeleton(n) { return Array.from({ length: n }, () => '<div class="ref-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>').join(""); }
+    function setUrl(q) {
+      const url = new URL(location.href);
+      if (q) url.searchParams.set("q", q); else url.searchParams.delete("q");
+      url.searchParams.delete("open");
+      history.replaceState(null, "", url.pathname + url.search);
+    }
+    async function runSearch(raw, opts) {
+      opts = opts || {};
+      const q = String(raw || "").trim().replace(/\s+/g, " ");
+      if (q.length < 2) { input.focus(); return; }
+      state.query = q; input.value = q; $("refClear").hidden = false;
+      shell.classList.add("is-results"); $("refResults").hidden = false;
+      setUrl(q);
+      const seq = ++state.searchSeq;
+      $("refPapers").innerHTML = skeleton(4);
+      $("refBackground").innerHTML = skeleton(2);
+      $("refStatus").textContent = "Searching…";
+      $("refCountPapers").textContent = "…"; $("refCountBackground").textContent = "…";
+      if (!opts.keepWeb) startWeb(q);
+      try {
+        const data = await api("/api/references/search", { query: q, filters: state.filters, remember: opts.remember !== false });
+        if (seq !== state.searchSeq) return;
+        state.papers = data.papers || []; state.background = data.background || [];
+        state.ok = data.ok || {};
+        state.total = data.total || 0;
+        renderPapers(); renderBackground();
+        if (!opts.keepTab && !state.papers.length && state.background.length) selectTab("background");
+      } catch (err) {
+        if (seq !== state.searchSeq) return;
+        $("refStatus").textContent = "";
+        $("refPapers").innerHTML = `<div class="ref-note"><span>${esc(err.message)}</span><button class="ref-act" type="button" data-retry>Try again</button></div>`;
+        $("refBackground").innerHTML = "";
+        $("refCountPapers").textContent = "0"; $("refCountBackground").textContent = "0";
+      }
+    }
+    document.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) runSearch(state.query, { remember: false, keepTab: true }); });
+
+    function authorsShort(p) {
+      const a = (p.authors || []).map((x) => x.family || x.name).filter(Boolean);
+      if (!a.length) return "";
+      const more = Math.max(p.authorCount || a.length, a.length) - 3;
+      return a.slice(0, 3).join(", ") + (more > 0 ? ` +${more} more` : "");
+    }
+    function inList(id) { return state.list.some((x) => x.id === id); }
+    function addBtn(id) {
+      const added = inList(id);
+      return `<button class="ref-act${added ? " is-added" : ""}" type="button" data-add="${esc(id)}" aria-pressed="${added}">${added ? "✓ In reading list" : "+ Reading list"}</button>`;
+    }
+    function renderPapers() {
+      const box = $("refPapers");
+      $("refCountPapers").textContent = fmt(state.papers.length);
+      if (state.ok && state.ok.papers === false) {
+        $("refStatus").textContent = "";
+        box.innerHTML = `<div class="ref-note"><span><strong>Papers couldn't load just now.</strong> Background still works.</span><button class="ref-act" type="button" data-retry>Try again</button></div>`;
+        return;
+      }
+      if (!state.papers.length) {
+        $("refStatus").textContent = "";
+        const filtered = state.filters.recent || state.filters.free;
+        box.innerHTML = `<div class="ref-empty"><strong>No papers found</strong>${filtered ? "Try turning off a filter." : "Try fewer or simpler words."}</div>`;
+        return;
+      }
+      $("refStatus").textContent = `Top ${state.papers.length} of about ${fmt(state.total)} papers`;
+      box.innerHTML = state.papers.map((p) => {
+        byId[p.id] = p;
+        const url = safeUrl(p.url), pdf = safeUrl(p.pdf || p.freeUrl);
+        const by = [authorsShort(p), p.year, p.venue].filter(Boolean).map(esc).join(" · ");
+        const crumb = [p.doi ? "doi.org/" + p.doi : (url ? url.replace(/^https?:\/\//, "").split("/")[0] : "OpenAlex")].map(esc).join("");
+        return `<article class="ref-result">
+          <div class="ref-crumb">${crumb}</div>
+          <h3 class="ref-rtitle">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3>
+          ${by ? `<div class="ref-by">${by}</div>` : ""}
+          ${p.abstract ? `<p class="ref-snip">${esc(p.abstract)}</p>${p.abstract.length > 220 ? '<button class="ref-more" type="button" data-more>More</button>' : ""}` : ""}
+          <div class="ref-foot">
+            ${p.free ? '<span class="ref-badge is-free">Free to read</span>' : ""}
+            ${p.citedBy ? `<span class="ref-badge">Cited ${fmt(p.citedBy)}</span>` : ""}
+            <div class="ref-actions">
+              ${pdf ? `<a class="ref-act" href="${esc(pdf)}" target="_blank" rel="noopener">${p.pdf ? "PDF" : "Read free"}</a>` : ""}
+              <button class="ref-act" type="button" data-cite="${esc(p.id)}" aria-haspopup="dialog">Cite</button>
+              ${addBtn(p.id)}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+    function renderBackground() {
+      const box = $("refBackground");
+      $("refCountBackground").textContent = fmt(state.background.length);
+      if (state.ok && state.ok.background === false) {
+        box.innerHTML = `<div class="ref-note"><span><strong>Background couldn't load just now.</strong> Papers still work.</span><button class="ref-act" type="button" data-retry>Try again</button></div>`;
+        return;
+      }
+      if (!state.background.length) { box.innerHTML = '<div class="ref-empty"><strong>No background found</strong>Try a broader topic.</div>'; return; }
+      box.innerHTML = state.background.map((b) => {
+        byId[b.id] = b;
+        const url = safeUrl(b.url), thumb = safeUrl(b.thumbnail);
+        return `<article class="ref-result ref-bg">
+          <div style="min-width:0">
+            <div class="ref-crumb">Wikipedia${b.description ? " · " + esc(b.description) : ""}</div>
+            <h3 class="ref-rtitle"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(b.title)}</a></h3>
+            <p class="ref-snip" style="-webkit-line-clamp:3">${esc(b.summary)}</p>
+            <div class="ref-foot"><div class="ref-actions">
+              <button class="ref-act" type="button" data-cite="${esc(b.id)}" aria-haspopup="dialog">Cite</button>
+              ${addBtn(b.id)}
+            </div></div>
+          </div>
+          ${thumb ? `<img class="ref-thumb" src="${esc(thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+        </article>`;
+      }).join("");
+    }
+
+    /* ---------------- web overview (AI) ---------------- */
+    function aiNote(code) {
+      const msg = code === "not_configured" || !aiReady
+        ? "AI search isn't set up yet; papers and background still work."
+        : code === "network" ? "Couldn't reach the AI just now; papers and background still work."
+        : "AI search couldn't run just now; papers and background still work.";
+      return `<div class="ref-note"><span>${esc(msg)}</span>${aiReady && code !== "not_configured" ? '<button class="ref-act" type="button" data-web-retry>Try again</button>' : ""}</div>`;
+    }
+    async function startWeb(q) {
+      const seq = ++state.webSeq;
+      state.web = null;
+      if (!aiReady) { state.webStatus = "off"; renderWeb(); return; }
+      state.webStatus = "loading"; renderWeb();
+      try {
+        const data = await api("/api/references/web", { query: q });
+        if (seq !== state.webSeq) return;
+        state.web = data; state.webStatus = "done";
+      } catch (err) {
+        if (seq !== state.webSeq) return;
+        state.webStatus = "error"; state.webError = (err.data && err.data.aiStatus) || "provider_error";
+      }
+      renderWeb();
+    }
+    function renderWeb() {
+      const box = $("refWeb"), count = $("refCountWeb");
+      if (state.webStatus === "off") { count.textContent = "AI"; box.innerHTML = aiNote("not_configured"); return; }
+      if (state.webStatus === "loading") { count.textContent = "…"; box.innerHTML = skeleton(2); return; }
+      if (state.webStatus === "error") { count.textContent = "–"; box.innerHTML = aiNote(state.webError); return; }
+      const w = state.web || {};
+      const sources = w.sources || [];
+      sources.forEach((s) => { byId[s.id] = s; });
+      count.textContent = sources.length ? fmt(sources.length) : "AI";
+      const md = window.SterlingMarkdown ? SterlingMarkdown.render(w.answer || "") : `<p>${esc(w.answer || "")}</p>`;
+      box.innerHTML = `
+        <div class="ref-answer">
+          <span class="ref-answer-tag">${w.web ? "AI overview · from a live web search" : "AI overview · no live web search, check facts"}</span>
+          <div style="margin-top:12px">${md}</div>
+        </div>
+        ${sources.length ? `<ol class="ref-sources">${sources.map((s, i) => `
+          <li class="ref-source">
+            <span class="ref-source-n">${i + 1}</span>
+            <span class="ref-source-text"><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><span class="ref-source-site">${esc(s.site)}</span></span>
+            ${addBtn(s.id)}
+          </li>`).join("")}</ol>` : ""}`;
+    }
+    document.addEventListener("click", (e) => { if (e.target.closest("[data-web-retry]")) startWeb(state.query); });
+
+    /* ---------------- tabs and filters ---------------- */
+    function selectTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".ref-tab").forEach((t) => {
+        const on = t.dataset.tab === tab;
+        t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      });
+      $("refPanePapers").hidden = tab !== "papers";
+      $("refPaneBackground").hidden = tab !== "background";
+      $("refPaneWeb").hidden = tab !== "web";
+    }
+    document.querySelector(".ref-tabs").addEventListener("click", (e) => { const t = e.target.closest(".ref-tab"); if (t) selectTab(t.dataset.tab); });
+    document.querySelector(".ref-tabs").addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const tabs = Array.from(document.querySelectorAll(".ref-tab"));
+      const i = tabs.findIndex((t) => t.dataset.tab === state.tab);
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      selectTab(next.dataset.tab); next.focus();
+    });
+    function toggleFilter(btn, key) {
+      state.filters[key] = !state.filters[key];
+      btn.setAttribute("aria-pressed", state.filters[key]);
+      runSearch(state.query, { remember: false, keepWeb: true, keepTab: true });
+    }
+    $("refFRecent").addEventListener("click", (e) => toggleFilter(e.currentTarget, "recent"));
+    $("refFFree").addEventListener("click", (e) => toggleFilter(e.currentTarget, "free"));
+    $("refSort").addEventListener("change", (e) => { state.filters.sort = e.target.value; runSearch(state.query, { remember: false, keepWeb: true, keepTab: true }); });
+    document.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-more]");
+      if (!m) return;
+      const snip = m.previousElementSibling, open = snip.classList.toggle("is-open");
+      m.textContent = open ? "Less" : "More";
+    });
+
+    /* ---------------- cite popover ---------------- */
+    const pop = $("refPop");
+    let popFor = null;
+    function citeOf(item, style) { return (item.cite && item.cite[style]) || { text: item.title, html: esc(item.title) }; }
+    function openCite(btn, item) {
+      popFor = btn;
+      pop.innerHTML = `<div class="ref-pop-head">Cite<button class="ref-x" type="button" data-pop-close aria-label="Close">&times;</button></div>` +
+        Object.keys(STYLES).map((s) => `<div class="ref-pop-row">
+          <span class="ref-pop-style">${STYLES[s]}</span>
+          <span class="ref-pop-text">${citeOf(item, s).html}</span>
+          <button class="ref-act" type="button" data-copy-style="${s}">Copy</button></div>`).join("");
+      pop.hidden = false;
+      pop._item = item;
+      if (window.uiWidth() > 640) {
+        const z = window.uiSize(), b = btn.getBoundingClientRect(), r = { top: b.top / z, right: b.right / z, bottom: b.bottom / z };
+        const w = pop.offsetWidth, h = pop.offsetHeight, sy = window.scrollY / z;
+        pop.style.left = Math.max(12, Math.min(r.right - w, window.uiWidth() - w - 12)) + "px";
+        pop.style.top = (r.bottom + 8 + h > window.innerHeight / z && r.top - h - 8 > 0 ? sy + r.top - h - 8 : sy + r.bottom + 8) + "px";
+      }
+      const first = pop.querySelector("[data-copy-style]");
+      if (first) first.focus();
+    }
+    function closeCite() { if (pop.hidden) return; pop.hidden = true; if (popFor) popFor.focus(); popFor = null; }
+    pop.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-pop-close]")) { closeCite(); return; }
+      const b = e.target.closest("[data-copy-style]");
+      if (!b) return;
+      await copyText(citeOf(pop._item, b.dataset.copyStyle).text);
+      b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1400);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeCite(); closeDrawer(); } });
+    document.addEventListener("mousedown", (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest("[data-cite]")) closeCite(); });
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (_) {
+        const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (__) {}
+        ta.remove(); return true;
+      }
+    }
+
+    /* ---------------- reading list ---------------- */
+    function persist() { try { localStorage.setItem(LIST_KEY, JSON.stringify(state.list)); } catch (_) {} }
+    function sortedList() {
+      if (state.style === "ieee") return state.list.slice();
+      return state.list.slice().sort((a, b) => citeOf(a, state.style).text.replace(/^[“‘"']/, "").localeCompare(citeOf(b, state.style).text.replace(/^[“‘"']/, ""), "en", { sensitivity: "base" }));
+    }
+    function renderList() {
+      const n = state.list.length;
+      $("refListCount").textContent = n; $("refFabCount").textContent = n;
+      $("refFab").hidden = !(n || !$("refResults").hidden);
+      ["refCopyAll", "refWord", "refText", "refClearList", "refSave"].forEach((id) => { $(id).disabled = !n; });
+      document.querySelectorAll("#refStyle [data-style]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.style === state.style));
+      const box = $("refListItems");
+      if (!n) { box.innerHTML = '<li class="ref-list-empty"><strong>No readings yet</strong>Tap “+ Reading list” on any result.</li>'; return; }
+      box.innerHTML = sortedList().map((it, i) => `<li class="ref-li">${state.style === "ieee" ? `<span class="ref-li-n">[${i + 1}]</span>` : ""}${citeOf(it, state.style).html}
+        <button class="ref-li-x" type="button" data-remove="${esc(it.id)}" aria-label="Remove from reading list">&times;</button></li>`).join("");
+    }
+    function refreshAddButtons(id) {
+      document.querySelectorAll(`[data-add="${CSS.escape(id)}"]`).forEach((b) => {
+        const added = inList(id);
+        b.classList.toggle("is-added", added); b.setAttribute("aria-pressed", added);
+        b.textContent = added ? "✓ In reading list" : "+ Reading list";
+      });
+    }
+    function toggleItem(id) {
+      const item = byId[id];
+      if (inList(id)) state.list = state.list.filter((x) => x.id !== id);
+      else if (item) state.list.push(Object.assign({ addedFor: state.query }, item, { abstract: undefined, snippet: undefined }));
+      persist(); renderList(); refreshAddButtons(id);
+    }
+    document.addEventListener("click", (e) => {
+      const add = e.target.closest("[data-add]");
+      if (add) { toggleItem(add.dataset.add); return; }
+      const c = e.target.closest("[data-cite]");
+      if (c) { const item = byId[c.dataset.cite]; if (item) { if (!pop.hidden && popFor === c) closeCite(); else openCite(c, item); } return; }
+      const rm = e.target.closest("[data-remove]");
+      if (rm) { state.list = state.list.filter((x) => x.id !== rm.dataset.remove); persist(); renderList(); refreshAddButtons(rm.dataset.remove); }
+    });
+    $("refStyle").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-style]");
+      if (!b) return;
+      state.style = b.dataset.style;
+      try { localStorage.setItem(STYLE_KEY, state.style); } catch (_) {}
+      renderList();
+    });
+    function listText() {
+      return sortedList().map((it, i) => (state.style === "ieee" ? `[${i + 1}] ` : "") + citeOf(it, state.style).text).join("\n\n");
+    }
+    $("refCopyAll").addEventListener("click", async (e) => {
+      const b = e.currentTarget; await copyText(listText());
+      b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy all"; }, 1400);
+    });
+    async function download(format) {
+      const btn = format === "txt" ? $("refText") : $("refWord"), label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Preparing…";
+      try {
+        const resp = await fetch("/api/references/export", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: state.list, style: state.style, format, title: listTitle() }) });
+        if (!resp.ok) { let d = {}; try { d = await resp.json(); } catch (_) {} throw new Error(d.error || "Couldn't make the file."); }
+        const blob = await resp.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (listTitle().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "reading-list") + (format === "txt" ? ".txt" : ".docx");
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (err) { alert(err.message); }
+      finally { btn.disabled = !state.list.length; btn.textContent = label; }
+    }
+    function listTitle() {
+      const topic = (state.list[0] && state.list[0].addedFor) || state.query;
+      return topic ? `Reading list: ${topic}` : "Reading list";
+    }
+    $("refWord").addEventListener("click", () => download("docx"));
+    $("refText").addEventListener("click", () => download("txt"));
+    $("refClearList").addEventListener("click", () => {
+      if (!confirm("Remove all readings from the list?")) return;
+      const ids = state.list.map((x) => x.id);
+      state.list = []; state.historyId = null; persist(); renderList(); ids.forEach(refreshAddButtons);
+    });
+    $("refSave").addEventListener("click", async () => {
+      if (!window.SterlingHistory || !state.list.length) return;
+      state.historyId = await SterlingHistory.save({
+        id: state.historyId, tool: "references", title: listTitle(),
+        summary: `${state.list.length} sources · ${STYLES[state.style]} · ` + state.list.map((x) => x.title).join(" · "),
+        state: { items: state.list, style: state.style, query: state.query },
+      });
+    });
+
+    /* phone drawer */
+    function openDrawer() { $("refList").classList.add("is-open"); $("refScrim").classList.add("is-open"); $("refListClose").focus(); }
+    function closeDrawer() { if (!$("refList").classList.contains("is-open")) return; $("refList").classList.remove("is-open"); $("refScrim").classList.remove("is-open"); $("refFab").focus(); }
+    $("refFab").addEventListener("click", () => { if ($("refResults").hidden) { shell.classList.add("is-results"); $("refResults").hidden = false; } openDrawer(); });
+    $("refListClose").addEventListener("click", closeDrawer);
+    $("refScrim").addEventListener("click", closeDrawer);
+
+    $("refNewBtn").addEventListener("click", () => {
+      state.searchSeq++; state.webSeq++;
+      shell.classList.remove("is-results"); $("refResults").hidden = true;
+      input.value = ""; $("refClear").hidden = true; state.query = ""; setUrl("");
+      renderList(); input.focus();
+    });
+
+    /* ---------------- start ---------------- */
+    renderList();
+    (async function start() {
+      const params = new URLSearchParams(location.search);
+      const openId = params.get("open");
+      if (openId && window.SterlingHistory) {
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (item && item.tool === "references" && item.state) {
+          state.historyId = item.id;
+          state.list = Array.isArray(item.state.items) ? item.state.items : [];
+          if (STYLES[item.state.style]) state.style = item.state.style;
+          persist(); renderList();
+          if (item.state.query) { runSearch(item.state.query, { remember: false }); }
+          else { shell.classList.add("is-results"); $("refResults").hidden = false; }
+          if (window.uiWidth() <= 980 && state.list.length) openDrawer();
+          return;
+        }
+      }
+      const q = params.get("q");
+      if (q) runSearch(q);
+      else if (window.matchMedia("(hover: hover)").matches) {
+        suppressAutoSuggest = true;
+        input.focus();
+        suppressAutoSuggest = false;
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

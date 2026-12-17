@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>My settings — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    [hidden] { display: none !important; }
+    .setup { max-width: 1240px; margin: 0 auto; padding: 28px 32px 64px; }
+    .setup-title { font: 700 32px/1.16 var(--font-serif); color: var(--ink); margin: 0 0 8px; }
+    .setup-sub { font: 500 15.5px/1.55 var(--font-sans); color: var(--ink-soft); opacity: 1; margin: 0 0 24px; max-width: 660px; }
+    .setup-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 26px 28px; margin-bottom: 24px; box-shadow: var(--shadow-card); }
+    .setup-card h2 { font: 700 20px/1.3 var(--font-serif); margin: 0 0 4px; color: var(--ink); }
+    .setup-card .hint { font: 500 14px/1.5 var(--font-sans); color: var(--ink-muted); margin: 0 0 18px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font: 700 14px/1.3 var(--font-sans); color: var(--ink); margin-bottom: 7px; }
+    .field .help { display: block; font: 500 13.5px/1.4 var(--font-sans); color: var(--ink-muted); margin-top: 5px; }
+    .field .value { margin: 0; font: 500 15px/1.5 var(--font-sans); color: var(--ink-soft); }
+    .field input[type=text], .field select, .field textarea {
+      width: 100%; border: 2px solid var(--border-strong); border-radius: var(--radius-md); padding: 11px 14px;
+      font: 600 15px/1.4 var(--font-sans); color: var(--ink); background-color: var(--surface-well); box-shadow: var(--well-inset); transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s;
+    }
+    .field textarea { min-height: 150px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(31, 78, 154, 0.15); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; background: var(--bg-ffffff, #fff); transition: border-color 0.12s, background-color 0.12s; }
+    .check:hover { border-color: var(--border-strong); }
+    .check:has(input:checked) { border-color: rgba(31, 78, 154, 0.45); background: var(--navy-soft); }
+    .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); flex: none; }
+    .check strong { display: block; font: 600 14px/1.3 var(--font-sans); color: var(--ink); }
+    .check span { font: 400 13.5px/1.4 var(--font-sans); color: var(--ink-muted); }
+    .tool-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .setup-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 24px; }
+    .btn-primary { border: 2px solid var(--navy-lip); border-radius: 14px; padding: 13px 22px; background: linear-gradient(180deg, #3b82f6 0%, var(--navy) 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.35), 0 4px 0 var(--navy-lip); color: #fff; font: 800 15px/1 var(--font-sans); cursor: pointer; transition: transform 80ms ease, box-shadow 80ms ease; }
+    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy-lip); }
+    .btn-ghost { border: 2px solid var(--border-strong); border-radius: 14px; padding: 12px 18px; background: var(--bg-ffffff, #fff); box-shadow: 0 3.5px 0 var(--card-lip); color: var(--ink); font: 700 14px/1 var(--font-sans); cursor: pointer; transition: transform 80ms ease, box-shadow 80ms ease; }
+    .btn-ghost:hover { border-color: var(--navy); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+    .btn-ghost:active { transform: translateY(2.5px); box-shadow: 0 1px 0 var(--card-lip); }
+    .saved-msg { font: 600 13.5px/1 var(--font-sans); color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+    .setup a { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); font-weight: 600; }
+    @media (max-width: 760px) { .two, .tool-checks { grid-template-columns: 1fr; } .setup { padding: 20px 16px 48px; } }
+    /* Exports card */
+    .ex-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .ex-label { display: block; font: 600 14px/1.3 var(--font-sans); color: var(--ink); margin-bottom: 8px; }
+    .ex-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; padding: 3px; background: var(--surface-subtle); }
+    .ex-seg label { position: relative; }
+    .ex-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ex-seg span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 8px; font: 600 14px/1 var(--font-sans); color: var(--ink-soft); cursor: pointer; transition: background-color 0.12s, color 0.12s; }
+    .ex-seg input:checked + span { background: var(--bg-ffffff, #fff); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12); }
+    .ex-seg input:focus-visible + span, .ex-chip input:focus-visible + span, .ex-theme input:focus-visible + .ex-theme-box { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .ex-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .ex-theme { position: relative; cursor: pointer; min-width: 0; }
+    .ex-theme input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ex-theme-box { display: block; border: 1.5px solid var(--border); border-radius: 10px; padding: 6px; background: var(--bg-ffffff, #fff); transition: border-color 0.12s, box-shadow 0.12s; }
+    .ex-theme:hover .ex-theme-box { border-color: var(--border-strong); }
+    .ex-theme input:checked + .ex-theme-box { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(31, 78, 154, 0.15); }
+    .ex-mini { display: block; aspect-ratio: 16 / 9; border-radius: 5px; background: var(--tb); position: relative; overflow: hidden; }
+    .ex-mini::before { content: ""; position: absolute; left: 12%; top: 38%; width: 22%; height: 5%; background: var(--ac); filter: brightness(1.45); border-radius: 2px; }
+    .ex-mini::after { content: ""; position: absolute; left: 12%; top: 52%; width: 58%; height: 9%; background: var(--bg-ffffff-85, rgba(255, 255, 255, 0.85)); border-radius: 2px; }
+    .ex-theme-name { display: block; font: 600 12.5px/1.3 var(--font-sans); color: var(--ink-soft); margin-top: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ex-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* phones: the scene moves to the corner so the intro text uses the full width (like the tool pages) */
+    @media (max-width: 640px) {
+      .setup-hero { position: relative; padding: 16px 16px 18px !important; }
+      .setup-hero > .scene { position: absolute; top: 14px; right: 12px; width: 92px; }
+      .setup-hero > div > :nth-child(-n+2) { margin-right: 94px; }
+    }
+    .ex-chip { position: relative; }
+    .ex-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .ex-chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 999px; font: 600 13px/1 var(--font-sans); color: var(--ink-soft); cursor: pointer; background: var(--bg-ffffff, #fff); transition: border-color 0.12s, background-color 0.12s, color 0.12s; }
+    .ex-chip input:checked + span { border-color: var(--navy-lip); background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .ex-wm-custom { margin-top: 10px; max-width: 260px; text-transform: uppercase; }
+    .ex-toggles { display: grid; gap: 10px; }
+    .ex-preview { position: sticky; top: 76px; display: grid; gap: 16px; padding: 18px; border-radius: 14px; background: var(--surface-subtle); border: 1px solid var(--border); }
+    .ex-cap { font: 600 12px/1 var(--font-sans); color: var(--ink-muted); letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px; }
+    .ex-page { position: relative; aspect-ratio: 210 / 297; width: min(100%, 230px); margin: 0 auto; background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-soft); padding: 7% 8%; overflow: hidden; display: flex; flex-direction: column; transition: aspect-ratio 0.15s; }
+    .ex-page.is-letter { aspect-ratio: 216 / 279; }
+    .ex-ph { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .ex-ph img { max-height: 22px; max-width: 48px; object-fit: contain; }
+    .ex-ph b { display: block; font: 700 10px/1.2 var(--font-sans); color: var(--brand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ex-ph small { display: block; font: 400 7.5px/1.2 var(--font-sans); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ex-prule { height: 1.5px; background: var(--brand); margin: 7px 0 9px; }
+    .ex-lines i { display: block; height: 4px; background: var(--bg-eef0f4, #eef0f4); border-radius: 2px; margin-bottom: 6px; }
+    .ex-lines i:nth-child(1) { width: 55%; height: 6px; background: var(--bg-e1e4ea, #e1e4ea); }
+    .ex-lines i:nth-child(3n) { width: 80%; }
+    .ex-pf { margin-top: auto; display: flex; justify-content: space-between; gap: 6px; font: 400 7.5px/1.2 var(--font-sans); color: var(--ink-muted); min-width: 0; }
+    .ex-pf span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ex-wm { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .ex-wm span { transform: rotate(-35deg); font: 800 22px/1 var(--font-sans); letter-spacing: 0.08em; color: var(--fg-111827-8, rgba(17, 24, 39, 0.08)); white-space: nowrap; }
+    .ex-slide { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--tb); box-shadow: var(--shadow-soft); }
+    .ex-slide-logo { position: absolute; left: 6%; top: 9%; background: var(--bg-ffffff, #fff); border-radius: 4px; padding: 3px 5px; display: flex; }
+    .ex-slide-logo img { max-height: 16px; max-width: 54px; object-fit: contain; }
+    .ex-slide-bar { position: absolute; left: 6%; top: 40%; width: 14%; height: 3%; background: var(--ac); filter: brightness(1.45); border-radius: 2px; }
+    .ex-slide-title { position: absolute; left: 6%; right: 24%; top: 47%; font: 700 15px/1.15 var(--font-serif); color: #fff; }
+    .ex-slide-sub { position: absolute; left: 6%; bottom: 9%; font: 400 9px/1.2 var(--font-sans); color: rgba(255, 255, 255, 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+    .ex-slide-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 20%; background: rgba(0, 0, 0, 0.18); border-left: 2px solid var(--ac); }
+    @media (max-width: 860px) { .ex-layout { grid-template-columns: minmax(0, 1fr); } .ex-preview { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; } }
+    @media (max-width: 520px) { .ex-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ex-preview { grid-template-columns: minmax(0, 1fr); } .ex-page { width: min(100%, 200px); } .field input[type=text] { font-size: 16px; } }
+    @media (prefers-reduced-motion: reduce) { .ex-page { transition: none; } }
+  </style>
+</head>
+<body>
+  {{ site_nav("setup") }}
+  <main class="setup" id="main">
+    <section class="setup-hero page-band">
+      <div class="page-words">
+        <h1 class="setup-title">My settings</h1>
+        <p class="setup-sub">Set once. Every tool fills it in for you.</p>
+      </div>
+      {{ page_story("setup") }}
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="adm-flash adm-flash-{{ category if category in ('error', 'success') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('account.settings') }}" autocomplete="off" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <section class="setup-card">
+        <h2>About you</h2>
+        <p class="hint">Your department appears on question papers and Word files.</p>
+        <div class="two">
+          <div class="field">
+            <label for="pTeacher">Full name</label>
+            <input type="text" id="pTeacher" name="full_name" value="{{ request.form.full_name or user.full_name }}" required />
+            {% if errors.full_name %}<span class="help" style="color:color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff)">{{ errors.full_name }}</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="pDept">Department</label>
+            <select id="pDept" name="department_id">
+              <option value="">{{ 'Not set' if departments else 'No departments added yet' }}</option>
+              {% for d in departments %}<option value="{{ d.id }}" {% if user.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+            </select>
+            <span class="help">{% if errors.department_id %}{{ errors.department_id }}{% else %}Set by your college admin.{% endif %}</span>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>{{ 'Email and mobile' if user.email and user.phone else 'Email' if user.email else 'Mobile number' }}</label>
+          <p class="value">{{ [user.email, user.phone_display] | select | join(' · ') }} · <a href="{{ url_for('auth.change_password') }}">Change password</a></p>
+        </div>
+      </section>
+
+      <section class="setup-card">
+        <h2>How the tools start</h2>
+        <p class="hint">Each tool starts with these. You can still change them there.</p>
+        <div class="two">
+          <div class="field">
+            <label for="pDefault">Programme you teach most</label>
+            <select id="pDefault" name="default_programme">
+              {% for p in programmes %}<option value="{{ p }}" {% if p == account.defaultProgramme %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="check" for="pIndian" style="margin-top:28px">
+              <input type="checkbox" id="pIndian" name="indian" {% if account.indian %}checked{% endif %} />
+              <div><strong>Use Indian examples and ₹</strong><span>Lakh and crore, Indian companies. Off for global examples.</span></div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="setup-card" id="exports">
+        <h2>Exports</h2>
+        <p class="hint">How your PDFs, Word files and slides look.</p>
+        {% set wm_custom = export.watermark and export.watermark not in watermarks %}
+        <div class="ex-layout">
+          <div>
+            <div class="field">
+              <span class="ex-label" id="exPageLbl">Page size</span>
+              <div class="ex-seg" role="radiogroup" aria-labelledby="exPageLbl">
+                {% for size in ['A4', 'Letter'] %}
+                <label><input type="radio" name="page_size" value="{{ size }}" {% if export.page_size == size %}checked{% endif %} /><span>{{ size }}</span></label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="ex-label" id="exThemeLbl">Slide theme</span>
+              <div class="ex-themes" role="radiogroup" aria-labelledby="exThemeLbl">
+                {% for key, t in slide_themes.items() %}
+                <label class="ex-theme" style="--tb: #{{ t.title_bg }}; --ac: #{{ t.accent }}">
+                  <input type="radio" name="slide_theme" value="{{ key }}" data-tb="#{{ t.title_bg }}" data-ac="#{{ t.accent }}" {% if export.slide_theme == key %}checked{% endif %} />
+                  <span class="ex-theme-box"><span class="ex-mini" aria-hidden="true"></span><span class="ex-theme-name">{{ t.label }}</span></span>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="field ex-toggles">
+              <label class="check" for="exLogo">
+                <input type="checkbox" id="exLogo" name="use_logo" {% if export.use_logo %}checked{% endif %} />
+                <div><strong>Put the college logo on my files</strong><span>{% if letterhead.has_logo %}PDFs, Word files and slides.{% else %}Your college hasn't added a logo yet.{% endif %}</span></div>
+              </label>
+              <label class="check" for="exNums">
+                <input type="checkbox" id="exNums" name="show_page_numbers" {% if export.show_page_numbers %}checked{% endif %} />
+                <div><strong>Page numbers</strong><span>"Page 2 of 5" at the foot of each page.</span></div>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="exFooter">Footer text <span style="font-weight:400;color:var(--ink-muted)">optional</span></label>
+              <input type="text" id="exFooter" name="footer_text" maxlength="120" value="{{ export.footer_text }}" placeholder="e.g. Prepared by Dr. Rao" />
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <span class="ex-label" id="exWmLbl">Watermark</span>
+              <div class="ex-chips" role="radiogroup" aria-labelledby="exWmLbl">
+                <label class="ex-chip"><input type="radio" name="watermark" value="" {% if not export.watermark %}checked{% endif %} /><span>None</span></label>
+                {% for w in watermarks %}
+                <label class="ex-chip"><input type="radio" name="watermark" value="{{ w }}" {% if export.watermark == w %}checked{% endif %} /><span>{{ w | capitalize }}</span></label>
+                {% endfor %}
+                <label class="ex-chip"><input type="radio" name="watermark" value="custom" {% if wm_custom %}checked{% endif %} /><span>Custom</span></label>
+              </div>
+              <input type="text" class="ex-wm-custom" id="exWmCustom" name="watermark_custom" maxlength="40" value="{{ export.watermark if wm_custom else '' }}" placeholder="e.g. MODEL ANSWERS" aria-label="Custom watermark text" {% if not wm_custom %}hidden{% endif %} />
+            </div>
+          </div>
+
+          <div class="ex-preview" aria-label="Preview" style="--brand: {{ letterhead.color }}">
+            <div>
+              <p class="ex-cap">Page</p>
+              <div class="ex-page {{ 'is-letter' if export.page_size == 'Letter' }}" id="exPage">
+                <div class="ex-ph">
+                  {% if letterhead.has_logo %}<img id="exPageLogo" src="{{ url_for('branding.logo', v=letterhead.logo_v) }}" alt="" {% if not export.use_logo %}hidden{% endif %} />{% endif %}
+                  <div style="min-width:0"><b>{{ letterhead.college }}</b>{% if letterhead.letterhead_line %}<small>{{ letterhead.letterhead_line }}</small>{% endif %}</div>
+                </div>
+                <div class="ex-prule"></div>
+                <div class="ex-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="ex-pf"><span id="exPfText">{{ export.footer_text }}</span><span id="exPfNum" {% if not export.show_page_numbers %}hidden{% endif %}>Page 1 of 2</span></div>
+                <div class="ex-wm" aria-hidden="true"><span id="exWmText">{{ export.watermark }}</span></div>
+              </div>
+            </div>
+            <div>
+              <p class="ex-cap">Slide</p>
+              {% set cur = slide_themes[export.slide_theme] %}
+              <div class="ex-slide" id="exSlide" style="--tb: #{{ cur.title_bg }}; --ac: #{{ cur.accent }}">
+                {% if letterhead.has_logo %}<span class="ex-slide-logo" id="exSlideLogo" {% if not export.use_logo %}hidden{% endif %}><img src="{{ url_for('branding.logo', v=letterhead.logo_v) }}" alt="" /></span>{% endif %}
+                <span class="ex-slide-panel" aria-hidden="true"></span>
+                <span class="ex-slide-bar" aria-hidden="true"></span>
+                <span class="ex-slide-title">Market segmentation</span>
+                <span class="ex-slide-sub">{{ letterhead.college }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="setup-actions">
+        <button class="btn-primary" type="submit">Save my settings</button>
+      </div>
+    </form>
+
+    <section class="setup-card">
+      <h2>Your college</h2>
+      <p class="hint">{% if account.canManageCollege %}You're an admin: change these on the <a href="/admin/?tab=settings">Manage college</a> page.{% else %}Set by your college admin for everyone in {{ account.college }}.{% endif %}</p>
+      <div class="two">
+        <div class="field"><label>College</label><p class="value">{{ account.college }}</p></div>
+        <div class="field"><label>Your role</label><p class="value">{{ account.roleLabel }}</p></div>
+      </div>
+      <div class="field"><label>Programmes</label><p class="value">{{ programmes | join(' · ') }}</p></div>
+      {% if account.subjects %}
+      <div class="field" style="margin-bottom:0"><label>Subjects you teach</label>
+        <ul class="value" style="padding-left:20px">
+          {% for s in account.subjects %}<li>{{ s.name }}{% if s.code %} ({{ s.code }}){% endif %} · {{ s.programme }}{% if s.semester %}, semester {{ s.semester }}{% endif %}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+  <script>
+    (function exportsPreview() {
+      var card = document.getElementById("exports");
+      if (!card) return;
+      var page = document.getElementById("exPage");
+      var slide = document.getElementById("exSlide");
+      var pageLogo = document.getElementById("exPageLogo");
+      var slideLogo = document.getElementById("exSlideLogo");
+      var wmBox = document.getElementById("exWmCustom");
+      var wmOut = document.getElementById("exWmText");
+      function radio(name) { var r = card.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+      function sync() {
+        page.classList.toggle("is-letter", radio("page_size") === "Letter");
+        var th = card.querySelector('input[name="slide_theme"]:checked');
+        if (th) { slide.style.setProperty("--tb", th.dataset.tb); slide.style.setProperty("--ac", th.dataset.ac); }
+        var logoOn = document.getElementById("exLogo").checked;
+        if (pageLogo) pageLogo.hidden = !logoOn;
+        if (slideLogo) slideLogo.hidden = !logoOn;
+        document.getElementById("exPfNum").hidden = !document.getElementById("exNums").checked;
+        document.getElementById("exPfText").textContent = document.getElementById("exFooter").value;
+        var wm = radio("watermark");
+        wmBox.hidden = wm !== "custom";
+        wmOut.textContent = wm === "custom" ? wmBox.value.toUpperCase() : wm;
+      }
+      card.addEventListener("input", sync);
+      card.addEventListener("change", function (e) {
+        sync();
+        if (e.target.name === "watermark" && e.target.value === "custom") wmBox.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

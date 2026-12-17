@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Assignment Feedback — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Layout only: colours, type and spacing come from static/design.css and static/theme.css. */
+    .fb-grid { display: grid; align-items: start; }
+    .fb-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fb-field > label { display: block; }
+    .fb-input, .fb-textarea, .fb-select { width: 100%; }
+    .fb-textarea { resize: vertical; min-height: 96px; line-height: 1.45; }
+    #studentAnswerInput { min-height: 140px; }
+    .fb-upload-box { margin-top: 10px; padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-subtle); }
+    .fb-upload-label { display: block; margin-bottom: 8px; font-size: 13.5px; color: var(--ink-soft); }
+    .fb-upload-box input[type="file"] { max-width: 100%; }
+    .fb-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .fb-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); }
+    .fb-primary-btn { width: 100%; cursor: pointer; }
+    .fb-primary-btn:disabled { cursor: progress; }
+    .fb-output-card { display: flex; flex-direction: column; }
+    .fb-output-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+    .fb-output-toolbar .fb-card-title { margin-bottom: 0; }
+    .fb-toolbar-actions { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+    .fb-btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fb-group-label { font-size: 14.5px; color: var(--ink-muted); margin-right: 2px; }
+    .fb-mini-btn { cursor: pointer; }
+    .fb-mini-btn:disabled { cursor: not-allowed; }
+    .fb-thread { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-right: 4px; }
+    .fb-msg { word-break: break-word; }
+    .fb-msg.user, .fb-msg.error { white-space: pre-wrap; }
+    .fb-msg.assistant h2, .fb-msg.assistant h3, .fb-msg.assistant h4 { font-family: var(--font-serif); color: var(--ink); margin: 14px 0 6px; }
+    .fb-msg.assistant h2:first-child, .fb-msg.assistant h3:first-child { margin-top: 0; }
+    .fb-msg.assistant p { margin: 0 0 10px; }
+    .fb-msg.assistant ul, .fb-msg.assistant ol { margin: 0 0 12px 22px; }
+    .fb-followup { display: flex; border-top: 1px solid var(--border); }
+    .fb-followup input { flex: 1; }
+    .fb-followup button { border: none; color: #fff; cursor: pointer; }
+    .fb-followup button:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  {% call site_nav("feedback") %}
+        <button class="nav-btn subtle" id="resetBtn" type="button">New feedback</button>
+    {% endcall %}
+  <div class="fb-shell">
+
+    <section class="fb-header page-band">
+      <div class="page-words" data-examples="feedback">
+        <h1 class="fb-title">Assignment Feedback</h1>
+        <p class="fb-sub">Rubric comments that use the student’s own words. No marks.</p>
+      </div>
+      {{ page_story("feedback") }}
+    </section>
+
+    <div class="fb-grid">
+      <!-- Left: rubric and answer -->
+      <div class="fb-card">
+        <form id="draftForm">
+          <div class="fb-card-title">Rubric and answer</div>
+
+          <div class="fb-field">
+            <label for="rubricInput">Rubric *</label>
+            <textarea class="fb-textarea" id="rubricInput" placeholder="C1: Names a clear target segment&#10;C2: Gives evidence of demand&#10;C3: Suggests one practical action" required></textarea>
+            <span class="field-hint">One criterion per line: C1, C2, C3…</span>
+          </div>
+
+          <div class="fb-field">
+            <label for="studentAnswerInput">Student's answer *</label>
+            <textarea class="fb-textarea" id="studentAnswerInput" placeholder="Paste the answer here"></textarea>
+
+            <div class="fb-upload-box">
+              <label class="fb-upload-label" for="answerImagesInput">Or upload photos of the answer</label>
+              <input id="answerImagesInput" type="file" accept="image/*" multiple />
+              <div class="fb-thumbs hidden" id="imageThumbs"></div>
+            </div>
+          </div>
+
+          <details class="more-options">
+            <summary>More options</summary>
+            <div class="fb-form-row">
+              <div class="fb-field">
+                <label for="rollInput">Roll number</label>
+                <input class="fb-input" id="rollInput" type="text" placeholder="e.g. S01" />
+              </div>
+              <div class="fb-field">
+                <label for="wordLimitInput">Word limit</label>
+                <input class="fb-input" id="wordLimitInput" type="number" min="50" max="500" value="150" />
+              </div>
+            </div>
+          </details>
+
+          <button class="fb-primary-btn" id="draftSubmitBtn" type="submit">Draft feedback</button>
+        </form>
+      </div>
+
+      <!-- Right: output and follow-up -->
+      <section class="fb-card fb-output-card">
+        <div class="fb-output-toolbar">
+          <span class="fb-card-title">Feedback draft</span>
+          <div class="fb-toolbar-actions">
+            <div class="fb-btn-group">
+              <button class="fb-mini-btn" id="copyOutputBtn" type="button" disabled>Copy</button>
+            </div>
+            <div class="fb-btn-group" role="group" aria-label="Export">
+              <span class="fb-group-label">Export</span>
+              <button class="fb-mini-btn" id="downloadPdfBtn" type="button" disabled>PDF</button>
+              <button class="fb-mini-btn" id="downloadWordBtn" type="button" disabled title="Editable Word file">Word</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fb-thread" id="fbThread">
+          <div class="fb-empty" id="fbEmptyState">
+            <strong>No feedback yet</strong>
+            Add a rubric and an answer, then click Draft feedback.
+          </div>
+        </div>
+
+        <form class="fb-followup" id="followupForm">
+          <input
+            class="fb-input"
+            id="followupInput" aria-label="Ask for changes to the feedback"
+            type="text"
+            placeholder="Ask for changes, e.g. shorter or more encouraging"
+            autocomplete="off"
+          />
+          <button id="followupBtn" type="submit">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+    (function () {
+      const draftForm = document.getElementById("draftForm");
+      const followupForm = document.getElementById("followupForm");
+      const followupInput = document.getElementById("followupInput");
+      const fbThread = document.getElementById("fbThread");
+      const fbEmptyState = document.getElementById("fbEmptyState");
+      const draftSubmitBtn = document.getElementById("draftSubmitBtn");
+      const followupBtn = document.getElementById("followupBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const copyOutputBtn = document.getElementById("copyOutputBtn");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const downloadWordBtn = document.getElementById("downloadWordBtn");
+      const answerImagesInput = document.getElementById("answerImagesInput");
+      const imageThumbs = document.getElementById("imageThumbs");
+
+      let conversation = [];
+      let uploadedImages = [];
+      let lastAssistantReply = "";
+      let historyId = null; // My Work entry for this conversation
+
+      answerImagesInput.addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        uploadedImages = [];
+        imageThumbs.innerHTML = "";
+        if (!files.length) {
+          imageThumbs.classList.add("hidden");
+          return;
+        }
+        for (const file of files) {
+          const dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
+          uploadedImages.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = file.name;
+          img.className = "fb-thumb";
+          imageThumbs.appendChild(img);
+        }
+        imageThumbs.classList.remove("hidden");
+      });
+
+      function setBusy(isBusy) {
+        draftSubmitBtn.disabled = isBusy;
+        followupBtn.disabled = isBusy;
+        draftSubmitBtn.textContent = isBusy ? "Drafting..." : "Draft feedback";
+      }
+
+      function updateExportButtons() {
+        const hasReply = Boolean(lastAssistantReply);
+        copyOutputBtn.disabled = !hasReply;
+        downloadPdfBtn.disabled = !hasReply;
+        downloadWordBtn.disabled = !hasReply;
+      }
+
+      function appendMessage(role, text) {
+        if (fbEmptyState) fbEmptyState.classList.add("hidden");
+        const div = document.createElement("div");
+        div.className = `fb-msg ${role}`;
+        if (role === "assistant" && window.SterlingMarkdown) {
+          div.innerHTML = SterlingMarkdown.render(text);
+        } else {
+          div.textContent = text;
+        }
+        fbThread.appendChild(div);
+        fbThread.scrollTop = fbThread.scrollHeight;
+      }
+
+      async function sendRequest() {
+        setBusy(true);
+        try {
+          const resp = await fetch("/api/feedback-automation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: conversation,
+              images: uploadedImages,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            appendMessage("error", data.error || "Request failed.");
+            return;
+          }
+          const reply = data.reply || "";
+          conversation.push({ role: "assistant", content: reply });
+          lastAssistantReply = reply;
+          appendMessage("assistant", reply);
+          saveToMyWork(reply);
+          updateExportButtons();
+        } catch (err) {
+          appendMessage("error", `Network error: ${err.message}`);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      draftForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const roll = document.getElementById("rollInput").value.trim() || "Not provided";
+        const wordLimit = document.getElementById("wordLimitInput").value.trim() || "150";
+        const rubric = document.getElementById("rubricInput").value.trim();
+        const answer = document.getElementById("studentAnswerInput").value.trim();
+
+        if (!answer && uploadedImages.length === 0) {
+          appendMessage("error", "Please paste the student's answer or upload an image.");
+          return;
+        }
+
+        const parts = [
+          `Draft feedback for Roll code: ${roll}`,
+          `Word limit: ${wordLimit} words`,
+          `Rubric:\n${rubric}`,
+        ];
+        if (answer) {
+          parts.push(`Student Answer:\n${answer}`);
+        } else {
+          parts.push(`Student Answer: Attached as ${uploadedImages.length} image(s).`);
+        }
+
+        const userText = parts.join("\n\n");
+        conversation = [{ role: "user", content: userText }];
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        fbThread.innerHTML = "";
+        appendMessage("user", userText);
+        sendRequest();
+      });
+
+
+      followupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = followupInput.value.trim();
+        if (!text) return;
+        followupInput.value = "";
+        conversation.push({ role: "user", content: text });
+        appendMessage("user", text);
+        sendRequest();
+      });
+
+      resetBtn.addEventListener("click", () => {
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        conversation = [];
+        lastAssistantReply = "";
+        fbThread.innerHTML = "";
+        fbThread.appendChild(fbEmptyState);
+        fbEmptyState.classList.remove("hidden");
+        updateExportButtons();
+      });
+
+      copyOutputBtn.addEventListener("click", async () => {
+        if (!lastAssistantReply) return;
+        const orig = copyOutputBtn.textContent;
+        await navigator.clipboard.writeText(lastAssistantReply);
+        copyOutputBtn.textContent = "Copied!";
+        setTimeout(() => { copyOutputBtn.textContent = orig; }, 1400);
+      });
+
+      downloadWordBtn.addEventListener("click", () => {
+        const roll = (document.getElementById("rollInput") || {}).value || "";
+        SterlingWord.download(downloadWordBtn, {
+          content: lastAssistantReply,
+          title: "Assessment & Feedback Draft",
+          subtitle: roll.trim() ? `Student: ${roll.trim()} · For faculty review` : "For faculty review",
+          filename: roll.trim() ? `feedback-${roll.trim()}` : "assessment-feedback",
+        });
+      });
+
+      downloadPdfBtn.addEventListener("click", () => {
+        if (!lastAssistantReply) return;
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = (window.SterlingPDF && SterlingPDF.create()) || new jsPDF({ unit: "pt", format: "a4" }); // page size from My settings
+          const margin = 44;
+          const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+          const pageHeight = doc.internal.pageSize.getHeight();
+          let y = window.SterlingPDF ? SterlingPDF.letterhead(doc, { minY: margin, margin }) : margin;
+
+          doc.setFont("times", "bold");
+          doc.setFontSize(13);
+          doc.text("Assessment & Feedback Draft (Faculty Review)", margin, y);
+          y += 22;
+
+          doc.setFont("times", "normal");
+          doc.setFontSize(11);
+          const safe = lastAssistantReply
+            .replace(/```[a-z]*\n?/gi, "")
+            .replace(/```/g, "")
+            .replace(/₹/g, "Rs. ")
+            .replace(/—/g, "-");
+
+          for (const para of safe.split("\n")) {
+            const lines = doc.splitTextToSize(para || " ", maxWidth);
+            for (const line of lines) {
+              if (y + 16 > pageHeight - margin) {
+                doc.addPage();
+                y = margin;
+              }
+              doc.text(line, margin, y);
+              y += 16;
+            }
+          }
+          if (window.SterlingPDF) SterlingPDF.finish(doc, { margin });
+          doc.save("feedback-draft.pdf");
+        }
+      });
+
+      // ---------- My Work (saved history) ----------
+      const HISTORY_FIELDS = ["rollInput","wordLimitInput","rubricInput","studentAnswerInput"];
+      function val(id) {
+        const el = document.getElementById(id);
+        return el ? String(el.value || "").trim() : "";
+      }
+      async function saveToMyWork(reply) {
+        historyId = await SterlingHistory.save({
+          id: historyId,
+          tool: "feedback",
+          title: "Feedback · " + (SterlingHistory.firstLine((conversation[0] || {}).content) || "draft"),
+          summary: reply,
+          state: { conversation, lastAssistantReply, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+        });
+      }
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (!item || item.tool !== "feedback") {
+          appendMessage("error", "That saved item could not be found in this browser.");
+          return;
+        }
+        const st = item.state || {};
+        SterlingHistory.restoreFields(st.fields);
+        conversation = Array.isArray(st.conversation) ? st.conversation : [];
+        lastAssistantReply = st.lastAssistantReply || "";
+        historyId = item.id;
+        fbThread.innerHTML = "";
+        conversation.forEach((m) => appendMessage(m.role === "assistant" ? "assistant" : "user", m.content));
+        updateExportButtons();
+      })();
+    })();
+  </script>
+</body>
+</html>

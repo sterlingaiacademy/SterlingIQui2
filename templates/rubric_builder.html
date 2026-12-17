@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Rubric Builder — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Layout only: colours and type come from static/design.css and static/theme.css. */
+    .rub-shell [hidden] { display: none !important; }
+    .rub-shell .rub-header { max-width: 760px; margin: 0 auto 18px; }
+    .rub-shell .rub-ask { max-width: 760px; margin: 0 auto 20px; }
+    .rub-ask-label { display: block; font: 600 20px/1.3 var(--font-serif); color: var(--ink); margin-bottom: 12px; letter-spacing: -0.01em; }
+    .rub-search { position: relative; }
+    .rub-box { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 5px 8px 5px 18px; background: var(--bg-ffffff, #fff); border: 1px solid var(--border-strong); border-radius: 999px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 14px -6px rgba(16, 24, 40, 0.10); transition: border-color 0.12s, box-shadow 0.12s; }
+    .rub-box:hover { border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .rub-box:focus-within { border-color: var(--navy); box-shadow: var(--ring); }
+    .rub-search.is-open .rub-box { border-radius: 26px 26px 0 0; border-bottom-color: var(--border); }
+    .rub-box-icon { flex: none; color: var(--ink-muted); display: flex; }
+    .rub-q { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 17px/1.3 var(--font-sans); color: var(--ink); padding: 10px 4px; }
+    .rub-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: 100%; margin: 0; padding: 6px 0 8px; list-style: none; background: var(--bg-ffffff, #fff); border: 1px solid var(--navy); border-top: 1px solid var(--border); border-radius: 0 0 22px 22px; box-shadow: 0 0 0 4px rgba(48, 86, 211, 0.14), var(--shadow-float); max-height: calc(60vh / var(--ui-size, 1)); overflow-y: auto; }
+    .rub-sug { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 7px 18px; cursor: pointer; }
+    .rub-sug[aria-selected="true"], .rub-sug:hover { background: var(--surface-subtle); }
+    .rub-sug-icon { flex: none; color: var(--fg-9aa2b1, #9aa2b1); display: flex; }
+    .rub-sug-text { min-width: 0; flex: 1; }
+    .rub-sug-label { display: block; font: 400 15px/1.3 var(--font-sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rub-sug-label mark { background: none; color: inherit; font-weight: 700; }
+    .rub-sug-detail { display: block; font: 400 12.5px/1.3 var(--font-sans); color: var(--ink-muted); }
+    .rub-understood { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; margin: 12px 2px 4px; font-size: 13.5px; color: var(--ink-muted); }
+    /* the space is kept for the chips that appear while typing; until then it says what will show up there */
+    .rub-understood:empty::before { content: "Marks, levels and the type of work are picked up as you type."; color: var(--ink-muted); font-size: 13px; }
+    .rub-pill { font: 500 13px/1 var(--font-sans); padding: 6px 10px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--ink-soft); }
+    .rub-pill.is-topic { background: var(--navy-soft); border-color: rgba(48, 86, 211, 0.3); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rub-linkbtn { border: 0; background: none; padding: 6px 4px; font: 600 13px var(--font-sans); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); cursor: pointer; border-radius: 6px; }
+    .rub-linkbtn:hover { background: var(--navy-soft); }
+    .rub-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .rub-nums .rub-input { width: 100%; }
+    .rub-shell .rub-textarea { width: 100%; min-height: 88px; resize: vertical; line-height: 1.45; }
+    .rub-shell .rub-primary-btn { cursor: pointer; min-width: 180px; }
+    .rub-row-end { display: flex; justify-content: flex-end; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rub-hint { font-size: 13px; color: var(--ink-muted); margin-right: auto; }
+
+    /* ---------- result ---------- */
+    .rub-out-head { display: flex; align-items: flex-start; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+    .rub-doc-title { flex: 1 1 320px; min-width: 0; font: 600 24px/1.25 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; outline: none; overflow-wrap: anywhere; }
+    .rub-total { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1 var(--font-sans); padding: 9px 12px; border-radius: 999px; background: var(--bg-e8f6f0, #e8f6f0); color: var(--fg-0d6b4f, #0d6b4f); border: 1px solid var(--bd-bfe5d4, #bfe5d4); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rub-total.is-off { background: var(--bg-fef4f2, #fef4f2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); border-color: var(--bd-f6cfc8, #f6cfc8); }
+    .rub-total button { border: 0; background: var(--bg-ffffff-70, rgba(255, 255, 255, 0.7)); color: inherit; font: 600 12.5px var(--font-sans); padding: 5px 8px; border-radius: 999px; cursor: pointer; }
+    .rub-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rub-actions .rub-mini-btn { cursor: pointer; min-height: 40px; }
+    .rub-actions .rub-use { border-color: var(--c-assess-border); background: var(--c-assess-bg); color: color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff); font-weight: 600; }
+    .rub-actions .rub-use:hover { background: var(--c-assess); border-color: var(--c-assess); color: #fff; }
+    .rub-notice { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin: 0 0 12px; border-radius: var(--radius-md); background: var(--bg-fdf6e7, #fdf6e7); border: 1px solid var(--bd-f1dfb5, #f1dfb5); color: var(--fg-7a4d06, #7a4d06); font-size: 14px; }
+    .rub-notice strong { font-weight: 600; }
+    .rub-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); -webkit-overflow-scrolling: touch; }
+    .rub-table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 640px; font-size: 14px; }
+    .rub-table th, .rub-table td { vertical-align: top; border-right: 1px solid var(--bd-eef0f5, #eef0f5); border-bottom: 1px solid var(--bd-eef0f5, #eef0f5); padding: 0; text-align: left; }
+    .rub-table tr > *:last-child { border-right: 0; }
+    .rub-table tbody tr:last-child > * { border-bottom: 0; }
+    .rub-table thead th { background: var(--surface-subtle); position: relative; }
+    .rub-table th:first-child, .rub-table td:first-child { width: 22%; min-width: 170px; background: var(--bg-faf8f2, #faf8f2); }
+    .rub-cell { display: block; min-height: 64px; padding: 10px 12px; outline: none; line-height: 1.5; color: var(--ink-soft); overflow-wrap: anywhere; border-radius: 4px; transition: background-color 0.12s, box-shadow 0.12s; }
+    .rub-cell:hover { background: rgba(180, 123, 34, 0.06); }
+    .rub-cell:focus { background: var(--bg-ffffff, #fff); box-shadow: inset 0 0 0 2px var(--navy); color: var(--ink); }
+    thead .rub-cell { min-height: 0; padding-right: 34px; font: 600 13.5px/1.35 var(--font-sans); color: var(--ink); }
+    .rub-crit { font-weight: 600; color: var(--ink); min-height: 0; padding-bottom: 4px; padding-right: 34px; }
+    .rub-marks { display: flex; align-items: center; gap: 6px; padding: 0 12px 10px; font-size: 13px; color: var(--ink-muted); }
+    .rub-marks input { width: 64px; min-height: 36px; padding: 6px 8px; font: 600 14px var(--font-sans); border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-ffffff, #fff); color: var(--ink); text-align: center; }
+    .rub-marks input:focus { outline: none; border-color: var(--navy); box-shadow: var(--ring); }
+    .rub-del { position: absolute; top: 6px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--fg-9aa2b1, #9aa2b1); cursor: pointer; font-size: 17px; line-height: 1; opacity: 0.55; transition: opacity 0.12s, background-color 0.12s, color 0.12s; }
+    th:hover .rub-del, td:hover .rub-del, .rub-del:focus-visible { opacity: 1; }
+    .rub-del:hover { background: var(--bg-fef4f2, #fef4f2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .rub-table td:first-child { position: relative; }
+    .rub-add-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .rub-add-row .rub-mini-btn { cursor: pointer; min-height: 40px; }
+    .rub-refine { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .rub-refine-box { display: flex; gap: 8px; }
+    .rub-refine-box .rub-input { flex: 1; min-width: 0; border-radius: 999px; padding-left: 16px; min-height: 46px; }
+    .rub-refine-box .rub-mini-btn { border-radius: 999px; padding: 0 18px; min-height: 46px; cursor: pointer; font-weight: 600; }
+    .rub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rub-chip { font: 500 13px/1.2 var(--font-sans); border-radius: 999px; padding: 8px 12px; min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-ffffff, #fff); color: var(--ink-soft); cursor: pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+    .rub-chip:hover { border-color: rgba(48, 86, 211, 0.5); background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .rub-refine-msg { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+    .rub-refine-msg.is-error { color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .rub-skel { height: 260px; border-radius: var(--radius-md); background: linear-gradient(90deg, var(--bg-eef1f6, #eef1f6), var(--bg-f6f7fb, #f6f7fb), var(--bg-eef1f6, #eef1f6)); background-size: 200% 100%; animation: rub-shimmer 1.2s linear infinite; }
+    @keyframes rub-shimmer { to { background-position: -200% 0; } }
+    .rub-error { padding: 14px 16px; border-radius: var(--radius-md); background: var(--bg-fef4f2, #fef4f2); border: 1px solid var(--bd-f6cfc8, #f6cfc8); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); font-size: 14.5px; }
+    @media (prefers-reduced-motion: reduce) { .rub-skel { animation: none; } }
+    @media (max-width: 640px) {
+      .rub-ask-label { font-size: 18px; }
+      .rub-box { min-height: 52px; padding-left: 14px; }
+      .rub-q, .rub-refine-box .rub-input { font-size: 16px; }
+      .rub-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .rub-doc-title { font-size: 20px; flex-basis: 100%; }
+      .rub-actions { width: 100%; }
+      .rub-actions .rub-mini-btn { flex: 1 1 auto; }
+      .rub-hint { display: none; }
+      .rub-table th:first-child, .rub-table td:first-child { min-width: 140px; }
+    }
+    @media print {
+      .site-nav, .site-topbar, .rub-ask, .rub-header, .rub-actions, .rub-add-row, .rub-refine, .rub-del, .rub-notice { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  {% call site_nav("rubric") %}
+    <button class="nav-btn subtle" id="rubNewBtn" type="button">New rubric</button>
+  {% endcall %}
+  <div class="rub-shell" id="rubShell" data-ask-own="rubric" data-ai-ready="{{ 'true' if ai_ready else 'false' }}">
+    <section class="rub-header page-band">
+      <div class="page-words">
+        <h1 class="rub-title">Rubric Builder</h1>
+        <p class="rub-sub">A marking grid you can edit, from a one-line brief.</p>
+      </div>
+      {{ page_story("rubric") }}
+    </section>
+
+    <form class="rub-card rub-ask" id="rubForm" autocomplete="off">
+      <label class="rub-ask-label" for="rubQuery">What are students submitting?</label>
+      <div class="rub-search" id="rubSearch">
+        <div class="rub-box">
+          <span class="rub-box-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <input class="rub-q" id="rubQuery" type="text" enterkeyhint="go" placeholder="e.g. marketing plan presentation, 20 marks, 4 levels"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rubSuggest" spellcheck="false" />
+        </div>
+        <ul class="rub-suggest" id="rubSuggest" role="listbox" aria-label="Suggestions" hidden></ul>
+      </div>
+      <div class="rub-understood" id="rubUnderstood" aria-live="polite"></div>
+
+      <details class="more-options" id="rubMore">
+        <summary>Marks, levels and criteria</summary>
+        <div class="rub-nums">
+          <div class="rub-field"><label for="rubMarks">Total marks</label><input class="rub-input" id="rubMarks" type="number" min="1" max="500" value="20" inputmode="numeric" /></div>
+          <div class="rub-field"><label for="rubLevels">Levels</label><input class="rub-input" id="rubLevels" type="number" min="2" max="6" value="4" inputmode="numeric" /></div>
+          <div class="rub-field"><label for="rubCriteria">Criteria</label><input class="rub-input" id="rubCriteria" type="number" min="2" max="10" value="4" inputmode="numeric" /></div>
+        </div>
+      </details>
+
+      <div class="rub-field">
+        <label for="rubBrief">Paste the assignment brief (optional)</label>
+        <textarea class="rub-textarea" id="rubBrief" placeholder="e.g. Prepare a 10-minute presentation of a marketing plan for a new D2C brand…"></textarea>
+      </div>
+      <div class="rub-row-end">
+        <span class="rub-hint">Enter to make · Ctrl+Enter in the brief</span>
+        <button class="rub-primary-btn" id="rubMakeBtn" type="submit">Make rubric</button>
+      </div>
+    </form>
+
+    <section class="rub-card rub-output-card" id="rubOut" aria-live="polite">
+      <div class="rub-empty" id="rubEmpty"><strong>No rubric yet</strong>Type what students are submitting, then press Enter.</div>
+      <div id="rubResult" hidden>
+        <div class="rub-out-head">
+          <div class="rub-doc-title" id="rubTitle" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rubric title"></div>
+          <span class="rub-total" id="rubTotal" role="status"></span>
+        </div>
+        <div class="rub-notice" id="rubNotice" hidden></div>
+        <div class="rub-actions" style="margin-bottom:14px">
+          <button class="rub-mini-btn rub-use" id="rubUseBtn" type="button">Use in Assignment Feedback</button>
+          <button class="rub-mini-btn" id="rubWordBtn" type="button">Word</button>
+          <button class="rub-mini-btn" id="rubPdfBtn" type="button">PDF</button>
+          <button class="rub-mini-btn" id="rubCopyBtn" type="button">Copy</button>
+          <button class="rub-mini-btn" id="rubSaveBtn" type="button">Save to My Work</button>
+        </div>
+        <div class="rub-table-wrap"><table class="rub-table" id="rubTable"></table></div>
+        <div class="rub-add-row">
+          <button class="rub-mini-btn" id="rubAddCrit" type="button">+ Criterion</button>
+          <button class="rub-mini-btn" id="rubAddLevel" type="button">+ Level</button>
+        </div>
+        <form class="rub-refine" id="rubRefineForm" autocomplete="off">
+          <div class="rub-refine-box">
+            <input class="rub-input" id="rubRefine" type="text" placeholder="Change something…" aria-label="Change something" />
+            <button class="rub-mini-btn" id="rubRefineBtn" type="submit">Change</button>
+          </div>
+          <div class="rub-chips">
+            <button class="rub-chip" type="button" data-refine="Use simpler language">Simpler language</button>
+            <button class="rub-chip" type="button" data-refine="Make the top level stricter">Stricter top level</button>
+            <button class="rub-chip" type="button" data-refine="Add a criterion for originality">Add a criterion for originality</button>
+            <button class="rub-chip" type="button" data-refine="Use Indian business examples in the descriptors">Indian examples</button>
+          </div>
+          <div class="rub-refine-msg" id="rubRefineMsg" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const LEVEL_NAMES = {
+      2: ["Meets expectations", "Below expectations"], 3: ["Excellent", "Satisfactory", "Needs improvement"],
+      4: ["Excellent", "Good", "Satisfactory", "Needs improvement"], 5: ["Excellent", "Very good", "Good", "Satisfactory", "Needs improvement"],
+      6: ["Outstanding", "Excellent", "Very good", "Good", "Satisfactory", "Needs improvement"],
+    };
+    const RECENT_KEY = "sterling.rubric.recent";
+    const HANDOFF_KEY = "sterling.rubricHandoff";
+    const input = $("rubQuery"), sugBox = $("rubSuggest"), search = $("rubSearch");
+    let rubric = null, lastQuery = "", lastBrief = "", historyId = null, understood = null;
+    const touched = { marks: false, levels: false, criteria: false };
+
+    async function api(url, body) {
+      const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let data = {};
+      try { data = await resp.json(); } catch (_) {}
+      if (!resp.ok) { const e = new Error(data.error || "Something went wrong. Please try again."); e.data = data; e.status = resp.status; throw e; }
+      return data;
+    }
+
+    /* ---------------- typeahead ---------------- */
+    const TYPES = [
+      ["Case analysis", "20 marks · 4 levels"], ["Presentation", "20 marks · 4 levels"], ["Research report", "30 marks · 4 levels"],
+      ["Reflective journal", "10 marks · 3 levels"], ["Group project", "25 marks · 4 levels"], ["Lab record", "10 marks · 3 levels"],
+      ["Viva", "10 marks · 4 levels"], ["Poster", "10 marks · 3 levels"], ["Essay", "20 marks · 4 levels"],
+      ["Business plan", "25 marks · 4 levels"], ["Field visit report", "15 marks · 4 levels"], ["Internship report", "50 marks · 5 levels"],
+      ["Book review", "10 marks · 3 levels"], ["Marketing plan presentation", "20 marks · 4 levels"], ["Financial statement analysis", "20 marks · 4 levels"],
+    ];
+    const ICON_RECENT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const ICON_TYPE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    let sugItems = [], sugIndex = -1, suppressAutoSuggest = false;
+    const recents = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (_) { return []; } };
+    function remember(q) {
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify([q].concat(recents().filter((x) => x.toLowerCase() !== q.toLowerCase())).slice(0, 8))); } catch (_) {}
+    }
+    function highlight(label, q) {
+      const t = String(label), i = q ? t.toLowerCase().indexOf(q.toLowerCase()) : -1;
+      return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
+    }
+    function buildSuggest() {
+      if (suppressAutoSuggest) return;
+      const q = input.value.trim(), lq = q.toLowerCase();
+      const out = [];
+      recents().filter((r) => !lq || r.toLowerCase().includes(lq)).slice(0, lq ? 2 : 4)
+        .forEach((r) => out.push({ label: r, detail: "Recent", query: r, recent: true }));
+      const hasNumbers = /\d/.test(q);
+      if (lq && !hasNumbers) {
+        const typed = TYPES.find(([t]) => lq.includes(t.toLowerCase()));
+        if (typed) out.push({ label: `${q}, ${typed[1].replace(" · ", ", ")}`, detail: "Common for this type", query: `${q}, ${typed[1].replace(" · ", ", ")}` });
+      }
+      TYPES.filter(([t]) => !lq || t.toLowerCase().split(/\s+/).some((w) => w.startsWith(lq.split(/\s+/).pop())) || t.toLowerCase().includes(lq))
+        .filter(([t]) => !lq.includes(t.toLowerCase()))
+        .slice(0, lq ? 6 : 6)
+        .forEach(([t, d]) => out.push({ label: t, detail: d, query: `${t.toLowerCase()}, ${d.replace(" · ", ", ")}` }));
+      const seen = new Set();
+      sugItems = out.filter((s) => { const k = s.query.toLowerCase(); if (seen.has(k) || k === lq) return false; seen.add(k); return true; }).slice(0, 8);
+      sugIndex = -1;
+      renderSuggest();
+    }
+    function closeSuggest() { sugBox.hidden = true; sugItems = []; sugIndex = -1; search.classList.remove("is-open"); input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
+    function renderSuggest() {
+      if (!sugItems.length || document.activeElement !== input) { closeSuggest(); return; }
+      const q = input.value.trim().split(/,/)[0];
+      sugBox.innerHTML = sugItems.map((s, i) => `<li class="rub-sug" role="option" id="rubSug${i}" data-i="${i}" aria-selected="${i === sugIndex}">
+        <span class="rub-sug-icon" aria-hidden="true">${s.recent ? ICON_RECENT : ICON_TYPE}</span>
+        <span class="rub-sug-text"><span class="rub-sug-label">${highlight(s.label, q)}</span><span class="rub-sug-detail">${esc(s.detail)}</span></span></li>`).join("");
+      sugBox.hidden = false; search.classList.add("is-open"); input.setAttribute("aria-expanded", "true");
+      if (sugIndex >= 0) input.setAttribute("aria-activedescendant", "rubSug" + sugIndex); else input.removeAttribute("aria-activedescendant");
+    }
+    function pick(i) { input.value = sugItems[i].query; closeSuggest(); parseSoon(true); make(); }
+    input.addEventListener("input", () => { buildSuggest(); parseSoon(); });
+    input.addEventListener("focus", buildSuggest);
+    input.addEventListener("click", () => { if (sugBox.hidden) buildSuggest(); });
+    input.addEventListener("blur", () => setTimeout(closeSuggest, 140));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (sugBox.hidden) { buildSuggest(); return; }
+        e.preventDefault();
+        const n = sugItems.length;
+        sugIndex = e.key === "ArrowDown" ? (sugIndex + 1) % n : (sugIndex <= 0 ? n - 1 : sugIndex - 1);
+        renderSuggest();
+      } else if (e.key === "Escape") { if (!sugBox.hidden) { e.preventDefault(); closeSuggest(); } }
+      else if (e.key === "Enter" && sugIndex >= 0) { e.preventDefault(); pick(sugIndex); }
+    });
+    sugBox.addEventListener("mousedown", (e) => e.preventDefault());
+    sugBox.addEventListener("click", (e) => { const li = e.target.closest(".rub-sug"); if (li) pick(+li.dataset.i); });
+
+    /* ---------------- understood fields ---------------- */
+    let parseTimer = null, parseSeq = 0;
+    function parseSoon(now) {
+      clearTimeout(parseTimer);
+      parseTimer = setTimeout(async () => {
+        const q = input.value.trim(), seq = ++parseSeq;
+        if (!q) { understood = null; renderUnderstood(); return; }
+        try {
+          const d = await api("/api/rubric/parse", { query: q });
+          if (seq !== parseSeq) return;
+          understood = d.understood; applyUnderstood(); renderUnderstood();
+        } catch (_) {}
+      }, now ? 0 : 220);
+    }
+    function applyUnderstood() {
+      if (!understood) return;
+      [["marks", "rubMarks"], ["levels", "rubLevels"], ["criteria", "rubCriteria"]].forEach(([k, id]) => {
+        if (!touched[k] || (understood.found || []).includes(k)) { $(id).value = understood[k]; if ((understood.found || []).includes(k)) touched[k] = false; }
+      });
+    }
+    function renderUnderstood() {
+      const box = $("rubUnderstood");
+      if (!understood || !input.value.trim()) { box.innerHTML = ""; return; }
+      const m = $("rubMarks").value, l = $("rubLevels").value, c = $("rubCriteria").value;
+      box.innerHTML = `<span class="rub-pill is-topic">${esc(understood.topic)}</span><span class="rub-pill">${esc(m)} marks</span>` +
+        `<span class="rub-pill">${esc(l)} levels</span><span class="rub-pill">${esc(c)} criteria</span>` +
+        `<button class="rub-linkbtn" type="button" id="rubEditNums">Edit</button>`;
+    }
+    $("rubUnderstood").addEventListener("click", (e) => {
+      if (e.target.id !== "rubEditNums") return;
+      $("rubMore").open = true; $("rubMarks").focus();
+    });
+    [["marks", "rubMarks"], ["levels", "rubLevels"], ["criteria", "rubCriteria"]].forEach(([k, id]) => {
+      $(id).addEventListener("input", () => { touched[k] = true; renderUnderstood(); });
+    });
+
+    /* ---------------- make ---------------- */
+    $("rubForm").addEventListener("submit", (e) => { e.preventDefault(); closeSuggest(); make(); });
+    $("rubBrief").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); make(); } });
+    async function make() {
+      const q = input.value.trim(), brief = $("rubBrief").value.trim();
+      const btn = $("rubMakeBtn");
+      if (!q && !brief) { input.focus(); return; }
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = "Making…";
+      $("rubEmpty").hidden = true; $("rubResult").hidden = true;
+      const skel = document.createElement("div"); skel.className = "rub-skel"; skel.id = "rubSkel";
+      $("rubOut").querySelectorAll(".rub-skel, .rub-error").forEach((n) => n.remove());
+      $("rubOut").appendChild(skel);
+      const body = { query: q, brief };
+      Object.keys(touched).forEach((k) => { if (touched[k]) body[k] = Number($({ marks: "rubMarks", levels: "rubLevels", criteria: "rubCriteria" }[k]).value); });
+      try {
+        const d = await api("/api/rubric/generate", body);
+        if (q) remember(q);
+        lastQuery = q; lastBrief = brief; historyId = null;
+        understood = d.understood || understood; renderUnderstood();
+        show(d.rubric, d.source === "starter" ? (d.notice || "Starter rubric, edit to fit.") : "");
+        setUrl(q);
+        saveQuietly();
+      } catch (err) {
+        const box = document.createElement("div"); box.className = "rub-error"; box.textContent = err.message;
+        $("rubOut").appendChild(box);
+      } finally {
+        skel.remove();
+        btn.disabled = false; btn.textContent = "Make rubric";
+      }
+    }
+    function setUrl(q) {
+      const url = new URL(location.href);
+      url.searchParams.delete("open");
+      if (q) url.searchParams.set("q", q); else url.searchParams.delete("q");
+      history.replaceState(null, "", url.pathname + url.search);
+    }
+
+    /* ---------------- editable table ---------------- */
+    function show(r, notice) {
+      rubric = JSON.parse(JSON.stringify(r));
+      rubric.target = Number(rubric.total) || rubric.criteria.reduce((s, c) => s + Number(c.marks || 0), 0);
+      $("rubTitle").textContent = rubric.title || "Rubric";
+      const n = $("rubNotice");
+      if (notice) { n.innerHTML = `<strong>Starter rubric, edit to fit.</strong> <span>${esc(notice.replace(/^Starter rubric, edit to fit\.?\s*/i, ""))}</span>`; n.hidden = false; }
+      else n.hidden = true;
+      renderTable();
+      $("rubResult").hidden = false;
+      $("rubRefineMsg").textContent = "";
+    }
+    function renderTable() {
+      const L = rubric.levels.length;
+      const head = `<thead><tr><th scope="col"><span class="rub-cell" style="color:var(--ink-muted)">Criterion</span></th>${rubric.levels.map((l, j) =>
+        `<th scope="col"><span class="rub-cell" contenteditable="true" data-level="${j}" role="textbox" aria-label="Level ${j + 1} name">${esc(l)}</span>${L > 2 ? `<button class="rub-del" type="button" data-del-level="${j}" aria-label="Remove level ${esc(l)}">&times;</button>` : ""}</th>`).join("")}</tr></thead>`;
+      const body = `<tbody>${rubric.criteria.map((c, i) => `<tr>
+          <td><span class="rub-cell rub-crit" contenteditable="true" data-crit="${i}" role="textbox" aria-label="Criterion ${i + 1} name">${esc(c.name)}</span>
+            <label class="rub-marks"><input type="number" min="0" max="500" step="0.5" inputmode="decimal" value="${esc(c.marks)}" data-marks="${i}" aria-label="Marks for ${esc(c.name)}" /> marks</label>
+            ${rubric.criteria.length > 1 ? `<button class="rub-del" type="button" data-del-crit="${i}" aria-label="Remove criterion ${esc(c.name)}">&times;</button>` : ""}</td>
+          ${rubric.levels.map((_, j) => `<td><span class="rub-cell" contenteditable="true" data-desc="${i}:${j}" role="textbox" aria-label="${esc(c.name)}, ${esc(rubric.levels[j])}">${esc(c.descriptors[j] || "")}</span></td>`).join("")}
+        </tr>`).join("")}</tbody>`;
+      $("rubTable").innerHTML = head + body;
+      $("rubAddLevel").disabled = L >= 6;
+      $("rubAddCrit").disabled = rubric.criteria.length >= 12;
+      updateTotal();
+    }
+    const cellText = (el) => el.innerText.replace(/\s+/g, " ").trim();
+    $("rubTable").addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.level != null) rubric.levels[+t.dataset.level] = cellText(t);
+      else if (t.dataset.crit != null) rubric.criteria[+t.dataset.crit].name = cellText(t);
+      else if (t.dataset.desc != null) { const [i, j] = t.dataset.desc.split(":").map(Number); rubric.criteria[i].descriptors[j] = cellText(t); }
+      else if (t.dataset.marks != null) { rubric.criteria[+t.dataset.marks].marks = Number(t.value) || 0; updateTotal(); }
+      dirty();
+    });
+    $("rubTable").addEventListener("keydown", (e) => {
+      // Enter moves to the cell below, like a spreadsheet (Shift+Enter keeps a line break out of it too)
+      if (e.key !== "Enter" || !e.target.isContentEditable) return;
+      e.preventDefault();
+      const cell = e.target.closest("th, td"), row = cell.parentElement, idx = Array.from(row.children).indexOf(cell);
+      const nextRow = row.parentElement.tagName === "THEAD" ? $("rubTable").tBodies[0].rows[0] : row.nextElementSibling;
+      const target = nextRow && nextRow.children[idx] && nextRow.children[idx].querySelector("[contenteditable]");
+      if (target) target.focus(); else e.target.blur();
+    });
+    $("rubTable").addEventListener("paste", (e) => {
+      if (!e.target.isContentEditable) return;
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+      document.execCommand("insertText", false, text.replace(/\s+/g, " "));
+    });
+    $("rubTitle").addEventListener("input", () => { rubric.title = cellText($("rubTitle")); dirty(); });
+    $("rubTitle").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+    $("rubTable").addEventListener("click", (e) => {
+      const dl = e.target.closest("[data-del-level]"), dc = e.target.closest("[data-del-crit]");
+      if (dl) { const j = +dl.dataset.delLevel; rubric.levels.splice(j, 1); rubric.criteria.forEach((c) => c.descriptors.splice(j, 1)); renderTable(); dirty(); }
+      if (dc) { rubric.criteria.splice(+dc.dataset.delCrit, 1); renderTable(); dirty(); }
+    });
+    $("rubAddCrit").addEventListener("click", () => {
+      rubric.criteria.push({ name: "New criterion", marks: 0, descriptors: rubric.levels.map(() => "") });
+      renderTable(); dirty();
+      const cells = $("rubTable").querySelectorAll("[data-crit]"); const last = cells[cells.length - 1];
+      last.focus(); document.getSelection().selectAllChildren(last);
+    });
+    $("rubAddLevel").addEventListener("click", () => {
+      rubric.levels.push(rubric.levels.length < 6 ? "New level" : "Level");
+      rubric.criteria.forEach((c) => c.descriptors.push(""));
+      renderTable(); dirty();
+    });
+    function sum() { return Math.round(rubric.criteria.reduce((s, c) => s + (Number(c.marks) || 0), 0) * 100) / 100; }
+    function updateTotal() {
+      const s = sum(), t = rubric.target, el = $("rubTotal"), off = Math.abs(s - t) > 0.001;
+      el.classList.toggle("is-off", off);
+      el.innerHTML = off ? `${s} / ${t} marks <button type="button" id="rubBalance">Make it ${t}</button>` : `Total ${s} marks`;
+    }
+    $("rubTotal").addEventListener("click", (e) => {
+      if (e.target.id !== "rubBalance") return;
+      const w = rubric.criteria.map((c) => Math.max(0, Number(c.marks) || 0)), tw = w.reduce((a, b) => a + b, 0) || w.length;
+      const raw = w.map((x) => (tw === w.length && !w.some(Boolean) ? 1 : x) * rubric.target / (w.some(Boolean) ? tw : w.length));
+      const base = raw.map(Math.floor); let left = rubric.target - base.reduce((a, b) => a + b, 0);
+      raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { base[i]++; left--; } });
+      rubric.criteria.forEach((c, i) => { c.marks = base[i]; });
+      renderTable(); dirty();
+    });
+    // The target follows the "Total marks" field once a rubric exists
+    $("rubMarks").addEventListener("change", () => { if (rubric) { rubric.target = Number($("rubMarks").value) || rubric.target; updateTotal(); } });
+
+    /* ---------------- refine ---------------- */
+    async function refine(instruction) {
+      instruction = String(instruction || "").trim();
+      if (!instruction || !rubric) return;
+      const btn = $("rubRefineBtn"), msg = $("rubRefineMsg");
+      btn.disabled = true; btn.textContent = "Changing…"; msg.textContent = ""; msg.classList.remove("is-error");
+      try {
+        const d = await api("/api/rubric/refine", { rubric: current(), instruction });
+        const notice = $("rubNotice").hidden ? "" : $("rubNotice").textContent;
+        show(Object.assign(d.rubric, { total: rubric.target }), d.source === "starter" ? notice : "");
+        $("rubRefine").value = "";
+        msg.textContent = d.source === "starter" ? "Added. Edit the new row to fit." : "Done. Edit anything you like.";
+        dirty();
+      } catch (err) {
+        msg.classList.add("is-error");
+        const code = err.data && err.data.aiStatus;
+        msg.textContent = code === "not_configured" ? "AI isn't set up yet, so changes like this can't run. You can still edit any cell, add or remove rows."
+          : code ? "The AI couldn't make that change just now. You can still edit any cell." : err.message;
+      } finally { btn.disabled = false; btn.textContent = "Change"; }
+    }
+    $("rubRefineForm").addEventListener("submit", (e) => { e.preventDefault(); refine($("rubRefine").value); });
+    document.querySelectorAll("[data-refine]").forEach((b) => b.addEventListener("click", () => refine(b.dataset.refine)));
+
+    /* ---------------- export / hand-off / save ---------------- */
+    function current() {
+      return { title: rubric.title || "Rubric", levels: rubric.levels.slice(), total: rubric.target,
+               criteria: rubric.criteria.map((c) => ({ name: c.name, marks: Number(c.marks) || 0, descriptors: c.descriptors.slice() })) };
+    }
+    const slug = (t) => (String(t || "rubric").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "rubric");
+    function asText() {
+      const r = current();
+      const lines = [r.title, `Total: ${sum()} marks`, ""];
+      r.criteria.forEach((c, i) => {
+        lines.push(`C${i + 1}. ${c.name} (${c.marks} marks)`);
+        r.levels.forEach((l, j) => lines.push(`  - ${l}: ${c.descriptors[j] || ""}`));
+        lines.push("");
+      });
+      return lines.join("\n").trim();
+    }
+    function flash(btn, text) { const old = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1400); }
+    $("rubCopyBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      try { await navigator.clipboard.writeText(asText()); } catch (_) {
+        const ta = document.createElement("textarea"); ta.value = asText(); document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (__) {} ta.remove();
+      }
+      flash(btn, "Copied");
+    });
+    $("rubWordBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget; btn.disabled = true; btn.textContent = "Preparing…";
+      try {
+        const resp = await fetch("/api/rubric/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rubric: current(), format: "docx" }) });
+        if (!resp.ok) { let d = {}; try { d = await resp.json(); } catch (_) {} throw new Error(d.error || "Couldn't make the Word file."); }
+        const blob = await resp.blob(), a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = slug(rubric.title) + ".docx";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (err) { alert(err.message); }
+      finally { btn.disabled = false; btn.textContent = "Word"; }
+    });
+    $("rubPdfBtn").addEventListener("click", () => {
+      const JsPDF = window.jspdf && window.jspdf.jsPDF;
+      if (!JsPDF) { alert("The PDF tool didn't load. Check the internet connection, or use Word."); return; }
+      const r = current(), brand = (window.STERLING_ACCOUNT && window.STERLING_ACCOUNT.branding) || {};
+      const doc = new JsPDF({ unit: "pt", format: brand.pageSize === "Letter" ? "letter" : "a4", orientation: "landscape" });
+      const margin = 36;
+      let y = 46;
+      try { if (window.SterlingPDF && SterlingPDF.letterhead) y = SterlingPDF.letterhead(doc, { minY: 46, margin }); } catch (_) {}
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(17, 24, 39);
+      doc.text(doc.splitTextToSize(r.title, doc.internal.pageSize.getWidth() - margin * 2), margin, y + 4);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(107, 115, 133);
+      doc.text(`Total: ${sum()} marks · ${r.criteria.length} criteria · ${r.levels.length} levels`, margin, y + 22);
+      const body = r.criteria.map((c) => [`${c.name}\n(${c.marks} marks)`].concat(r.levels.map((_, j) => c.descriptors[j] || "")));
+      if (doc.autoTable) {
+        doc.autoTable({
+          startY: y + 34, margin: { left: margin, right: margin },
+          head: [["Criterion"].concat(r.levels)], body,
+          styles: { font: "helvetica", fontSize: 9, cellPadding: 6, valign: "top", lineColor: [226, 230, 238], lineWidth: 0.5, textColor: [40, 46, 60] },
+          headStyles: { fillColor: [238, 242, 251], textColor: [17, 24, 39], fontStyle: "bold" },
+          columnStyles: { 0: { fontStyle: "bold", cellWidth: 130 } },
+        });
+      } else {
+        let yy = y + 44;
+        body.forEach((row) => { doc.text(doc.splitTextToSize(row.join(" | "), doc.internal.pageSize.getWidth() - margin * 2), margin, yy); yy += 40; });
+      }
+      try { if (window.SterlingPDF && SterlingPDF.finish) SterlingPDF.finish(doc, { margin }); } catch (_) {}
+      doc.save(slug(r.title) + ".pdf");
+    });
+    $("rubUseBtn").addEventListener("click", () => {
+      const r = current();
+      const lines = r.criteria.map((c, i) => `C${i + 1}: ${c.name} (${c.marks} marks) — ${c.descriptors[0] || ""}`.trim());
+      try { sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ text: lines.join("\n"), title: r.title, at: Date.now() })); } catch (_) {}
+      location.href = "/feedback-automation?rubric=builder";
+    });
+    let saveTimer = null;
+    function dirty() { if (historyId) { clearTimeout(saveTimer); saveTimer = setTimeout(saveQuietly, 1500); } }
+    async function saveQuietly(loud) {
+      if (!rubric || !window.SterlingHistory) return;
+      historyId = await SterlingHistory.save({
+        id: historyId, tool: "rubric", title: rubric.title || "Rubric", quiet: !loud,
+        summary: `${rubric.criteria.length} criteria · ${rubric.levels.length} levels · ${sum()} marks: ` + rubric.criteria.map((c) => c.name).join(", "),
+        state: { rubric: current(), query: lastQuery, brief: lastBrief, notice: $("rubNotice").hidden ? "" : $("rubNotice").textContent },
+      });
+    }
+    $("rubSaveBtn").addEventListener("click", () => saveQuietly(true));
+
+    $("rubNewBtn").addEventListener("click", () => {
+      rubric = null; historyId = null; understood = null;
+      input.value = ""; $("rubBrief").value = ""; renderUnderstood();
+      Object.keys(touched).forEach((k) => { touched[k] = false; });
+      $("rubMarks").value = 20; $("rubLevels").value = 4; $("rubCriteria").value = 4;
+      $("rubResult").hidden = true; $("rubEmpty").hidden = false; setUrl("");
+      input.focus();
+    });
+
+    /* ---------------- start: ?open= or ?q= ---------------- */
+    (async function start() {
+      const params = new URLSearchParams(location.search);
+      const openId = params.get("open");
+      if (openId && window.SterlingHistory) {
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (item && item.tool === "rubric" && item.state && item.state.rubric) {
+          historyId = item.id;
+          input.value = item.state.query || ""; $("rubBrief").value = item.state.brief || "";
+          lastQuery = input.value; lastBrief = $("rubBrief").value;
+          if (lastQuery) parseSoon(true);
+          show(item.state.rubric, item.state.notice || "");
+          return;
+        }
+        const box = document.createElement("div"); box.className = "rub-error"; box.textContent = "That saved rubric could not be found.";
+        $("rubOut").appendChild(box);
+      }
+      const q = params.get("q");
+      if (q) { input.value = q; parseSoon(true); make(); }
+      else if (window.matchMedia("(hover: hover)").matches) {
+        suppressAutoSuggest = true;
+        input.focus();
+        suppressAutoSuggest = false;
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

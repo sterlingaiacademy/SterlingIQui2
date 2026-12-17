@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, NAV_GROUPS %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6d27a" />
+  <title>Home — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+</head>
+<body>
+  {{ site_nav("home") }}
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css', v='2026121810') }}" />
+  <main class="home" id="main" tabindex="-1">
+    <div class="wrap">
+      {# the colour follows the story in the picture #}
+      <section class="home-hero page-band" id="homeHero" data-cat="plan" aria-labelledby="greeting">
+        <div class="page-words">
+          <h1 id="greeting">Welcome</h1>
+          <p id="heroCollege">Type what you need, or pick up where you left off.</p>
+          <form class="ask-home" action="/ask" method="get" role="search" data-ask-home>
+            <label class="visually-hidden" for="askHomeInput">Tell STERLING IQ what you need</label>
+            <input id="askHomeInput" name="q" type="search" placeholder="unit 2 marketing question paper, 20 marks" autocomplete="off" required />
+            <button type="submit">Open</button>
+          </form>
+          <a class="pick-up" id="pickUp" href="/syllabus" hidden></a>
+          <p class="setup-banner" id="setupBanner" hidden>First time here? <a href="/setup">Set your department once</a> and every tool fills it in.</p>
+          <p class="ai-status" id="aiStatus" role="status" hidden><span id="aiStatusText"></span></p>
+        </div>
+
+        <div class="unit-story" id="homeStage" role="group" aria-label="One unit, from syllabus to marks">
+          {% include "_home_stage.html" %}
+          <div class="stage-foot">
+            <p><strong id="heroName">My Syllabus</strong> <span id="stageTag">Example</span><span id="heroLine"></span></p>
+            <button type="button" id="motionBtn" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3 1.5v11l9-5.5z"/></svg>
+            </button>
+          </div>
+          <div class="stage-steps" role="group" aria-label="See each step">
+            {% for label in ("Syllabus", "Slides", "In class", "Paper", "Marks") %}<button type="button" data-step="{{ loop.index0 }}"><i aria-hidden="true"></i>{{ label }}</button>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="recent" id="recentSection" aria-labelledby="sec-recent">
+        <div class="recent-head"><h2 id="sec-recent">On your desk</h2><a href="/my-work">All my work</a></div>
+        <div class="recent-row" id="recentGrid">{% for w in range(4) %}<div class="work" aria-hidden="true"></div>{% endfor %}</div>
+      </section>
+    </div>
+
+    <div class="journey" id="journey">
+      <svg class="line" aria-hidden="true" focusable="false"><path class="line-ahead"/><path class="line-done"/></svg>
+      <span class="line-sheet" aria-hidden="true"></span>
+      {% for group in NAV_GROUPS %}
+      <section class="zone" data-cat="{{ group.id }}" data-tool-group aria-labelledby="sec-{{ group.id }}">
+        <div class="wrap">
+          <h2 id="sec-{{ group.id }}">{{ group.label }}</h2>
+          <div class="zone-main">
+            {% for item in group['items'] if item.step %}
+            <a class="stop" href="{{ item.href }}" data-tool="{{ item.id }}"><span class="scene" data-scene="{{ item.id }}" aria-hidden="true"></span><span class="stop-text"><b class="step-no">{{ item.step }}</b><span><strong>{{ item.title }}</strong><span>{{ item.desc }}</span></span></span></a>
+            {% endfor %}
+          </div>
+          <div class="zone-more">
+            {% for item in group['items'] if not item.step %}
+            <a class="helper" href="{{ item.href }}" data-tool="{{ item.id }}" title="{{ item.desc }}"><span class="scene" data-scene="{{ item.id }}" aria-hidden="true"></span><span>{{ item.title }}</span></a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+    <p class="wrap home-note">Every draft is yours to edit. Check anything marked <code>CHECK</code> before students see it.</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/anime.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='home.js', v='2026121810') }}"></script>
+</body>
+</html>

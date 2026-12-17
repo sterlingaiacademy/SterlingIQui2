@@ -1,0 +1,29 @@
+{% extends "auth/_base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<div class="auth-icon" aria-hidden="true">✉</div>
+<h1 class="auth-title">Check your email</h1>
+{% if send_failed %}
+  <div class="auth-alert auth-alert-error" role="alert">Your account is created, but we couldn't send the confirmation email just now. Please press "Send the email again" in a few minutes. If it still doesn't arrive, ask your college admin to confirm your account.</div>
+{% endif %}
+{% if email_mode == 'console' %}
+  <div class="auth-alert auth-alert-info"><strong>Developer mode:</strong> no email server is set up, so this email was not delivered. The confirmation link was printed in the terminal running the app. Set the SMTP settings in .env to send real emails.</div>
+{% endif %}
+{% if resent %}
+  <p class="auth-sub">If <strong>{{ email }}</strong> has an account that still needs confirming, we've sent a new link.</p>
+{% else %}
+  <p class="auth-sub">Your account for <strong>{{ college }}</strong> is created. We've sent a confirmation link to <strong>{{ email }}</strong>.</p>
+{% endif %}
+<ol class="auth-steps">
+  <li>Open the email from STERLING IQ</li>
+  <li>Click <strong>Confirm my email</strong></li>
+  <li>You'll be logged in automatically</li>
+</ol>
+<p class="auth-note">Can't find it? Check your spam or promotions folder. The link works for 48 hours. If it still hasn't arrived, ask your college admin to confirm your account for you.</p>
+<form method="post" action="{{ url_for('auth.resend_verification') }}" class="auth-inline-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" name="email" value="{{ email }}" />
+  <button type="submit" class="auth-btn auth-btn-ghost">Send the email again</button>
+</form>
+<p class="auth-switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+{% endblock %}

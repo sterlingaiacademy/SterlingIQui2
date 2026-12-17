@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Teaching Assistant — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    body { overflow-y: auto; }
+    .plat-shell { display: flex; flex-direction: column; }
+    .plat-input, .plat-select { width: 100%; }
+
+    /* Class bar: the three essentials in one row, the rest tucked under "Class details" */
+    .plat-shell .ctx-bar { display: block; padding: 20px 24px; margin-bottom: 24px; }
+    .ctx-main { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .ctx-field label { display: block; }
+    .plat-shell .ctx-bar .more-options { margin: 16px 0 0; }
+    .ctx-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; max-width: 640px; align-items: end; }
+    .ctx-toggle { display: flex; align-items: center; gap: 8px; padding-bottom: 11px; color: var(--ink); cursor: pointer; }
+    .ctx-toggle input { accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); width: 17px; height: 17px; margin: 0; }
+    @media (max-width: 980px) { .ctx-main { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .ctx-main, .ctx-extra { grid-template-columns: 1fr; } }
+
+    /* Layout */
+    .plat-grid { display: grid; align-items: start; flex: 1; }
+    .plat-shell .plat-section-title { font: 700 17px/1.3 var(--font-serif); text-transform: none; letter-spacing: 0; color: var(--ink); margin-bottom: 12px; }
+
+    /* What do you need? */
+    .agent-list { display: flex; flex-direction: column; gap: 6px; }
+    .agent-pill { display: block; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+    .agent-pill-name, .agent-pill-desc { display: block; }
+    .agent-pill-desc { color: var(--ink-muted); margin-top: 2px; }
+
+    /* Your documents */
+    .plat-shell .rag-box { margin: 20px 0 0; }
+    .rag-box .field-hint { margin: 0 0 12px; }
+    .rag-upload-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .rag-upload-row input[type="file"] { font-size: 13.5px; max-width: 100%; }
+    .rag-actions { display: flex; gap: 8px; }
+    .rag-actions #uploadDocBtn { flex: 1; }
+    .rag-doc-list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+    .rag-doc-item { font-size: 13.5px; background: var(--surface-subtle); padding: 7px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); overflow-wrap: anywhere; }
+    .rag-empty { font-size: 13.5px; color: var(--ink-muted); }
+
+    /* Result */
+    .plat-output-card { display: flex; flex-direction: column; }
+    .plat-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .plat-shell .plat-toolbar .plat-section-title { margin: 0; }
+    .plat-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .plat-mini-btn { cursor: pointer; }
+    .plat-mini-btn:disabled { cursor: not-allowed; }
+    .plat-thread { flex: 1; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; max-height: calc(60vh / var(--ui-size, 1)); padding-right: 4px; }
+    .plat-empty { margin: auto; }
+    .plat-msg { word-break: break-word; }
+    .plat-msg.user { white-space: pre-wrap; }
+    .plat-msg.assistant { color: var(--ink); }
+    .orch-trace { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .plat-shell .orch-chip { font: 600 14px/1 var(--font-sans); padding: 6px 10px; border-radius: 999px; background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .plat-shell .orch-chip.tool { background: var(--surface-subtle); color: var(--ink-soft); }
+    .plat-table { margin: 10px 0; }
+
+    /* Python check and timing check under a result */
+    .verify-box { margin-top: 14px; border: 1px solid rgba(30, 122, 76, 0.3); background: rgba(30, 122, 76, 0.05); border-radius: var(--radius-md); padding: 12px 14px; font-size: 14px; }
+    .verify-box.warn { border-color: var(--bd-f5d08a, #f5d08a); background: var(--bg-fffaeb, #fffaeb); }
+    .verify-head { font-weight: 600; color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); margin-bottom: 6px; }
+    .verify-box.warn .verify-head { color: var(--fg-93370d, #93370d); }
+    .verify-box table { width: 100%; border-collapse: collapse; }
+    .verify-box td { padding: 4px 6px; border-top: 1px solid var(--border); vertical-align: top; }
+    .verify-box td:last-child { font-weight: 600; white-space: nowrap; text-align: right; }
+    .verify-box details summary { cursor: pointer; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); margin-top: 4px; }
+    .timing-chip { display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 999px; font: 600 13.5px/1.3 var(--font-sans); background: rgba(30, 122, 76, 0.08); color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+    .timing-chip.bad { background: var(--bg-fef3f2, #fef3f2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+
+    /* Composer, suggestions and refine chips */
+    .plat-composer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+    .plat-composer-row { display: flex; gap: 10px; }
+    .plat-composer-row .plat-input { flex: 1; }
+    .plat-send-btn { cursor: pointer; }
+    .plat-send-btn:disabled { cursor: not-allowed; }
+    .quick-tasks-wrap, .refine-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .plat-shell .quick-tasks-label { font: 600 13.5px/1.2 var(--font-sans); color: var(--ink-muted); margin-right: 4px; }
+    .quick-chip { cursor: pointer; }
+
+    /* Download menu */
+    .dl-wrap { position: relative; display: inline-block; }
+    .dl-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-float); min-width: 200px; padding: 6px; z-index: 40; display: flex; flex-direction: column; gap: 2px; }
+    .dl-option { text-align: left; border: 0; background: transparent; padding: 9px 12px; border-radius: var(--radius-sm); font: 400 14.5px/1.3 var(--font-sans); color: var(--ink); cursor: pointer; }
+    .dl-option:hover, .dl-option:focus-visible { background: var(--surface-subtle); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+
+    /* Present (projector) mode */
+    .present-overlay { position: fixed; inset: 0; z-index: 200; background: var(--bg); overflow: auto; padding: 56px calc(7vw / var(--ui-size, 1)) 88px; }
+    .present-body { font-size: var(--present-size, 24px); line-height: 1.55; color: var(--ink); max-width: 1400px; margin: 0 auto; background: var(--surface); padding: 44px 52px; border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow-float); }
+    .present-body .plat-table { font-size: 0.85em; }
+    .present-bar { position: fixed; top: 12px; right: 16px; display: flex; gap: 8px; z-index: 201; }
+    .present-bar button { border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); padding: 8px 14px; font: 600 13.5px/1 var(--font-sans); cursor: pointer; transition: background-color 0.12s; }
+    .present-bar button:hover { background: var(--surface-subtle); }
+  </style>
+</head>
+<body>
+  {% call site_nav("platform") %}
+        <button class="nav-btn subtle" id="resetPlatBtn" type="button">Start over</button>
+    {% endcall %}
+  <div class="plat-shell">
+
+    <section class="plat-header page-band">
+      <div class="page-words" data-examples="platform">
+        <h1 class="plat-title">Teaching Assistant</h1>
+        <p class="plat-sub">Case studies, activities, assignments and worked problems.</p>
+      </div>
+      {{ page_story("platform") }}
+    </section>
+
+    <!-- Class context -->
+    <section class="ctx-bar" aria-label="Your class">
+      <div class="ctx-main">
+        <div class="ctx-field">
+          <label for="progSelect">Programme</label>
+          <select class="plat-select" id="progSelect">
+            <option value="MBA" selected>MBA</option>
+          </select>
+        </div>
+        <div class="ctx-field">
+          <label for="subjInput">Subject</label>
+          <input class="plat-input" id="subjInput" type="text" placeholder="e.g. Financial Accounting" />
+        </div>
+        <div class="ctx-field">
+          <label for="topicInput">Topic</label>
+          <input class="plat-input" id="topicInput" type="text" placeholder="e.g. Market segmentation" />
+        </div>
+      </div>
+      <details class="more-options">
+        <summary>Class details</summary>
+        <div class="ctx-extra">
+          <div class="ctx-field">
+            <label for="unitInput">Unit</label>
+            <input class="plat-input" id="unitInput" type="text" placeholder="e.g. Unit 2" />
+          </div>
+          <div class="ctx-field">
+            <label for="durationInput">Class length (minutes)</label>
+            <input class="plat-input" id="durationInput" type="number" min="10" max="600" step="5" placeholder="e.g. 60" />
+          </div>
+          <div class="ctx-field">
+            <label for="classSizeInput">Class size</label>
+            <input class="plat-input" id="classSizeInput" type="number" min="1" max="500" placeholder="e.g. 40" />
+          </div>
+          <label class="ctx-toggle" title="Use Indian companies and ₹ in examples">
+            <input type="checkbox" id="indianToggle" checked />
+            <span>Indian examples (₹)</span>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <div class="plat-grid">
+      <!-- Left: task picker + your documents -->
+      <aside class="plat-card">
+        <div class="plat-section-title">What do you need?</div>
+        {% set TASKS = {
+          "case_study_finder": ["Find a case study", "Real companies, with sources"],
+          "pedagogy_designer": ["Plan a class activity", "Role-play, game or debate"],
+          "assignment_designer": ["Design an assignment", "Hard to copy, with rubric"],
+          "course_planner": ["Make a lesson plan", "One session or a unit"],
+          "qt_teaching_agent": ["Solve a maths problem", "Numbers checked by Python"],
+          "research_assistant": ["Literature review", "Real papers and gaps"],
+        } %}
+        <div class="agent-list" id="agentList">
+          <button class="agent-pill active" type="button" data-agent="auto">
+            <div>
+              <span class="agent-pill-name">Anything</span>
+              <span class="agent-pill-desc">Just describe it</span>
+            </div>
+          </button>
+          {% for agent in agents %}
+          <button class="agent-pill" type="button" data-agent="{{ agent.id }}">
+            <div>
+              <span class="agent-pill-name">{{ TASKS.get(agent.id, [agent.name])[0] }}</span>
+              <span class="agent-pill-desc">{{ TASKS.get(agent.id, ["", agent.description])[1] }}</span>
+            </div>
+          </button>
+          {% endfor %}
+        </div>
+        <details class="more-options rag-box">
+          <summary>Use your documents</summary>
+          <span class="field-hint">Upload a syllabus or notes (PDF or text) and answers will follow them.</span>
+          <div class="rag-upload-row">
+            <select class="plat-select" id="docTypeSelect" aria-label="Document type">
+              <option value="syllabus">Syllabus</option>
+              <option value="reference">Textbook or notes</option>
+              <option value="template">College template</option>
+            </select>
+            <input id="ragFileInput" type="file" accept=".pdf,.txt,.md" aria-label="Choose a file" />
+            <div class="rag-actions">
+              <button class="plat-mini-btn" id="uploadDocBtn" type="button">Upload</button>
+              <button class="plat-mini-btn" id="clearRagBtn" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="rag-doc-list" id="ragDocList">
+            <div class="rag-empty">No documents yet.</div>
+          </div>
+        </details>
+      </aside>
+
+      <!-- Right: result -->
+      <section class="plat-card plat-output-card">
+        <div class="plat-toolbar">
+          <span class="plat-section-title">Result</span>
+          <div class="plat-actions">
+            <button class="plat-mini-btn" id="presentBtn" type="button" disabled title="Show full-screen in large text for the projector">Present</button>
+            <button class="plat-mini-btn" id="copyBtn" type="button" disabled>Copy</button>
+            <div class="dl-wrap">
+              <button class="plat-mini-btn" id="downloadMenuBtn" type="button" disabled>Download ▾</button>
+              <div class="dl-menu hidden" id="downloadMenu">
+                <button class="dl-option" type="button" data-fmt="docx">Word (.docx)</button>
+                <button class="dl-option" type="button" data-fmt="pptx">PowerPoint (.pptx)</button>
+                <button class="dl-option" type="button" data-fmt="pdf">PDF (.pdf)</button>
+                <button class="dl-option" type="button" data-fmt="xlsx">Excel, tables only (.xlsx)</button>
+              </div>
+            </div>
+            <button class="plat-mini-btn" id="sendCiaBtn" type="button" disabled title="Open the Question Paper tool with this result as your notes">Make question paper</button>
+          </div>
+        </div>
+
+        <div class="plat-thread" id="platThread">
+          <div class="plat-empty" id="platEmpty">
+            <strong>Ready when you are</strong>
+            Add a subject and topic, then pick a suggestion or type a request.
+          </div>
+        </div>
+
+        <form class="plat-composer" id="platForm">
+          <div class="refine-bar hidden" id="refineBar"></div>
+          <div class="quick-tasks-wrap" id="quickTasksBar"></div>
+
+          <div class="plat-composer-row">
+            <input
+              class="plat-input"
+              id="platInput" aria-label="Type your request"
+              type="text"
+              placeholder="Type a request, e.g. a case study on a failed product in India"
+              autocomplete="off"
+              required
+            />
+            <button class="plat-send-btn" id="platSendBtn" type="submit">Run</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Present (projector) mode -->
+  <div class="present-overlay hidden" id="presentOverlay" role="dialog" aria-modal="true" aria-label="Present output">
+    <div class="present-bar">
+      <button type="button" id="presentSmaller" aria-label="Smaller text">A−</button>
+      <button type="button" id="presentBigger" aria-label="Bigger text">A+</button>
+      <button type="button" id="presentClose">Close (Esc)</button>
+    </div>
+    <div class="present-body" id="presentBody"></div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+    (function () {
+      const agentList = document.getElementById("agentList");
+      const platForm = document.getElementById("platForm");
+      const platInput = document.getElementById("platInput");
+      const platSendBtn = document.getElementById("platSendBtn");
+      const platThread = document.getElementById("platThread");
+      const platEmpty = document.getElementById("platEmpty");
+      const resetPlatBtn = document.getElementById("resetPlatBtn");
+      const sendCiaBtn = document.getElementById("sendCiaBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const downloadMenuBtn = document.getElementById("downloadMenuBtn");
+      const downloadMenu = document.getElementById("downloadMenu");
+      const quickTasksBar = document.getElementById("quickTasksBar");
+      const ragFileInput = document.getElementById("ragFileInput");
+      const docTypeSelect = document.getElementById("docTypeSelect");
+      const uploadDocBtn = document.getElementById("uploadDocBtn");
+      const clearRagBtn = document.getElementById("clearRagBtn");
+      const ragDocList = document.getElementById("ragDocList");
+
+      const SAVED_PREP_KEY = "sterling_saved_prep_v1";
+      let selectedAgent = "auto";
+      let conversation = [];
+      let lastReply = "";
+      let lastMeta = null;
+      let historyId = null; // My Work entry for this conversation
+
+      const QUICK_TASKS = {
+        auto: [
+          { label: "Indian case study", prompt: "Find 3 real-world Indian business case studies for this topic with verifiable source links." },
+          { label: "Active class", prompt: "Design 3 experiential teaching methods for a 60-minute class on this topic." },
+          { label: "Assignment", prompt: "Create an anti-copy-paste field assignment with rubric and viva questions." },
+          { label: "Lesson plan", prompt: "Generate a complete 60-minute syllabus-mapped lesson plan with time allocation." },
+        ],
+        case_study_finder: [
+          { label: "Failed products", prompt: "Find 3 real-world cases of products that failed in the market due to poor strategy." },
+          { label: "Brand turnaround", prompt: "Find an Indian company that successfully repositioned its brand and expand all 9 sections." },
+          { label: "Discussion plan", prompt: "Generate a classroom discussion plan and student questions for the top case." },
+        ],
+        pedagogy_designer: [
+          { label: "3 teaching methods", prompt: "Suggest 3 distinct active teaching methods (role-play, simulation, debate) for a 60-minute class." },
+          { label: "Class simulation", prompt: "Design a ready-to-run classroom decision-making simulation for 40 students." },
+        ],
+        assignment_designer: [
+          { label: "Business visit", prompt: "Design a local business observation assignment with individualized variations and rubric." },
+          { label: "Field interviews", prompt: "Create a field research assignment requiring 10 customer interviews and viva questions." },
+          { label: "One task per student", prompt: "Design an anti-copy field assignment with a different variation for every student in my class (one row per student), plus rubric, viva questions, permitted AI use and faculty reference notes." },
+        ],
+        course_planner: [
+          { label: "60-min lesson", prompt: "Create a complete 60-minute single-session lesson plan with exact segment timings." },
+          { label: "4-session unit", prompt: "Generate a 4-session unit plan mapped to Course Outcomes and assessments." },
+        ],
+        qt_teaching_agent: [
+          { label: "Worked problem", prompt: "Explain this QT concept with a concrete business problem, full numbers, and managerial decision." },
+          { label: "Step by step", prompt: "Provide the formula, step-by-step algorithm, Excel tip, and business interpretation." },
+          { label: "Linear programming", prompt: "Explain Linear Programming with a furniture company making chairs and tables: formulate the objective and constraints with numbers, solve it, and explain the optimal production mix." },
+          { label: "Transport problem", prompt: "Explain the transportation problem with a 3-warehouse, 3-city Indian distribution example: set it up with numbers, find the minimum-cost plan and interpret it for a logistics manager." },
+        ],
+        research_assistant: [
+          { label: "Literature matrix", prompt: "Find 5 academic papers on this topic and organize them into a Literature Review Matrix with gaps." },
+        ],
+      };
+
+      function renderQuickTasks() {
+        const tasks = QUICK_TASKS[selectedAgent] || QUICK_TASKS.auto;
+        quickTasksBar.innerHTML =
+          '<span class="quick-tasks-label">Try:</span>' +
+          tasks
+            .map((t, i) => `<button class="quick-chip" type="button" data-qidx="${i}">${t.label}</button>`)
+            .join("");
+        quickTasksBar.querySelectorAll(".quick-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const chosen = tasks[Number(chip.dataset.qidx)];
+            if (!chosen) return;
+            const subj = document.getElementById("subjInput").value.trim();
+            const top = document.getElementById("topicInput").value.trim();
+            const suffix = top || subj ? ` (Focus: ${[subj, top].filter(Boolean).join(" — ")})` : "";
+            platInput.value = chosen.prompt + suffix;
+            platForm.requestSubmit();
+          });
+        });
+      }
+      renderQuickTasks();
+
+      // College setup: programme list and Indian-examples default
+      if (window.SterlingProfile) {
+        const prof = SterlingProfile.get();
+        SterlingProfile.fillProgrammes(document.getElementById("progSelect"));
+        if (!SterlingHistory.openIdFromUrl()) document.getElementById("indianToggle").checked = prof.indian !== false;
+      }
+
+      agentList.querySelectorAll(".agent-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          agentList.querySelectorAll(".agent-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedAgent = btn.dataset.agent;
+          renderQuickTasks();
+        });
+      });
+
+      function renderRagDocs(docs) {
+        if (!docs || !docs.length) {
+          ragDocList.innerHTML = '<div class="rag-empty">No documents yet.</div>';
+          return;
+        }
+        ragDocList.innerHTML = docs
+          .map((d) => `<div class="rag-doc-item">${escapeHtml(String(d.name))}</div>`)
+          .join("");
+        ragDocList.closest("details").open = true; // keep documents in use visible
+      }
+
+      fetch("/api/platform/kb")
+        .then((r) => r.json())
+        .then((d) => renderRagDocs(d.documents || []))
+        .catch(() => {});
+
+      uploadDocBtn.addEventListener("click", async () => {
+        const file = ragFileInput.files && ragFileInput.files[0];
+        if (!file) return alert("Please select a .pdf, .txt, or .md file first.");
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("doc_type", docTypeSelect.value);
+        uploadDocBtn.disabled = true;
+        uploadDocBtn.textContent = "Uploading...";
+        try {
+          const resp = await fetch("/api/platform/kb", { method: "POST", body: fd });
+          const data = await resp.json();
+          if (!resp.ok || data.error) return alert(data.error || "Upload failed");
+          renderRagDocs(data.documents || []);
+          ragFileInput.value = "";
+        } finally {
+          uploadDocBtn.disabled = false;
+          uploadDocBtn.textContent = "Upload";
+        }
+      });
+
+      clearRagBtn.addEventListener("click", async () => {
+        const resp = await fetch("/api/platform/kb/clear", { method: "POST" });
+        const data = await resp.json();
+        renderRagDocs(data.documents || []);
+      });
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function formatMarkdown(md) {
+        const lines = md.split("\n");
+        let html = "";
+        let inTable = false;
+        let tableRows = [];
+
+        function flushTable() {
+          if (!tableRows.length) return;
+          html += '<table class="plat-table">';
+          tableRows.forEach((row, idx) => {
+            if (idx === 1 && row.every((c) => /^:?-+:?$/.test(c))) return;
+            const tag = idx === 0 ? "th" : "td";
+            html += "<tr>" + row.map((c) => `<${tag}>${escapeHtml(c).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</${tag}>`).join("") + "</tr>";
+          });
+          html += "</table>";
+          tableRows = [];
+          inTable = false;
+        }
+
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (line.startsWith("|") && line.endsWith("|")) {
+            inTable = true;
+            tableRows.push(line.slice(1, -1).split("|").map((c) => c.trim()));
+          } else {
+            if (inTable) flushTable();
+            const inline = (t) => escapeHtml(t)
+              .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+              .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+            const heading = line.match(/^(#{1,6})\s+(.*)$/);
+            if (!line || /^```/.test(line)) {
+              html += "<div style='height:7px;'></div>";
+            } else if (/^([-*_])\1{2,}$/.test(line)) {
+              html += "<hr style='border:none;border-top:1px solid var(--border);margin:10px 0;'>";
+            } else if (heading) {
+              const size = [0, 1.25, 1.15, 1.05, 1, 1, 1][heading[1].length];
+              html += `<div style="font-weight:700;color:color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);font-size:${size}em;margin:10px 0 4px;">${inline(heading[2].replace(/\*\*/g, ""))}</div>`;
+            } else if (/^[-*•]\s+/.test(line)) {
+              html += `<div style="margin:0 0 3px 14px;text-indent:-12px;">• ${inline(line.replace(/^[-*•]\s+/, ""))}</div>`;
+            } else {
+              html += `<div style="margin-bottom:3px;">${inline(line)}</div>`;
+            }
+          }
+        }
+        if (inTable) flushTable();
+        return html;
+      }
+
+      const TASK_LABELS = {
+        case_study_finder: "Case study",
+        pedagogy_designer: "Class activity",
+        assignment_designer: "Assignment",
+        course_planner: "Lesson plan",
+        qt_teaching_agent: "Maths problem",
+        research_assistant: "Literature review",
+      };
+      function taskLabel(agent) {
+        return (agent && (TASK_LABELS[agent.id] || agent.name)) || "Result";
+      }
+      function friendlyTool(t) {
+        let m;
+        if (/^Python QT Solver/.test(t)) return "Numbers checked by Python";
+        if ((m = t.match(/Knowledge Base \(RAG: (\d+)/))) return "Used your documents";
+        if ((m = t.match(/Web Search \((\d+)/))) return `Searched ${m[1]} web sources`;
+        if ((m = t.match(/OpenAlex \((\d+)/))) return `Found ${m[1]} research papers`;
+        if ((m = t.match(/Variation check \((\d+)\/(\d+) (\w+)\)/))) return `${m[1]} of ${m[2]} ${m[3]} have their own task`;
+        if (/Python \/ SymPy/.test(t)) return "Checked by Python";
+        return "";
+      }
+
+      function checksHtml(meta) {
+        if (!meta) return "";
+        let out = "";
+        const t = meta.timing;
+        if (t && t.expected) {
+          out += t.ok
+            ? `<div class="timing-chip">Timing check: segments add up to ${t.expected} min ✔</div>`
+            : `<div class="timing-chip bad">Timing check: segments add up to ${t.total} min, class is ${t.expected} min. Please adjust.</div>`;
+        }
+        const v = meta.verified;
+        if (v && v.ok) {
+          const missing = (v.check && v.check.missing) || [];
+          const rows = (v.rows || []).map((r) => `<tr><td>${escapeHtml(r[0])}</td><td>${escapeHtml(r[1])}</td></tr>`).join("");
+          const notes = (v.notes || []).map((n) => `<div>${escapeHtml(n)}</div>`).join("");
+          out += `<div class="verify-box${missing.length ? " warn" : ""}">
+            <div class="verify-head">${missing.length
+              ? "⚠ Calculated by Python, but some results below do not appear in the answer above. Use the Python figures."
+              : "✔ Numbers checked by Python"} · ${escapeHtml(v.title)}</div>
+            ${v.problem_statement ? `<div style="margin-bottom:6px;color:var(--ink-soft);">${escapeHtml(v.problem_statement)}</div>` : ""}
+            <details${missing.length ? " open" : ""}><summary>Show Python working</summary><table>${rows}</table>${notes}</details>
+          </div>`;
+        } else if (v && v.error) {
+          out += `<div class="verify-box warn"><div class="verify-head">⚠ Python could not check this calculation</div>${escapeHtml(v.error)}. Please verify the numbers before using them in class.</div>`;
+        }
+        return out;
+      }
+
+      function appendMessage(role, text, meta) {
+        if (platEmpty) platEmpty.classList.add("hidden");
+        const div = document.createElement("div");
+        div.className = `plat-msg ${role}`;
+        if (role === "assistant") {
+          let traceHtml = "";
+          if (meta && meta.agent) {
+            const tools = (meta.tools_used || []).map(friendlyTool).filter(Boolean)
+              .map((t) => `<span class="orch-chip tool">${escapeHtml(t)}</span>`).join("");
+            traceHtml = `<div class="orch-trace"><span class="orch-chip">${escapeHtml(taskLabel(meta.agent))}</span>${tools}</div>`;
+          }
+          div.innerHTML = traceHtml + formatMarkdown(text) + checksHtml(meta);
+        } else {
+          div.textContent = text;
+        }
+        platThread.appendChild(div);
+        platThread.scrollTop = platThread.scrollHeight;
+      }
+
+      platForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = platInput.value.trim();
+        if (!text) return;
+        platInput.value = "";
+        conversation.push({ role: "user", content: text });
+        appendMessage("user", text);
+
+        platSendBtn.disabled = true;
+        platSendBtn.textContent = "Running...";
+        try {
+          const resp = await fetch("/api/platform/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: conversation,
+              agent: selectedAgent,
+              context: {
+                programme: document.getElementById("progSelect").value,
+                subject: document.getElementById("subjInput").value.trim(),
+                unit: document.getElementById("unitInput").value.trim(),
+                topic: document.getElementById("topicInput").value.trim(),
+                indian_context: document.getElementById("indianToggle").checked,
+                duration_minutes: document.getElementById("durationInput").value.trim(),
+                class_size: document.getElementById("classSizeInput").value.trim(),
+              },
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            appendMessage("error", data.error || "Orchestrator request failed.");
+            return;
+          }
+          lastReply = data.reply || "";
+          lastMeta = data;
+          conversation.push({ role: "assistant", content: lastReply });
+          appendMessage("assistant", lastReply, data);
+          saveToMyWork();
+          setActionsEnabled(true);
+        } catch (err) {
+          appendMessage("error", `Network error: ${err.message}`);
+        } finally {
+          platSendBtn.disabled = false;
+          platSendBtn.textContent = "Run";
+        }
+      });
+
+      const REFINE = [
+        { label: "Shorter", prompt: "Make the whole answer shorter and crisper. Keep the same structure and the key points." },
+        { label: "Indian examples", prompt: "Redo this using Indian companies, Indian market examples and ₹ (lakh / crore). Keep the same structure." },
+        { label: "Simpler (UG)", prompt: "Rewrite this for undergraduate BBA students: simpler language, more basic examples, same structure." },
+        { label: "More detail", prompt: "Expand this with more detail, examples and step-by-step guidance for the faculty. Keep the same structure." },
+        { label: "Fit class length", prompt: "Adjust everything to fit the class duration and class size in my context. Timings must add up exactly." },
+        { label: "Another version", prompt: "Give me a different version of this with fresh examples, keeping the same structure." },
+      ];
+      const refineBar = document.getElementById("refineBar");
+      refineBar.innerHTML = '<span class="quick-tasks-label">Refine:</span>' +
+        REFINE.map((r, i) => `<button class="quick-chip" type="button" data-ridx="${i}">${r.label}</button>`).join("");
+      refineBar.querySelectorAll("[data-ridx]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          if (platSendBtn.disabled) return;
+          platInput.value = REFINE[Number(chip.dataset.ridx)].prompt;
+          platForm.requestSubmit();
+        });
+      });
+
+      // Present mode for the classroom projector
+      const presentOverlay = document.getElementById("presentOverlay");
+      const presentBody = document.getElementById("presentBody");
+      const presentBtn = document.getElementById("presentBtn");
+      let presentSize = 24;
+      function setPresentSize(px) {
+        presentSize = Math.max(16, Math.min(44, px));
+        presentOverlay.style.setProperty("--present-size", presentSize + "px");
+      }
+      presentBtn.addEventListener("click", () => {
+        if (!lastReply) return;
+        presentBody.innerHTML = formatMarkdown(lastReply);
+        setPresentSize(presentSize);
+        presentOverlay.classList.remove("hidden");
+        if (presentOverlay.requestFullscreen) presentOverlay.requestFullscreen().catch(() => {});
+      });
+      function closePresent() {
+        presentOverlay.classList.add("hidden");
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById("presentClose").addEventListener("click", closePresent);
+      document.getElementById("presentBigger").addEventListener("click", () => setPresentSize(presentSize + 2));
+      document.getElementById("presentSmaller").addEventListener("click", () => setPresentSize(presentSize - 2));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !presentOverlay.classList.contains("hidden")) closePresent();
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && !presentOverlay.classList.contains("hidden")) presentOverlay.classList.add("hidden");
+      });
+
+      async function downloadTablesXlsx() {
+        const subj = document.getElementById("subjInput").value.trim();
+        const top = document.getElementById("topicInput").value.trim();
+        const resp = await fetch("/api/export-xlsx-tables", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: lastReply,
+            title: [subj, top].filter(Boolean).join(" – ") || "Faculty output",
+            filename: `${[subj, top].filter(Boolean).join("-") || "faculty"}-tables`,
+          }),
+        });
+        if (!resp.ok) {
+          const err = await resp.json().catch(() => ({}));
+          return alert(err.error || "Could not create the Excel file.");
+        }
+        const blob = await resp.blob();
+        const m = /filename="([^"]+)"/.exec(resp.headers.get("Content-Disposition") || "");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = m ? m[1] : "tables.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      function setActionsEnabled(enabled) {
+        refineBar.classList.toggle("hidden", !enabled);
+        presentBtn.disabled = !enabled;
+        sendCiaBtn.disabled = !enabled;
+        copyBtn.disabled = !enabled;
+        downloadMenuBtn.disabled = !enabled;
+        if (!enabled) downloadMenu.classList.add("hidden");
+      }
+
+      resetPlatBtn.addEventListener("click", () => {
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        conversation = [];
+        lastReply = "";
+        lastMeta = null;
+        platThread.innerHTML = "";
+        platThread.appendChild(platEmpty);
+        platEmpty.classList.remove("hidden");
+        setActionsEnabled(false);
+      });
+
+      // The old "Saved Prep" drawer is gone: move anything saved there into My Work once.
+      (async function migrateSavedPrep() {
+        let items = [];
+        try { items = JSON.parse(localStorage.getItem(SAVED_PREP_KEY) || "[]"); } catch (e) { items = []; }
+        if (!Array.isArray(items) || !items.length) return;
+        for (const item of items.slice().reverse()) {
+          if (!item || !item.content) continue;
+          await SterlingHistory.save({
+            tool: "platform",
+            quiet: true,
+            title: item.title || "Saved result",
+            summary: item.content,
+            state: { conversation: [{ role: "assistant", content: item.content }], lastReply: item.content,
+                     lastMeta: { agent: { name: item.agentName || "", module: item.module || "" }, tools_used: [] } },
+          }).catch(() => {});
+        }
+        localStorage.removeItem(SAVED_PREP_KEY);
+      })();
+
+      sendCiaBtn.addEventListener("click", () => {
+        if (!lastReply) return;
+        localStorage.setItem("sterling_cia_handoff", JSON.stringify({
+          course: document.getElementById("subjInput").value.trim(),
+          unit: document.getElementById("topicInput").value.trim() || document.getElementById("unitInput").value.trim(),
+          notes: lastReply.slice(0, 2500),
+        }));
+        window.location.href = "/cia-setter";
+      });
+
+      downloadMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        downloadMenu.classList.toggle("hidden");
+      });
+      document.addEventListener("click", () => downloadMenu.classList.add("hidden"));
+
+      async function downloadServerFile(endpoint, ext) {
+        const orig = downloadMenuBtn.textContent;
+        downloadMenuBtn.disabled = true;
+        downloadMenuBtn.textContent = `Building ${ext.toUpperCase()}...`;
+        try {
+          const prog = document.getElementById("progSelect").value;
+          const subj = document.getElementById("subjInput").value.trim() || "Management Education";
+          const top = document.getElementById("topicInput").value.trim() || document.getElementById("unitInput").value.trim();
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              content: lastReply,
+              title: top ? `${subj}: ${top}` : subj,
+              subtitle: `${prog} · ${(lastMeta && lastMeta.agent && lastMeta.agent.name) || "STERLING IQ"}`,
+            }),
+          });
+          if (!resp.ok) return alert(`Could not generate ${ext.toUpperCase()}.`);
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${subj.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "sterling"}-output.${ext}`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } finally {
+          downloadMenuBtn.disabled = false;
+          downloadMenuBtn.textContent = orig;
+        }
+      }
+
+      function downloadPdfOutput() {
+        if (!lastReply || !window.jspdf || !window.jspdf.jsPDF) return;
+        const { jsPDF } = window.jspdf;
+        const doc = (window.SterlingPDF && SterlingPDF.create()) || new jsPDF({ unit: "pt", format: "a4" }); // page size from My settings
+        const margin = 42;
+        const maxWidth = doc.internal.pageSize.getWidth() - margin * 2;
+        const pageHeight = doc.internal.pageSize.getHeight();
+        let y = window.SterlingPDF ? SterlingPDF.letterhead(doc, { minY: margin, margin }) : margin;
+
+        doc.setFont("times", "bold");
+        doc.setFontSize(13);
+        doc.text("Sterling AI Faculty Platform - Output", margin, y);
+        y += 22;
+
+        doc.setFont("times", "normal");
+        doc.setFontSize(10.5);
+        const safe = lastReply.replace(/₹/g, "Rs. ").replace(/—/g, "-").replace(/\*\*/g, "");
+        for (const para of safe.split("\n")) {
+          const lines = doc.splitTextToSize(para || " ", maxWidth);
+          for (const line of lines) {
+            if (y + 15 > pageHeight - margin) {
+              doc.addPage();
+              y = margin;
+            }
+            doc.text(line, margin, y);
+            y += 15;
+          }
+        }
+        if (window.SterlingPDF) SterlingPDF.finish(doc, { margin });
+        doc.save("faculty-platform-output.pdf");
+      }
+
+      downloadMenu.querySelectorAll(".dl-option").forEach((opt) => {
+        opt.addEventListener("click", () => {
+          downloadMenu.classList.add("hidden");
+          if (!lastReply) return;
+          const fmt = opt.dataset.fmt;
+          if (fmt === "docx") downloadServerFile("/api/export-docx", "docx");
+          else if (fmt === "pptx") downloadServerFile("/api/platform/export-pptx", "pptx");
+          else if (fmt === "pdf") downloadPdfOutput();
+          else if (fmt === "xlsx") downloadTablesXlsx();
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!lastReply) return;
+        const orig = copyBtn.textContent;
+        await navigator.clipboard.writeText(lastReply);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = orig; }, 1400);
+      });
+
+      // ---------- My Work (saved history) ----------
+      const HISTORY_FIELDS = ["progSelect", "subjInput", "unitInput", "topicInput", "durationInput", "classSizeInput", "indianToggle"];
+      async function saveToMyWork() {
+        const firstAsk = (conversation.find((m) => m.role === "user") || {}).content || "";
+        const topic = document.getElementById("topicInput").value.trim();
+        historyId = await SterlingHistory.save({
+          id: historyId,
+          tool: "platform",
+          title: [taskLabel(lastMeta && lastMeta.agent), topic || SterlingHistory.firstLine(firstAsk, 70)].filter(Boolean).join(" · ") || "Teaching assistant",
+          summary: lastReply,
+          state: { conversation, lastReply, lastMeta, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+        });
+      }
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (!item || item.tool !== "platform") {
+          appendMessage("error", "That saved item could not be found in this browser.");
+          return;
+        }
+        const st = item.state || {};
+        SterlingHistory.restoreFields(st.fields);
+        conversation = Array.isArray(st.conversation) ? st.conversation : [];
+        lastReply = st.lastReply || "";
+        lastMeta = st.lastMeta || null;
+        historyId = item.id;
+        platThread.innerHTML = "";
+        conversation.forEach((m, i) => {
+          const isLast = i === conversation.length - 1;
+          appendMessage(m.role === "assistant" ? "assistant" : "user", m.content, isLast ? lastMeta : null);
+        });
+        setActionsEnabled(Boolean(lastReply));
+      })();
+    })();
+  </script>
+</body>
+</html>

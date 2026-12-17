@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>My Syllabus — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Layout and the page's own pieces. Shared look (cards, fields, buttons) comes from static/theme.css. */
+    .syl-shell { --done: #13865f; --done-bg: var(--bg-e8f6ef, #e8f6ef); --done-border: var(--bd-a9dcc3, #a9dcc3); }
+    .syl-shell [hidden] { display: none !important; }
+    .syl-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+    .syl-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin: 28px 0 12px; }
+    .syl-section-head h2 { font: 600 20px/1.3 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; margin: 0; }
+    .syl-section-head .syl-quiet { font-size: 13.5px; color: var(--ink-muted); }
+    .syl-icon { width: 18px; height: 18px; flex: none; }
+
+    /* ---------- Search (Google-style) ---------- */
+    .syl-search { position: relative; max-width: 760px; z-index: 20; }
+    .syl-search-box { display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 6px 0 18px; background: var(--bg-ffffff, #fff); border: 1px solid var(--border-strong); border-radius: 28px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px -6px rgba(16,24,40,.10); transition: border-color .12s, box-shadow .12s; }
+    .syl-search-box:hover { border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .syl-search-box:focus-within { border-color: var(--navy); box-shadow: var(--ring), 0 4px 14px -6px rgba(16,24,40,.10); }
+    .syl-search.is-open .syl-search-box { border-radius: 28px 28px 0 0; border-bottom-color: var(--border); }
+    .syl-search-box > .syl-icon { color: var(--ink-muted); width: 20px; height: 20px; }
+    .syl-search-input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: 400 17px/1.4 var(--font-sans); color: var(--ink); padding: 14px 8px; }
+    .syl-search-input::-webkit-search-cancel-button { display: none; }
+    .syl-round-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink-muted); cursor: pointer; transition: background-color .12s, color .12s; }
+    .syl-round-btn:hover { background: var(--surface-subtle); color: var(--ink); }
+    .syl-round-btn.is-go { background: var(--navy); color: #fff; }
+    .syl-round-btn.is-go:hover { background: var(--navy-hover); }
+    .syl-suggest { position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: 6px 0 8px; list-style: none; background: var(--bg-ffffff, #fff); border: 1px solid var(--navy); border-top: 0; border-radius: 0 0 22px 22px; box-shadow: var(--shadow-float); max-height: min(420px, calc(60vh / var(--ui-size, 1))); overflow-y: auto; }
+    .syl-sug { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 18px; cursor: pointer; }
+    .syl-sug.is-active, .syl-sug:hover { background: var(--surface-subtle); }
+    .syl-sug-kind { flex: none; min-width: 34px; height: 26px; padding: 0 6px; display: grid; place-items: center; border-radius: 7px; background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); font: 600 11.5px/1 var(--font-sans); }
+    .syl-sug-kind.is-topic { background: var(--bg-eef1f6, #eef1f6); color: var(--ink-muted); }
+    .syl-sug-kind.is-co { background: var(--c-assess-bg); color: color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff); }
+    .syl-sug-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .syl-sug-label { font: 500 15px/1.35 var(--font-sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .syl-sug-detail { font: 400 13px/1.3 var(--font-sans); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .syl-sug-empty { padding: 12px 18px; color: var(--ink-muted); font-size: 14px; }
+    .syl-shell mark { background: rgba(48,86,211,.13); color: inherit; font-weight: 600; border-radius: 3px; padding: 0 1px; }
+    .syl-results { max-width: 760px; margin-top: 14px; }
+    .syl-results-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 14px; color: var(--ink-muted); }
+    .syl-result-list { list-style: none; margin: 0; padding: 0; background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); overflow: hidden; }
+    .syl-result-list li { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-top: 1px solid var(--border); }
+    .syl-result-list li:first-child { border-top: 0; }
+    .syl-result { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 10px; cursor: pointer; color: inherit; }
+    .syl-result:hover { background: var(--surface-subtle); }
+
+    /* ---------- Library ---------- */
+    .syl-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+    .syl-lib-card { position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 150px; text-align: left; padding: 18px; background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); cursor: pointer; color: inherit; font: inherit; transition: border-color .12s, box-shadow .12s; min-width: 0; }
+    .syl-lib-card:hover { border-color: var(--bd-c4cbe0, #c4cbe0); box-shadow: 0 2px 4px rgba(16,24,40,.05), 0 8px 20px -8px rgba(16,24,40,.14); }
+    .syl-lib-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .syl-lib-subject { display: block; font: 600 18px/1.3 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .syl-lib-chips, .syl-chiprow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .syl-chip-sm { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--border); font: 500 12.5px/1 var(--font-sans); color: var(--ink-soft); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .syl-lib-foot { margin-top: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 13.5px; color: var(--ink-muted); }
+    .syl-badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--c-inclass-bg); color: color-mix(in srgb, var(--c-inclass) var(--ink-keep, 100%), #fff); font: 600 12px/1 var(--font-sans); }
+    .syl-badge.is-from { background: var(--c-work-bg); color: color-mix(in srgb, var(--c-work) var(--ink-keep, 100%), #fff); }
+    .syl-add-card { align-items: center; justify-content: center; text-align: center; border: 1.5px dashed var(--border-strong); background: var(--bg-ffffff-60, rgba(255,255,255,.6)); box-shadow: none; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+    .syl-add-card:hover { border-color: var(--navy-lip); background: var(--navy-soft); }
+    .syl-add-plus { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--navy-soft); }
+    .syl-add-card strong { font: 600 15px/1.3 var(--font-sans); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .syl-add-card span.syl-quiet { color: var(--ink-muted); font-size: 13px; }
+    .syl-ring { --s: 46px; position: relative; flex: none; width: var(--s); height: var(--s); display: grid; place-items: center; }
+    .syl-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .syl-ring circle { fill: none; stroke-width: 3.4; }
+    .syl-ring .bg { stroke: #e9ecf3; }
+    .syl-ring .fg { stroke: color-mix(in srgb, var(--done) var(--ink-keep, 100%), #fff); stroke-linecap: round; transition: stroke-dasharray .3s var(--ease); }
+    .syl-ring > span { font: 600 11.5px/1 var(--font-sans); color: var(--ink); }
+    .syl-ring.is-big { --s: 64px; }
+    .syl-ring.is-big > span { font-size: 14px; }
+
+    /* ---------- Add ---------- */
+    .syl-add-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
+    .syl-or { display: block; font: 600 13.5px/1.3 var(--font-sans); color: var(--ink); margin-bottom: 7px; }
+    .syl-textarea { width: 100%; min-height: 180px; resize: vertical; line-height: 1.5; }
+    .syl-textarea:hover { border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .syl-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .syl-primary-btn { cursor: pointer; min-height: 46px; }
+    .syl-primary-btn:disabled { cursor: progress; }
+    .syl-mini-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+    .syl-mini-btn.is-danger { color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .syl-mini-btn.is-danger:hover { border-color: var(--bd-f0b8ae, #f0b8ae); background: var(--bg-fef4f2, #fef4f2); }
+    .syl-mini-btn[aria-pressed="true"] { background: var(--c-inclass-bg); border-color: var(--bd-9fd6c8, #9fd6c8); color: color-mix(in srgb, var(--c-inclass) var(--ink-keep, 100%), #fff); }
+    .syl-msg { margin-top: 14px; padding: 12px 16px; font-size: 14.5px; }
+    .syl-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--bg-fff8eb, #fff8eb); border: 1px solid var(--bd-f1dcae, #f1dcae); color: var(--fg-7a4f05, #7a4f05); font-size: 14.5px; line-height: 1.45; margin-bottom: 18px; }
+    .syl-notice.is-ok { background: var(--c-inclass-bg); border-color: var(--bd-b5e0d4, #b5e0d4); color: var(--fg-0b6b59, #0b6b59); }
+    .syl-notice .syl-icon { margin-top: 1px; }
+
+    /* ---------- Editor ---------- */
+    .syl-meta-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 14px; }
+    .syl-meta-grid .syl-field { margin-bottom: 0; }
+    .syl-input { width: 100%; }
+    .syl-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; align-items: start; }
+    .syl-unit { position: relative; min-width: 0; background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); padding: 16px 16px 14px; transition: box-shadow .15s, border-color .15s; }
+    .syl-unit-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .syl-unit-badge { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 7px; background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); font: 600 12.5px/1 var(--font-sans); white-space: nowrap; }
+    .syl-unit-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--uc, var(--navy)); }
+    .syl-unit-badge input { width: 3.2em; height: 22px; border: 1px solid transparent; border-radius: 5px; background: var(--bg-ffffff-70, rgba(255,255,255,.7)); font: 600 13px/1 var(--font-sans); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); padding: 0 4px; }
+    .syl-unit-badge input:focus { outline: none; border-color: var(--navy); background: var(--bg-ffffff, #fff); }
+    .syl-unit-hours { margin-left: auto; font: 500 13px/1 var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+    .syl-hours-in { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+    .syl-hours-in input { width: 4.2em; height: 34px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 8px; font: 500 14px/1 var(--font-sans); color: var(--ink); }
+    .syl-hours-in input:focus { outline: none; border-color: var(--navy); box-shadow: var(--ring); }
+    .syl-icon-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink-muted); cursor: pointer; transition: background-color .12s, color .12s; }
+    .syl-icon-btn:hover { background: var(--bg-fef4f2, #fef4f2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .syl-unit-title { font: 600 18px/1.3 var(--font-serif); color: var(--ink); margin: 0 0 10px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .syl-unit-title-in { font-weight: 600; margin-bottom: 12px; }
+    .syl-progress { display: flex; align-items: center; gap: 10px; margin: -2px 0 12px; font-size: 12.5px; color: var(--ink-muted); }
+    .syl-progress-track { flex: 1; height: 5px; border-radius: 999px; background: var(--bg-eef1f6, #eef1f6); overflow: hidden; }
+    .syl-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--done); transition: width .25s var(--ease); }
+    .syl-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .syl-chip { display: inline-flex; align-items: stretch; max-width: 100%; min-width: 0; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-ffffff, #fff); transition: background-color .12s, border-color .12s, box-shadow .2s; }
+    .syl-chip:hover { border-color: var(--bd-b9c1cf, #b9c1cf); }
+    .syl-chip-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding: 5px 4px 5px 11px; border: 0; background: none; border-radius: 999px 0 0 999px; font: 500 13.5px/1.3 var(--font-sans); color: var(--ink); text-align: left; cursor: pointer; }
+    .syl-chip-label { overflow-wrap: anywhere; }
+    .syl-tick { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--bd-b9c1cf, #b9c1cf); display: grid; place-items: center; color: transparent; transition: background-color .12s, border-color .12s; }
+    .syl-tick svg { width: 11px; height: 11px; }
+    .syl-chip-main:hover .syl-tick { border-color: var(--done); }
+    .syl-chip-date { font: 500 11.5px/1 var(--font-sans); color: color-mix(in srgb, var(--done) var(--ink-keep, 100%), #fff); white-space: nowrap; }
+    .syl-chip-more, .syl-chip-x { flex: none; width: 30px; display: grid; place-items: center; border: 0; background: none; border-radius: 0 999px 999px 0; color: var(--ink-muted); cursor: pointer; }
+    .syl-chip-more:hover, .syl-chip-x:hover { color: var(--ink); background: var(--surface-subtle); }
+    .syl-chip-x:hover { color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .syl-chip-more svg, .syl-chip-x svg { width: 15px; height: 15px; }
+    .syl-chip.is-done { background: var(--done-bg); border-color: var(--done-border); }
+    .syl-chip.is-done .syl-tick { background: var(--done); border-color: var(--done); color: #fff; }
+    .syl-chip.is-done .syl-chip-label { color: var(--fg-0b5e43, #0b5e43); }
+    .syl-chip-edit .syl-chip-main { padding-right: 2px; cursor: text; }
+    .syl-chip-input { font: 500 13.5px/1.3 var(--font-sans); min-height: 34px; padding: 5px 11px; border: 1px solid var(--navy); border-radius: 999px; box-shadow: var(--ring); outline: none; min-width: 8em; max-width: 100%; }
+    .syl-add-topic { flex: 1 1 140px; min-width: 120px; min-height: 34px; padding: 5px 12px; border: 1px dashed var(--border-strong); border-radius: 999px; background: transparent; font: 500 13.5px/1.3 var(--font-sans); color: var(--ink); }
+    .syl-add-topic::placeholder { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff) !important; opacity: .9; }
+    .syl-add-topic:focus { outline: none; border-style: solid; border-color: var(--navy); box-shadow: var(--ring); background: var(--bg-ffffff, #fff); }
+    .syl-add-topic:focus::placeholder { color: var(--fg-9aa2b1, #9aa2b1) !important; }
+    .syl-add-unit { min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); background: transparent; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); font: 600 14.5px/1.3 var(--font-sans); cursor: pointer; }
+    .syl-add-unit:hover { border-color: var(--navy-lip); background: var(--navy-soft); }
+    .syl-use { display: flex; align-items: center; gap: 4px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .syl-use-label { font: 500 12.5px/1 var(--font-sans); color: var(--ink-muted); margin-right: auto; }
+    .syl-use a, .syl-use-row a { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; color: var(--ink-soft); border: 1px solid transparent; transition: background-color .12s, color .12s, border-color .12s; }
+    .syl-use a:hover, .syl-use-row a:hover { background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); border-color: rgba(48,86,211,.18); }
+    .syl-use-row { display: flex; gap: 2px; flex: none; }
+    .syl-co-list { display: grid; gap: 8px; }
+    .syl-co-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 36px; gap: 8px; align-items: center; }
+    .syl-co-row .syl-input { padding: 8px 11px; }
+    .syl-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 20px; padding: 12px 0; background: var(--bg-f6f3ec-94, rgba(246, 243, 236, .94)); border-top: 1px solid var(--border); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .syl-savebar .syl-err { margin-right: auto; color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); font-size: 14px; }
+    .syl-check { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--ink); min-height: 44px; cursor: pointer; }
+    .syl-check input { width: 18px; height: 18px; }
+    .syl-booklists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .syl-booklists .syl-textarea { min-height: 110px; }
+
+    /* ---------- Detail ---------- */
+    .syl-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px 0 4px; margin: 0 0 8px -4px; border: 0; background: none; color: var(--ink-muted); font: 500 14px/1 var(--font-sans); cursor: pointer; border-radius: 8px; }
+    .syl-back:hover { color: var(--ink); background: var(--bg-101828-4, rgba(16,24,40,.04)); }
+    .syl-detail-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .syl-detail-main { flex: 1 1 280px; min-width: 0; }
+    .syl-detail-main h2 { font: 600 28px/1.2 var(--font-serif); letter-spacing: -0.02em; color: var(--ink); margin: 0; overflow-wrap: anywhere; }
+    .syl-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .syl-readonly { margin-top: 14px; font-size: 14px; color: var(--ink-muted); }
+    .syl-tabs { display: inline-flex; gap: 3px; padding: 4px; margin: 20px 0 16px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; max-width: 100%; overflow-x: auto; }
+    .syl-tab { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; background: none; font: 500 14px/1 var(--font-sans); color: var(--ink-muted); cursor: pointer; transition: background-color .12s, color .12s; }
+    .syl-tab:hover { color: var(--ink); }
+    .syl-tab[aria-selected="true"] { background: var(--bg-ffffff, #fff); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 2px 6px -2px rgba(16,24,40,.08); }
+    .is-flash { box-shadow: 0 0 0 3px rgba(48,86,211,.35), var(--shadow-soft) !important; border-color: var(--navy) !important; }
+    .syl-chip.is-flash { box-shadow: 0 0 0 3px rgba(48,86,211,.35) !important; }
+    .syl-outcomes { display: grid; gap: 10px; }
+    .syl-outcome { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-ffffff, #fff); transition: box-shadow .2s; }
+    .syl-outcome b { display: inline-grid; place-items: center; min-width: 44px; height: 26px; padding: 0 8px; border-radius: 7px; background: var(--c-assess-bg); color: color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff); font: 600 12.5px/1 var(--font-sans); }
+    .syl-booklist { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-soft); }
+
+    /* ---------- Semester plan ---------- */
+    .syl-plan-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .syl-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .syl-day { min-height: 42px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--bg-ffffff, #fff); font: 600 13px/1 var(--font-sans); color: var(--ink-soft); cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
+    .syl-day[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .syl-inline { display: flex; gap: 8px; }
+    .syl-inline .syl-input { flex: 1; min-width: 0; }
+    .syl-hchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .syl-hchip { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 2px 0 10px; border-radius: 999px; background: var(--c-plan-bg); color: color-mix(in srgb, var(--c-plan) var(--ink-keep, 100%), #fff); font: 500 12.5px/1 var(--font-sans); }
+    .syl-hchip button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; background: none; color: inherit; border-radius: 50%; cursor: pointer; }
+    .syl-hchip button:hover { background: rgba(194,65,12,.12); }
+    .syl-hchip svg { width: 13px; height: 13px; }
+    .syl-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .syl-plan-sum strong { font: 600 22px/1.2 var(--font-serif); color: var(--ink); }
+    .syl-plan-sum span { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-muted); }
+    .syl-timeline { display: grid; gap: 8px; margin-bottom: 18px; }
+    .syl-tl-row { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+    .syl-tl-name { font: 500 13.5px/1.3 var(--font-sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .syl-tl-name small { color: var(--ink-muted); font-weight: 400; }
+    .syl-tl-name .syl-tl-dates { display: block; font-size: 12px; margin-top: 1px; }
+    .syl-tl-track { position: relative; height: 10px; border-radius: 999px; background: var(--bg-eef1f6, #eef1f6); }
+    .syl-tl-seg { position: absolute; top: 0; bottom: 0; border-radius: 999px; min-width: 6px; }
+    .syl-warn { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--bg-fff8eb, #fff8eb); border: 1px solid var(--bd-f1dcae, #f1dcae); color: var(--fg-7a4f05, #7a4f05); font-size: 14px; }
+    .syl-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); -webkit-overflow-scrolling: touch; }
+    .syl-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+    .syl-table th { position: sticky; top: 0; background: var(--surface-subtle); text-align: left; font: 600 12.5px/1.2 var(--font-sans); color: var(--ink-soft); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .syl-table td { padding: 9px 12px; border-top: 1px solid var(--bd-eef0f5, #eef0f5); vertical-align: top; color: var(--ink-soft); }
+    .syl-table tr.is-unit-start td { border-top: 1px solid var(--border-strong); }
+    .syl-table td.syl-num { color: var(--ink-muted); width: 44px; }
+    .syl-table td.syl-date { white-space: nowrap; width: 120px; }
+    .syl-table td.syl-unitcell { white-space: nowrap; width: 90px; }
+    .syl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .syl-done-mark { color: color-mix(in srgb, var(--done) var(--ink-keep, 100%), #fff); font-weight: 600; white-space: nowrap; }
+    .syl-contd { color: var(--ink-muted); font-size: 12.5px; }
+
+    /* ---------- Topic menu + toast ---------- */
+    .syl-menu { position: absolute; z-index: 60; width: 290px; max-width: calc(calc(100vw / var(--ui-size, 1)) - 16px); padding: 12px; background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-float); }
+    .syl-menu-title { font: 600 15px/1.35 var(--font-sans); color: var(--ink); overflow-wrap: anywhere; }
+    .syl-menu-sub { font-size: 12.5px; color: var(--ink-muted); margin: 2px 0 10px; }
+    .syl-menu-taught { padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .syl-menu-taught label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
+    .syl-menu-taught input { height: 38px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 8px; font: 400 14px/1 var(--font-sans); }
+    .syl-menu-row { display: flex; gap: 8px; margin-top: 8px; }
+    .syl-menu-row .syl-mini-btn { flex: 1; justify-content: center; }
+    .syl-mini-btn.is-primary { background: var(--done); border-color: var(--done); color: #fff; }
+    .syl-mini-btn.is-primary:hover:not(:disabled) { background: #0f7352; border-color: #0f7352; }
+    .syl-menu-label { font: 600 11.5px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-muted); margin: 6px 0 4px; }
+    .syl-menu-link { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 8px; border-radius: 8px; color: var(--ink); text-decoration: none; font: 500 14px/1 var(--font-sans); }
+    .syl-menu-link:hover, .syl-menu-link:focus-visible { background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .syl-toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 11px 18px; border-radius: 999px; background: var(--ink-fill, var(--ink)); color: #fff; font: 500 14px/1.3 var(--font-sans); box-shadow: var(--shadow-float); transition: opacity .15s, transform .15s var(--ease); max-width: calc(calc(100vw / var(--ui-size, 1)) - 32px); }
+    .syl-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .syl-plan-grid { grid-template-columns: minmax(0, 1fr); }
+      .syl-meta-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .syl-search-box { min-height: 52px; padding-left: 14px; }
+      .syl-search-input { font-size: 16px; }
+      .syl-add-grid, .syl-meta-grid, .syl-booklists { grid-template-columns: minmax(0, 1fr); }
+      .syl-detail-main h2 { font-size: 24px; }
+      .syl-tl-row { grid-template-columns: minmax(0, 1fr); }
+      .syl-chip-main, .syl-add-topic, .syl-chip-input { min-height: 40px; font-size: 16px; }
+      .syl-chip-main { font-size: 14px; }
+      .syl-hours-in input, .syl-menu-taught input, .syl-unit-badge input { font-size: 16px; }
+      .syl-savebar .syl-primary-btn { flex: 1 1 100%; }
+      .syl-menu { position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px !important; width: auto; max-width: none; }
+      .syl-detail-actions { width: 100%; }
+      .syl-result-list li { flex-wrap: wrap; }
+      .syl-use-row { margin-left: 52px; }
+      .syl-table-wrap { overflow: visible; }
+      .syl-table { min-width: 0; }
+      .syl-table thead { display: none; }
+      .syl-table, .syl-table tbody { display: block; }
+      .syl-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 12px; border-top: 1px solid var(--bd-eef0f5, #eef0f5); }
+      .syl-table tr:first-child { border-top: 0; }
+      .syl-table tr.is-unit-start { border-top: 1px solid var(--border-strong); }
+      .syl-table td { padding: 0; border: 0 !important; width: auto !important; }
+      .syl-table td:last-child { grid-column: 1 / -1; color: var(--ink); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .syl-ring .fg, .syl-progress-track > span { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  {% call site_nav("syllabus") %}
+    <button class="nav-btn subtle" id="sylAddTop" type="button">Add a syllabus</button>
+  {% endcall %}
+  <main class="syl-shell" id="main">
+    <section class="syl-header page-band">
+      <div class="page-words">
+        <h1 class="syl-title">My Syllabus</h1>
+        <p class="syl-sub">Add it once. Every tool knows your units.</p>
+      </div>
+      {{ page_story("syllabus") }}
+    </section>
+
+    <!-- Search -->
+    <div class="syl-search" id="sylSearch" role="search">
+      <div class="syl-search-box">
+        <svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="visually-hidden" for="sylQuery">Search your syllabus</label>
+        <input class="syl-search-input" id="sylQuery" type="search" placeholder="Search your syllabus, e.g. segmentation" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="false" aria-controls="sylSuggest" aria-autocomplete="list" enterkeyhint="search" />
+        <button class="syl-round-btn" id="sylClear" type="button" aria-label="Clear search" hidden>
+          <svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <button class="syl-round-btn is-go" id="sylGo" type="button" aria-label="Search">
+          <svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <ul class="syl-suggest" id="sylSuggest" role="listbox" aria-label="Suggestions" hidden></ul>
+    </div>
+    <section class="syl-results" id="sylResults" aria-live="polite" hidden></section>
+
+    <!-- Library -->
+    <section id="sylLibraryView">
+      <div class="syl-section-head"><h2>Your syllabi</h2><span class="syl-quiet" id="sylLibCount">Loading syllabi…</span></div>
+      <div class="syl-library" id="sylLibrary">
+        <div class="sq-skel-card" aria-hidden="true"><span class="sq-skel-line" style="width:68%;height:22px"></span><span class="sq-skel-pill" style="width:90px;height:18px"></span><span class="sq-skel-line" style="width:45%;height:14px"></span></div>
+        <div class="sq-skel-card" aria-hidden="true"><span class="sq-skel-line" style="width:58%;height:22px"></span><span class="sq-skel-pill" style="width:104px;height:18px"></span><span class="sq-skel-line" style="width:52%;height:14px"></span></div>
+      </div>
+      <div id="sylSharedWrap" hidden>
+        <div class="syl-section-head"><h2>Shared in your college</h2><span class="syl-quiet">Read only. Make your own copy to edit.</span></div>
+        <div class="syl-library" id="sylShared"></div>
+      </div>
+    </section>
+
+    <!-- Add -->
+    <section id="sylAddView" hidden>
+      <button class="syl-back" type="button" data-go="library"><svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All syllabi</button>
+      <div class="syl-card">
+        <div class="syl-card-title">Add a syllabus</div>
+        <div class="syl-add-grid">
+          <div class="syl-field">
+            <label for="sylFile">Upload a file</label>
+            <input type="file" id="sylFile" accept=".pdf,.docx,.txt" />
+            <span class="field-hint">PDF, Word or text file</span>
+          </div>
+          <div class="syl-field">
+            <label class="syl-or" for="sylPaste">or paste the text</label>
+            <textarea class="syl-textarea" id="sylPaste" placeholder="Unit 1: Introduction to Marketing (10 Hrs)&#10;Meaning, scope; marketing mix; marketing environment&#10;&#10;Unit 2: Segmentation, Targeting and Positioning&#10;…"></textarea>
+          </div>
+        </div>
+        <div class="syl-actions">
+          <button class="syl-primary-btn" id="sylReadBtn" type="button">Read my syllabus</button>
+          <button class="syl-mini-btn" id="sylBlankBtn" type="button">Type it in myself</button>
+        </div>
+        <div id="sylAddMsg"></div>
+      </div>
+    </section>
+
+    <!-- Review / edit -->
+    <section id="sylEditView" hidden>
+      <button class="syl-back" type="button" id="sylEditBack"><svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+      <div class="syl-card">
+        <div id="sylNotice"></div>
+        <div class="syl-meta-grid">
+          <div class="syl-field"><label for="sylSubject">Subject</label><input class="syl-input" id="sylSubject" maxlength="200" placeholder="Marketing Management" /></div>
+          <div class="syl-field"><label for="sylCode">Code</label><input class="syl-input" id="sylCode" maxlength="40" placeholder="MBA 201" /></div>
+          <div class="syl-field"><label for="sylProgramme">Programme</label><input class="syl-input" id="sylProgramme" maxlength="160" placeholder="MBA" list="sylProgList" /></div>
+          <div class="syl-field"><label for="sylSemester">Semester</label><input class="syl-input" id="sylSemester" maxlength="20" placeholder="II" /></div>
+        </div>
+        <datalist id="sylProgList"></datalist>
+      </div>
+      <div class="syl-section-head"><h2>Units</h2><span class="syl-quiet">Type a topic and press Enter to add it. Click a topic to change it.</span></div>
+      <div class="syl-units" id="sylUnitsEdit"></div>
+
+      <div class="syl-section-head"><h2>Course outcomes</h2></div>
+      <div class="syl-card">
+        <div class="syl-co-list" id="sylCoEdit"></div>
+        <button class="syl-mini-btn" id="sylAddCo" type="button" style="margin-top:12px"><svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add outcome</button>
+        <details class="more-options" style="margin-top:20px;margin-bottom:0">
+          <summary>More options</summary>
+          <div class="syl-booklists">
+            <div class="syl-field"><label for="sylTextbooks">Textbooks</label><textarea class="syl-textarea" id="sylTextbooks" placeholder="One book per line"></textarea></div>
+            <div class="syl-field"><label for="sylReferences">Reference books</label><textarea class="syl-textarea" id="sylReferences" placeholder="One book per line"></textarea></div>
+          </div>
+          <label class="syl-check"><input type="checkbox" id="sylShareNew" /> Share with teachers in my college</label>
+        </details>
+      </div>
+      <div class="syl-savebar">
+        <span class="syl-err" id="sylSaveErr" role="alert"></span>
+        <button class="syl-mini-btn" id="sylCancelEdit" type="button">Cancel</button>
+        <button class="syl-primary-btn" id="sylSaveBtn" type="button">Save syllabus</button>
+      </div>
+    </section>
+
+    <!-- One syllabus -->
+    <section id="sylDetailView" hidden>
+      <button class="syl-back" type="button" data-go="library"><svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All syllabi</button>
+      <div class="syl-card" id="sylDetailHead"></div>
+      <div class="syl-tabs" role="tablist" aria-label="Syllabus sections">
+        <button class="syl-tab" role="tab" type="button" id="sylTab-units" data-tab="units" aria-controls="sylPanel-units">Units</button>
+        <button class="syl-tab" role="tab" type="button" id="sylTab-plan" data-tab="plan" aria-controls="sylPanel-plan">Semester plan</button>
+        <button class="syl-tab" role="tab" type="button" id="sylTab-outcomes" data-tab="outcomes" aria-controls="sylPanel-outcomes">Outcomes</button>
+      </div>
+      <div role="tabpanel" id="sylPanel-units" aria-labelledby="sylTab-units"><div class="syl-units" id="sylUnits"></div></div>
+      <div role="tabpanel" id="sylPanel-plan" aria-labelledby="sylTab-plan" hidden>
+        <div class="syl-plan-grid">
+          <div class="syl-card" id="sylPlanForm">
+            <div class="syl-card-title">Your classes</div>
+            <div class="syl-field"><label for="sylStart">First class</label><input class="syl-input" type="date" id="sylStart" /></div>
+            <div class="syl-field">
+              <label id="sylDaysLabel">Class days</label>
+              <div class="syl-days" role="group" aria-labelledby="sylDaysLabel" id="sylDays"></div>
+            </div>
+            <div class="syl-field"><label for="sylMinutes">Minutes per class</label><input class="syl-input" type="number" inputmode="numeric" min="20" max="240" step="5" id="sylMinutes" /></div>
+            <div class="syl-field" style="margin-bottom:0">
+              <label for="sylHoliday">Holidays</label>
+              <div class="syl-inline"><input class="syl-input" type="date" id="sylHoliday" /><button class="syl-mini-btn" type="button" id="sylAddHoliday">Add</button></div>
+              <div class="syl-hchips" id="sylHolidays"></div>
+            </div>
+            <details class="more-options" style="margin:18px 0 0">
+              <summary>More options</summary>
+              <div class="syl-field" style="margin-bottom:0"><label for="sylEnd">Last teaching day</label><input class="syl-input" type="date" id="sylEnd" /><span class="field-hint">We'll warn you if the plan runs past it.</span></div>
+            </details>
+          </div>
+          <div class="syl-card" id="sylPlanOut"></div>
+        </div>
+      </div>
+      <div role="tabpanel" id="sylPanel-outcomes" aria-labelledby="sylTab-outcomes" hidden><div class="syl-card" id="sylOutcomes"></div></div>
+    </section>
+  </main>
+
+  <div class="syl-menu" id="sylMenu" role="dialog" aria-label="Topic options" hidden></div>
+  <div class="syl-toast" id="sylToast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+    const $ = (s, r) => (r || document).querySelector(s);
+    const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+    const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ESC[c]);
+    const svg = (paths, extra) => `<svg class="syl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra || ""}>${paths}</svg>`;
+    const ICON = {
+      paper: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'),
+      pack: svg('<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>'),
+      slides: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+      assistant: svg('<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'),
+      check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', ' stroke-width="3"'),
+      dots: svg('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),
+      x: svg('<path d="M6 6l12 12M18 6 6 18"/>', ' stroke-width="2"'),
+      trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+      plus: svg('<path d="M12 5v14M5 12h14"/>', ' stroke-width="2"'),
+      book: svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>'),
+      info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>'),
+      share: svg('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+      edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+      copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+      download: svg('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>'),
+    };
+    const TOOLS = [
+      { id: "cia", url: "/cia-setter", label: "Question Paper", icon: ICON.paper },
+      { id: "classpack", url: "/class-pack", label: "Class Pack", icon: ICON.pack },
+      { id: "ppt", url: "/ppt-builder", label: "Slides", icon: ICON.slides },
+      { id: "platform", url: "/platform", label: "Teaching Assistant", icon: ICON.assistant },
+    ];
+    const PALETTE = ["#3056d3", "#0e8a73", "#6b4fd8", "#b7791f", "#c2410c", "#0f6fa8", "#9f3a6b", "#4b5563"];
+    const unitColor = (i) => PALETTE[i % PALETTE.length];
+    const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const pad = (n) => String(n).padStart(2, "0");
+    const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = () => isoOf(new Date());
+    const parseIso = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    function fmtDate(iso, withYear) {
+      const d = parseIso(iso); if (!d) return "";
+      const y = withYear || d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : "";
+      return `${d.getDate()} ${MONTHS[d.getMonth()]}${y}`;
+    }
+
+    const state = { list: [], index: [], view: "library", current: null, tab: "units", draft: null, draftId: null, dirty: false, plan: null, ps: null };
+
+    /* ---------- small helpers ---------- */
+    async function api(url, opts) {
+      opts = opts || {};
+      const init = { method: opts.method || (opts.json !== undefined || opts.body ? "POST" : "GET"), headers: {} };
+      if (opts.json !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.json); }
+      else if (opts.body) init.body = opts.body;
+      let resp;
+      try { resp = await fetch(url, init); } catch (e) { throw new Error("Couldn't reach the server. Please check your connection."); }
+      let data = null;
+      try { data = await resp.json(); } catch (e) { data = null; }
+      if (!resp.ok) throw new Error((data && data.error) || "Something went wrong. Please try again.");
+      return data;
+    }
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("#sylToast");
+      t.textContent = msg; t.classList.add("is-on");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("is-on"), 2600);
+    }
+    function flash(el) {
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      el.classList.add("is-flash");
+      setTimeout(() => el.classList.remove("is-flash"), 1800);
+    }
+    const metaChips = (s) => [s.code, s.semester && `Sem ${s.semester}`, s.programme].filter(Boolean);
+    function ring(pct, big) {
+      const r = 15.5, c = 2 * Math.PI * r;
+      return `<span class="syl-ring${big ? " is-big" : ""}" role="img" aria-label="${pct}% taught"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="${r}"/><circle class="fg" cx="18" cy="18" r="${r}" stroke-dasharray="${(c * pct / 100).toFixed(2)} ${c.toFixed(2)}"/></svg><span>${pct}%</span></span>`;
+    }
+    const pctOf = (s) => (s.topicCount ? Math.round((100 * s.covered) / s.topicCount) : 0);
+    function useQuery(s, u, topic) {
+      return `${s.subject} unit ${u.number} ${topic || u.title}`.replace(/\s+/g, " ").trim();
+    }
+    const useUrl = (tool, s, u, topic) => `${tool.url}?q=${encodeURIComponent(useQuery(s, u, topic))}`;
+    function useRow(s, u, topic, cls) {
+      const what = topic || `Unit ${u.number}`;
+      return `<span class="${cls || "syl-use-row"}">` + TOOLS.map((t) =>
+        `<a href="${esc(useUrl(t, s, u, topic))}" title="${esc(t.label)}: ${esc(what)}" aria-label="${esc(t.label)} for ${esc(what)}">${t.icon}</a>`).join("") + "</span>";
+    }
+
+    /* ---------- data ---------- */
+    async function loadLibrary() {
+      try {
+        const data = await api("/api/syllabi/library");
+        state.list = data.syllabi || [];
+      } catch (e) {
+        $("#sylLibrary").innerHTML = `<div class="syl-msg error">${esc(e.message)}</div>`;
+        return;
+      }
+      buildIndex();
+      renderLibrary();
+    }
+    function upsert(s) {
+      const i = state.list.findIndex((x) => x.id === s.id);
+      if (i === -1) state.list.unshift(s); else state.list[i] = s;
+      buildIndex();
+      renderLibrary();
+    }
+
+    /* ---------- search ---------- */
+    const norm = (t) => String(t || "").toLowerCase();
+    function buildIndex() {
+      const idx = [];
+      state.list.forEach((s) => {
+        const sub = metaChips(s).join(" · ");
+        idx.push({ type: "syl", sid: s.id, label: s.subject, detail: sub || "Syllabus", s });
+        s.units.forEach((u, ui) => {
+          idx.push({ type: "unit", sid: s.id, ui, label: u.title, detail: `Unit ${u.number} · ${s.subject}`, s, u });
+          u.topics.forEach((t, ti) => idx.push({ type: "topic", sid: s.id, ui, ti, label: t, detail: `Unit ${u.number} · ${s.subject}`, s, u }));
+        });
+        s.outcomes.forEach((o, oi) => idx.push({ type: "co", sid: s.id, oi, label: o.text, detail: `${o.code} · ${s.subject}`, code: o.code, s }));
+      });
+      idx.forEach((e) => { e.hay = norm(e.label); e.hay2 = norm(e.detail); });
+      state.index = idx;
+    }
+    function search(q, limit) {
+      const nq = norm(q).trim();
+      if (!nq) return [];
+      const toks = nq.split(/\s+/).filter(Boolean);
+      const out = [];
+      for (const e of state.index) {
+        let score = 0, ok = true, inLabel = false;
+        for (const tk of toks) {
+          const i = e.hay.indexOf(tk);
+          if (i === -1) {
+            if (e.hay2.indexOf(tk) === -1) { ok = false; break; }
+            score += 2; continue;
+          }
+          inLabel = true;
+          score += i === 0 ? 30 : /[\s(\-/,:]/.test(e.hay[i - 1]) ? 18 : 6;
+        }
+        if (!ok || !inLabel) continue;
+        const whole = e.hay.indexOf(nq);
+        if (whole === 0) score += 40; else if (whole > 0) score += 12;
+        score += { unit: 7, syl: 6, topic: 4, co: 0 }[e.type];
+        score -= Math.min(e.label.length, 160) / 40;
+        if (e.s.mine) score += 2;
+        out.push({ e, score });
+      }
+      out.sort((a, b) => b.score - a.score);
+      return out.slice(0, limit).map((x) => x.e);
+    }
+    function highlight(text, q) {
+      const src = String(text || "");
+      const low = src.toLowerCase();
+      const toks = norm(q).trim().split(/\s+/).filter((t) => t.length > 0);
+      const marks = new Array(src.length).fill(false);
+      toks.forEach((tk) => {
+        let i = low.indexOf(tk);
+        while (i !== -1) { for (let k = i; k < i + tk.length; k++) marks[k] = true; i = low.indexOf(tk, i + tk.length); }
+      });
+      let html = "", open = false;
+      for (let k = 0; k < src.length; k++) {
+        if (marks[k] && !open) { html += "<mark>"; open = true; }
+        if (!marks[k] && open) { html += "</mark>"; open = false; }
+        html += esc(src[k]);
+      }
+      return html + (open ? "</mark>" : "");
+    }
+    function kindBadge(e) {
+      if (e.type === "unit") return `<span class="syl-sug-kind">U${esc(e.u.number)}</span>`;
+      if (e.type === "topic") return `<span class="syl-sug-kind is-topic" aria-hidden="true">•</span>`;
+      if (e.type === "co") return `<span class="syl-sug-kind is-co">${esc(e.code)}</span>`;
+      return `<span class="syl-sug-kind">${ICON.book}</span>`;
+    }
+    function detailOf(e) {
+      if (e.type === "unit") return e.detail;
+      if (e.type === "topic") return `Topic · ${e.detail}`;
+      if (e.type === "co") return `Outcome · ${e.s.subject}`;
+      return `Syllabus · ${e.detail}`;
+    }
+
+    const qInput = $("#sylQuery"), sugBox = $("#sylSuggest"), searchWrap = $("#sylSearch");
+    let sugItems = [], sugActive = -1;
+    function closeSuggest() {
+      sugBox.hidden = true; sugItems = []; sugActive = -1;
+      searchWrap.classList.remove("is-open");
+      qInput.setAttribute("aria-expanded", "false");
+      qInput.removeAttribute("aria-activedescendant");
+    }
+    function renderSuggest() {
+      const q = qInput.value;
+      $("#sylClear").hidden = !q;
+      if (!q.trim()) { closeSuggest(); return; }
+      sugItems = search(q, 8);
+      sugActive = -1;
+      if (!state.list.length) {
+        sugBox.innerHTML = `<li class="syl-sug-empty">Add a syllabus first, then search it here.</li>`;
+      } else if (!sugItems.length) {
+        sugBox.innerHTML = `<li class="syl-sug-empty">No match. Try a shorter word.</li>`;
+      } else {
+        sugBox.innerHTML = sugItems.map((e, i) =>
+          `<li class="syl-sug" role="option" id="sylSug-${i}" data-i="${i}" aria-selected="false">${kindBadge(e)}` +
+          `<span class="syl-sug-text"><span class="syl-sug-label">${highlight(e.label, q)}</span>` +
+          `<span class="syl-sug-detail">${esc(detailOf(e))}</span></span></li>`).join("");
+      }
+      sugBox.hidden = false;
+      searchWrap.classList.add("is-open");
+      qInput.setAttribute("aria-expanded", "true");
+    }
+    function setActive(i) {
+      const items = $$(".syl-sug", sugBox);
+      if (!items.length) return;
+      sugActive = (i + items.length) % items.length;
+      items.forEach((el, k) => { el.classList.toggle("is-active", k === sugActive); el.setAttribute("aria-selected", String(k === sugActive)); });
+      qInput.setAttribute("aria-activedescendant", `sylSug-${sugActive}`);
+      items[sugActive].scrollIntoView({ block: "nearest" });
+    }
+    function choose(e) {
+      closeSuggest();
+      $("#sylResults").hidden = true;
+      if (e.type === "syl") openDetail(e.sid);
+      else if (e.type === "unit") openDetail(e.sid, { ui: e.ui });
+      else if (e.type === "topic") openDetail(e.sid, { ui: e.ui, ti: e.ti });
+      else if (e.type === "co") openDetail(e.sid, { tab: "outcomes", oi: e.oi });
+    }
+    function showResults() {
+      const q = qInput.value.trim();
+      closeSuggest();
+      const box = $("#sylResults");
+      if (!q) { box.hidden = true; return; }
+      const res = search(q, 60);
+      if (state.view !== "library") showView("library", "");
+      box.hidden = false;
+      if (!res.length) {
+        box.innerHTML = `<div class="syl-results-head"><span>No match for “${esc(q)}”. Try a shorter word.</span><button class="syl-mini-btn" type="button" data-clear>Clear</button></div>`;
+        return;
+      }
+      box.innerHTML = `<div class="syl-results-head"><span>${res.length}${res.length === 60 ? "+" : ""} result${res.length === 1 ? "" : "s"} for “${esc(q)}”</span><button class="syl-mini-btn" type="button" data-clear>Clear</button></div>` +
+        `<ul class="syl-result-list">` + res.map((e, i) => {
+          const u = e.u || (e.type === "co" ? null : null);
+          return `<li><button class="syl-result" type="button" data-r="${i}">${kindBadge(e)}<span class="syl-sug-text"><span class="syl-sug-label">${highlight(e.label, q)}</span>` +
+            `<span class="syl-sug-detail">${esc(detailOf(e))}</span></span></button>` +
+            (u ? useRow(e.s, u, e.type === "topic" ? e.label : "") : "") + `</li>`;
+        }).join("") + `</ul>`;
+      box._items = res;
+    }
+    qInput.addEventListener("input", renderSuggest);
+    qInput.addEventListener("focus", () => { if (qInput.value.trim()) renderSuggest(); });
+    qInput.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); if (sugBox.hidden) renderSuggest(); setActive(sugActive + 1); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); setActive(sugActive - 1); }
+      else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (sugActive >= 0 && sugItems[sugActive]) choose(sugItems[sugActive]);
+        else showResults();
+      } else if (ev.key === "Escape") {
+        if (!sugBox.hidden) closeSuggest(); else { qInput.value = ""; renderSuggest(); $("#sylResults").hidden = true; }
+      }
+    });
+    sugBox.addEventListener("mousedown", (ev) => ev.preventDefault());
+    sugBox.addEventListener("click", (ev) => {
+      const li = ev.target.closest(".syl-sug");
+      if (li) choose(sugItems[+li.dataset.i]);
+    });
+    document.addEventListener("click", (ev) => { if (!searchWrap.contains(ev.target)) closeSuggest(); });
+    $("#sylGo").addEventListener("click", () => { if (qInput.value.trim()) showResults(); else qInput.focus(); });
+    $("#sylClear").addEventListener("click", () => { qInput.value = ""; renderSuggest(); $("#sylResults").hidden = true; qInput.focus(); });
+    $("#sylResults").addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-clear]")) { qInput.value = ""; renderSuggest(); $("#sylResults").hidden = true; qInput.focus(); return; }
+      const b = ev.target.closest("[data-r]");
+      if (b) choose($("#sylResults")._items[+b.dataset.r]);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
+        ev.preventDefault(); qInput.focus();
+      }
+    });
+
+    /* ---------- views ---------- */
+    function showView(view, push) {
+      state.view = view;
+      $("#sylLibraryView").hidden = view !== "library";
+      $("#sylAddView").hidden = view !== "add";
+      $("#sylEditView").hidden = view !== "edit";
+      $("#sylDetailView").hidden = view !== "detail";
+      const searchable = view === "library" || view === "detail";
+      searchWrap.hidden = !searchable;
+      if (!searchable || view === "detail") $("#sylResults").hidden = true;
+      closeMenu();
+      if (push !== undefined) {
+        const url = push ? `${location.pathname}?${push}` : location.pathname;
+        if (url !== location.pathname + location.search) history.pushState({ view }, "", url);
+      }
+      if (view !== "edit") state.dirty = false;
+    }
+    window.addEventListener("popstate", () => route());
+    $$("[data-go='library']").forEach((b) => b.addEventListener("click", () => { showView("library", ""); window.scrollTo(0, 0); }));
+    window.addEventListener("beforeunload", (ev) => { if (state.view === "edit" && state.dirty) { ev.preventDefault(); ev.returnValue = ""; } });
+
+    /* ---------- library ---------- */
+    function cardHtml(s) {
+      const chips = metaChips(s).map((c) => `<span class="syl-chip-sm">${esc(c)}</span>`).join("");
+      const topics = s.topicCount;
+      return `<button type="button" class="syl-lib-card" data-open="${s.id}">
+        <span class="syl-lib-top"><span style="min-width:0"><span class="syl-lib-subject">${esc(s.subject)}</span>
+          ${chips ? `<span class="syl-lib-chips">${chips}</span>` : ""}</span>${s.mine ? ring(pctOf(s)) : ""}</span>
+        <span class="syl-lib-foot"><span>${s.units.length} unit${s.units.length === 1 ? "" : "s"} · ${topics} topic${topics === 1 ? "" : "s"}</span>
+          ${s.mine && s.shared ? `<span class="syl-badge">${ICON.share.replace('class="syl-icon"', 'class="syl-icon" style="width:13px;height:13px"')}Shared</span>` : ""}
+          ${!s.mine ? `<span class="syl-badge is-from">From ${esc(s.ownerName || "a colleague")}</span>` : ""}</span>
+      </button>`;
+    }
+    function renderLibrary() {
+      const mine = state.list.filter((s) => s.mine), shared = state.list.filter((s) => !s.mine);
+      const add = `<button type="button" class="syl-lib-card syl-add-card" data-add><span class="syl-add-plus">${ICON.plus}</span><strong>Add a syllabus</strong><span class="syl-quiet">Upload or paste it once</span></button>`;
+      $("#sylLibrary").innerHTML = mine.map(cardHtml).join("") + add;
+      $("#sylLibCount").textContent = mine.length ? `${mine.length} saved` : "Add one and every tool will suggest its units and topics.";
+      $("#sylSharedWrap").hidden = !shared.length;
+      $("#sylShared").innerHTML = shared.map(cardHtml).join("");
+    }
+    ["#sylLibrary", "#sylShared"].forEach((sel) => $(sel).addEventListener("click", (ev) => {
+      const card = ev.target.closest("[data-open]");
+      if (card) openDetail(+card.dataset.open);
+      else if (ev.target.closest("[data-add]")) openAdd();
+    }));
+
+    /* ---------- add ---------- */
+    function openAdd() {
+      showView("add", "add=1");
+      $("#sylAddMsg").innerHTML = "";
+      window.scrollTo(0, 0);
+      setTimeout(() => $("#sylPaste").focus({ preventScroll: true }), 30);
+    }
+    $("#sylAddTop").addEventListener("click", openAdd);
+    const readBtn = $("#sylReadBtn");
+    async function readSyllabus() {
+      const file = $("#sylFile").files[0];
+      const text = $("#sylPaste").value.trim();
+      const msg = $("#sylAddMsg");
+      msg.innerHTML = "";
+      if (!file && text.length < 20) {
+        msg.innerHTML = `<div class="syl-msg error">Choose a file or paste your syllabus text first.</div>`;
+        return;
+      }
+      readBtn.disabled = true; readBtn.textContent = "Reading…";
+      try {
+        let res;
+        if (file) {
+          const fd = new FormData();
+          fd.append("file", file);
+          if (text) fd.append("text", text);
+          res = await api("/api/syllabi/read", { body: fd });
+        } else {
+          res = await api("/api/syllabi/read", { json: { text } });
+        }
+        const s = res.syllabus;
+        openEditor({ ...s, rawText: res.rawText || "", shared: false }, null, res);
+        $("#sylFile").value = ""; $("#sylPaste").value = "";
+      } catch (e) {
+        msg.innerHTML = `<div class="syl-msg error">${esc(e.message)}</div>`;
+      } finally {
+        readBtn.disabled = false; readBtn.textContent = "Read my syllabus";
+      }
+    }
+    readBtn.addEventListener("click", readSyllabus);
+    $("#sylPaste").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); readSyllabus(); } });
+    $("#sylBlankBtn").addEventListener("click", () => {
+      openEditor({
+        subject: "", code: "", programme: "", semester: "", outcomes: [], textbooks: [], references: [], shared: false,
+        units: [{ number: "1", title: "", hours: null, topics: [] }],
+      }, null, null);
+      state.dirty = false; // an empty form has nothing to lose
+    });
+
+    /* ---------- editor ---------- */
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    function openEditor(data, id, readInfo) {
+      state.draft = clone({
+        subject: data.subject || "", code: data.code || "", programme: data.programme || "", semester: data.semester || "",
+        outcomes: data.outcomes || [], units: data.units && data.units.length ? data.units : [{ number: "1", title: "", hours: null, topics: [] }],
+        textbooks: data.textbooks || [], references: data.references || [], shared: !!data.shared, rawText: data.rawText,
+      });
+      state.draftId = id;
+      state.dirty = !id;
+      const n = $("#sylNotice");
+      if (readInfo && readInfo.notice) {
+        n.innerHTML = `<div class="syl-notice">${ICON.info}<span>${esc(readInfo.notice)}</span></div>`;
+      } else if (readInfo) {
+        n.innerHTML = `<div class="syl-notice is-ok">${ICON.check}<span>Read ${state.draft.units.length} units. Please check them, then save.</span></div>`;
+      } else n.innerHTML = "";
+      $("#sylSubject").value = state.draft.subject;
+      $("#sylCode").value = state.draft.code;
+      $("#sylProgramme").value = state.draft.programme;
+      $("#sylSemester").value = state.draft.semester;
+      $("#sylTextbooks").value = state.draft.textbooks.join("\n");
+      $("#sylReferences").value = state.draft.references.join("\n");
+      $("#sylShareNew").checked = state.draft.shared;
+      $("#sylSaveErr").textContent = "";
+      $("#sylEditBack span").textContent = id ? "Back to syllabus" : "All syllabi";
+      $("#sylCancelEdit").textContent = id ? "Cancel" : "Discard";
+      const acct = window.STERLING_ACCOUNT || {};
+      $("#sylProgList").innerHTML = (acct.programmes || []).map((p) => `<option value="${esc(p)}"></option>`).join("");
+      renderUnitsEdit();
+      renderCoEdit();
+      showView("edit");
+      window.scrollTo(0, 0);
+      if (!state.draft.subject) setTimeout(() => $("#sylSubject").focus({ preventScroll: true }), 30);
+    }
+    [["#sylSubject", "subject"], ["#sylCode", "code"], ["#sylProgramme", "programme"], ["#sylSemester", "semester"]].forEach(([sel, key]) =>
+      $(sel).addEventListener("input", (ev) => { state.draft[key] = ev.target.value; state.dirty = true; }));
+    $("#sylShareNew").addEventListener("change", (ev) => { state.draft.shared = ev.target.checked; state.dirty = true; });
+
+    function chipsEditHtml(u) {
+      return u.topics.map((t, ti) =>
+        `<span class="syl-chip syl-chip-edit" data-ti="${ti}"><button type="button" class="syl-chip-main" data-act="edit-topic" title="Click to change"><span class="syl-chip-label">${esc(t)}</span></button>` +
+        `<button type="button" class="syl-chip-x" data-act="rm-topic" aria-label="Remove topic: ${esc(t)}">${ICON.x}</button></span>`).join("") +
+        `<input class="syl-add-topic" data-act="add-topic" placeholder="+ Add topic" aria-label="Add a topic to this unit" maxlength="200" enterkeyhint="enter" />`;
+    }
+    function unitEditHtml(u, ui) {
+      return `<article class="syl-unit syl-unit-edit" data-ui="${ui}" style="--uc:${unitColor(ui)}">
+        <div class="syl-unit-top">
+          <label class="syl-unit-badge">Unit <input data-f="number" value="${esc(u.number)}" maxlength="6" aria-label="Unit number" /></label>
+          <label class="syl-hours-in"><input type="number" inputmode="numeric" min="0" max="200" data-f="hours" value="${u.hours == null ? "" : esc(u.hours)}" placeholder="–" aria-label="Hours for unit ${esc(u.number)}" /><span>hours</span></label>
+          <button type="button" class="syl-icon-btn" data-act="rm-unit" aria-label="Remove unit ${esc(u.number)}" title="Remove unit">${ICON.trash}</button>
+        </div>
+        <input class="syl-input syl-unit-title-in" data-f="title" value="${esc(u.title)}" placeholder="Unit title" maxlength="200" aria-label="Title of unit ${esc(u.number)}" />
+        <div class="syl-chips" data-chips>${chipsEditHtml(u)}</div>
+      </article>`;
+    }
+    function renderUnitsEdit() {
+      $("#sylUnitsEdit").innerHTML = state.draft.units.map(unitEditHtml).join("") +
+        `<button type="button" class="syl-add-unit" data-act="add-unit">${ICON.plus}Add a unit</button>`;
+    }
+    function rerenderChips(ui, focusAdd) {
+      const card = $(`#sylUnitsEdit .syl-unit[data-ui="${ui}"]`);
+      card.querySelector("[data-chips]").innerHTML = chipsEditHtml(state.draft.units[ui]);
+      if (focusAdd) card.querySelector(".syl-add-topic").focus();
+    }
+    function addTopics(ui, raw) {
+      const parts = String(raw || "").split(/\s*[;\n]\s*/).map((x) => x.trim()).filter(Boolean);
+      const u = state.draft.units[ui];
+      const have = new Set(u.topics.map((t) => t.toLowerCase()));
+      parts.forEach((p) => { if (!have.has(p.toLowerCase()) && u.topics.length < 60) { u.topics.push(p.slice(0, 200)); have.add(p.toLowerCase()); } });
+      state.dirty = true;
+    }
+    const unitsEdit = $("#sylUnitsEdit");
+    unitsEdit.addEventListener("input", (ev) => {
+      const f = ev.target.dataset.f; if (!f) return;
+      const ui = +ev.target.closest(".syl-unit").dataset.ui;
+      const u = state.draft.units[ui];
+      if (f === "hours") u.hours = ev.target.value === "" ? null : Math.max(0, Math.min(200, parseInt(ev.target.value, 10) || 0)) || null;
+      else u[f] = ev.target.value;
+      state.dirty = true;
+    });
+    unitsEdit.addEventListener("keydown", (ev) => {
+      const t = ev.target;
+      if (t.classList.contains("syl-add-topic") && ev.key === "Enter") {
+        ev.preventDefault();
+        const ui = +t.closest(".syl-unit").dataset.ui;
+        if (t.value.trim()) { addTopics(ui, t.value); rerenderChips(ui, true); }
+      } else if (t.classList.contains("syl-chip-input")) {
+        if (ev.key === "Enter") { ev.preventDefault(); t.blur(); }
+        else if (ev.key === "Escape") { t.dataset.cancel = "1"; t.blur(); }
+      } else if (t.dataset.f === "title" && ev.key === "Enter") {
+        ev.preventDefault(); t.closest(".syl-unit").querySelector(".syl-add-topic").focus();
+      }
+    });
+    unitsEdit.addEventListener("paste", (ev) => {
+      const t = ev.target;
+      if (!t.classList.contains("syl-add-topic")) return;
+      const txt = (ev.clipboardData || window.clipboardData).getData("text");
+      if (/[\n;]/.test(txt)) {
+        ev.preventDefault();
+        const ui = +t.closest(".syl-unit").dataset.ui;
+        addTopics(ui, txt); rerenderChips(ui, true);
+      }
+    });
+    unitsEdit.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-act]"); if (!b) return;
+      const act = b.dataset.act;
+      if (act === "add-unit") {
+        const last = state.draft.units[state.draft.units.length - 1];
+        const next = last && /^\d+$/.test(last.number) ? String(+last.number + 1) : String(state.draft.units.length + 1);
+        state.draft.units.push({ number: next, title: "", hours: null, topics: [] });
+        state.dirty = true;
+        renderUnitsEdit();
+        const cards = $$("#sylUnitsEdit .syl-unit");
+        cards[cards.length - 1].querySelector("[data-f='title']").focus();
+        return;
+      }
+      const card = b.closest(".syl-unit"); if (!card) return;
+      const ui = +card.dataset.ui;
+      if (act === "rm-unit") {
+        const u = state.draft.units[ui];
+        if ((u.title || u.topics.length) && !confirm(`Remove unit ${u.number}${u.title ? ` (${u.title})` : ""}?`)) return;
+        state.draft.units.splice(ui, 1);
+        state.dirty = true;
+        renderUnitsEdit();
+      } else if (act === "rm-topic") {
+        const ti = +b.closest(".syl-chip").dataset.ti;
+        state.draft.units[ui].topics.splice(ti, 1);
+        state.dirty = true;
+        rerenderChips(ui);
+        const chips = card.querySelectorAll(".syl-chip-x");
+        (chips[Math.min(ti, chips.length - 1)] || card.querySelector(".syl-add-topic")).focus();
+      } else if (act === "edit-topic") {
+        const chip = b.closest(".syl-chip");
+        const ti = +chip.dataset.ti;
+        const input = document.createElement("input");
+        input.className = "syl-chip-input";
+        input.value = state.draft.units[ui].topics[ti];
+        input.maxLength = 200;
+        input.setAttribute("aria-label", "Change topic");
+        input.style.width = `${Math.min(Math.max(input.value.length + 3, 10), 48)}ch`;
+        chip.replaceWith(input);
+        input.focus(); input.select();
+        input.addEventListener("blur", () => {
+          const v = input.value.trim();
+          if (!input.dataset.cancel) {
+            if (v) state.draft.units[ui].topics[ti] = v; else state.draft.units[ui].topics.splice(ti, 1);
+            state.dirty = true;
+          }
+          rerenderChips(ui);
+        }, { once: true });
+      }
+    });
+
+    function renderCoEdit() {
+      $("#sylCoEdit").innerHTML = state.draft.outcomes.length ? state.draft.outcomes.map((o, i) =>
+        `<div class="syl-co-row" data-i="${i}"><input class="syl-input" data-k="code" value="${esc(o.code)}" maxlength="12" aria-label="Outcome code" />` +
+        `<input class="syl-input" data-k="text" value="${esc(o.text)}" maxlength="500" placeholder="What students will be able to do" aria-label="Outcome ${esc(o.code)}" />` +
+        `<button type="button" class="syl-icon-btn" data-rm aria-label="Remove ${esc(o.code)}">${ICON.x}</button></div>`).join("")
+        : `<p class="syl-quiet" style="margin:0;color:var(--ink-muted);font-size:14px">No outcomes yet. They help the question paper tag each question.</p>`;
+    }
+    $("#sylCoEdit").addEventListener("input", (ev) => {
+      const row = ev.target.closest(".syl-co-row"); if (!row) return;
+      state.draft.outcomes[+row.dataset.i][ev.target.dataset.k] = ev.target.value; state.dirty = true;
+    });
+    $("#sylCoEdit").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-rm]"); if (!b) return;
+      state.draft.outcomes.splice(+b.closest(".syl-co-row").dataset.i, 1); state.dirty = true; renderCoEdit();
+    });
+    $("#sylAddCo").addEventListener("click", () => {
+      state.draft.outcomes.push({ code: `CO${state.draft.outcomes.length + 1}`, text: "" });
+      state.dirty = true; renderCoEdit();
+      const rows = $$("#sylCoEdit .syl-co-row"); rows[rows.length - 1].querySelector("[data-k='text']").focus();
+    });
+
+    const lines = (v) => v.split("\n").map((x) => x.trim()).filter(Boolean);
+    async function saveDraft() {
+      const d = state.draft, err = $("#sylSaveErr"), btn = $("#sylSaveBtn");
+      err.textContent = "";
+      d.textbooks = lines($("#sylTextbooks").value);
+      d.references = lines($("#sylReferences").value);
+      // a topic typed but not yet added with Enter still counts
+      $$("#sylUnitsEdit .syl-add-topic").forEach((inp) => {
+        if (inp.value.trim()) addTopics(+inp.closest(".syl-unit").dataset.ui, inp.value);
+      });
+      d.units = d.units.filter((u) => (u.title || "").trim() || u.topics.length);
+      d.outcomes = d.outcomes.filter((o) => (o.text || "").trim());
+      if (!d.subject.trim()) { err.textContent = "Please give the subject a name."; $("#sylSubject").focus(); return; }
+      if (!d.units.length) { err.textContent = "Please add at least one unit."; renderUnitsEdit(); return; }
+      btn.disabled = true; btn.textContent = "Saving";
+      try {
+        const res = state.draftId
+          ? await api(`/api/syllabi/${state.draftId}`, { method: "PUT", json: d })
+          : await api("/api/syllabi", { json: d });
+        state.dirty = false;
+        upsert(res.syllabus);
+        openDetail(res.syllabus.id, null, true);
+        toast(state.draftId ? "Changes saved" : "Syllabus saved. Every tool can use it now.");
+      } catch (e) {
+        err.textContent = e.message;
+      } finally {
+        btn.disabled = false; btn.textContent = "Save syllabus";
+      }
+    }
+    $("#sylSaveBtn").addEventListener("click", saveDraft);
+    function leaveEditor() {
+      if (state.dirty && !confirm("Leave without saving your changes?")) return;
+      state.dirty = false;
+      if (state.draftId) openDetail(state.draftId, null, true); else { showView("library", ""); }
+    }
+    $("#sylCancelEdit").addEventListener("click", leaveEditor);
+    $("#sylEditBack").addEventListener("click", leaveEditor);
+    document.addEventListener("keydown", (ev) => {
+      if (state.view === "edit" && ev.key === "s" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveDraft(); }
+    });
+
+    /* ---------- one syllabus ---------- */
+    function openDetail(id, focus, replace) {
+      const s = state.list.find((x) => x.id === id);
+      if (!s) { toast("That syllabus isn't available any more."); showView("library", ""); return; }
+      state.current = s;
+      state.plan = null; state.ps = null;
+      state.tab = (focus && focus.tab) || "units";
+      renderDetail();
+      if (replace) { history.replaceState({ view: "detail" }, "", `${location.pathname}?id=${id}`); showView("detail"); }
+      else showView("detail", `id=${id}`);
+      if (focus && focus.ui !== undefined) {
+        requestAnimationFrame(() => flash(focus.ti !== undefined ? $(`#sylT-${focus.ui}-${focus.ti}`) : $(`#sylU-${focus.ui}`)));
+      } else if (focus && focus.oi !== undefined) {
+        requestAnimationFrame(() => flash($(`#sylO-${focus.oi}`)));
+      } else window.scrollTo(0, 0);
+    }
+    function renderHead() {
+      const s = state.current;
+      const chips = metaChips(s).map((c) => `<span class="syl-chip-sm">${esc(c)}</span>`).join("");
+      const actions = s.mine
+        ? `<button class="syl-mini-btn" type="button" data-act="edit">${ICON.edit}Edit</button>
+           <button class="syl-mini-btn" type="button" data-act="share" aria-pressed="${s.shared}" title="Teachers in your college can see and copy it">${ICON.share}${s.shared ? "Shared with college" : "Share with college"}</button>
+           <button class="syl-mini-btn is-danger" type="button" data-act="delete">${ICON.trash}Delete</button>`
+        : `<button class="syl-mini-btn" type="button" data-act="copy">${ICON.copy}Make my copy</button>`;
+      const n = s.units.length, done = s.covered, total = s.topicCount;
+      $("#sylDetailHead").innerHTML = `<div class="syl-detail-head">
+        ${s.mine ? ring(pctOf(s), true) : ""}
+        <div class="syl-detail-main"><h2>${esc(s.subject)}</h2><div class="syl-chiprow">${chips}
+          <span class="syl-chip-sm">${n} unit${n === 1 ? "" : "s"}</span>${s.mine ? `<span class="syl-chip-sm">${done} of ${total} taught</span>` : ""}</div></div>
+        <div class="syl-detail-actions">${actions}</div></div>
+        ${s.mine ? "" : `<p class="syl-readonly">Shared by ${esc(s.ownerName || "a colleague")}. Make your own copy to edit it and tick topics as you teach.</p>`}`;
+    }
+    function unitCardHtml(s, u, ui) {
+      const n = u.topics.length;
+      const done = u.topics.filter((_, ti) => s.coverage[`${ui}:${ti}`]).length;
+      const pct = n ? Math.round((100 * done) / n) : 0;
+      const chips = u.topics.map((t, ti) => {
+        const when = s.coverage[`${ui}:${ti}`];
+        const main = s.mine
+          ? `<button type="button" class="syl-chip-main" data-act="toggle" data-u="${ui}" data-t="${ti}" aria-pressed="${!!when}" title="${when ? `Taught on ${esc(fmtDate(when, true))}. Click to untick` : "Click when you have taught this"}"><span class="syl-tick" aria-hidden="true">${ICON.check}</span><span class="syl-chip-label">${esc(t)}</span>${when ? `<span class="syl-chip-date">${esc(fmtDate(when))}</span>` : ""}</button>`
+          : `<button type="button" class="syl-chip-main" data-act="menu" data-u="${ui}" data-t="${ti}" aria-haspopup="dialog"><span class="syl-chip-label">${esc(t)}</span></button>`;
+        return `<span class="syl-chip${when ? " is-done" : ""}" id="sylT-${ui}-${ti}">${main}<button type="button" class="syl-chip-more" data-act="menu" data-u="${ui}" data-t="${ti}" aria-haspopup="dialog" aria-label="More for ${esc(t)}" title="Use this topic">${ICON.dots}</button></span>`;
+      }).join("");
+      return `<article class="syl-unit" id="sylU-${ui}" style="--uc:${unitColor(ui)}">
+        <div class="syl-unit-top"><span class="syl-unit-badge">Unit ${esc(u.number)}</span>${u.hours ? `<span class="syl-unit-hours">${u.hours} hours</span>` : ""}</div>
+        <h3 class="syl-unit-title">${esc(u.title)}</h3>
+        ${s.mine && n ? `<div class="syl-progress"><span class="syl-progress-track"><span style="width:${pct}%"></span></span><span>${done}/${n}</span></div>` : ""}
+        <div class="syl-chips">${chips || `<span class="syl-quiet" style="color:var(--ink-muted);font-size:13.5px">No topics yet.</span>`}</div>
+        <div class="syl-use"><span class="syl-use-label">Use unit ${esc(u.number)}</span>${useRow(s, u, "")}</div>
+      </article>`;
+    }
+    function renderUnits() {
+      const s = state.current;
+      $("#sylUnits").innerHTML = s.units.map((u, ui) => unitCardHtml(s, u, ui)).join("");
+    }
+    function renderOutcomes() {
+      const s = state.current;
+      const co = s.outcomes.length
+        ? `<div class="syl-outcomes">${s.outcomes.map((o, i) => `<div class="syl-outcome" id="sylO-${i}"><b>${esc(o.code)}</b><span>${esc(o.text)}</span></div>`).join("")}</div>`
+        : `<p style="color:var(--ink-muted);margin:0">No course outcomes saved.${s.mine ? " Use Edit to add them." : ""}</p>`;
+      const list = (arr) => `<ol class="syl-booklist">${arr.map((b) => `<li>${esc(b)}</li>`).join("")}</ol>`;
+      $("#sylOutcomes").innerHTML = `<div class="syl-card-title">Course outcomes</div>${co}` +
+        (s.textbooks.length ? `<div class="syl-card-title" style="margin-top:24px">Textbooks</div>${list(s.textbooks)}` : "") +
+        (s.references.length ? `<div class="syl-card-title" style="margin-top:24px">Reference books</div>${list(s.references)}` : "");
+    }
+    function setTab(tab, focusTab) {
+      state.tab = tab;
+      ["units", "plan", "outcomes"].forEach((t) => {
+        const b = $(`#sylTab-${t}`);
+        b.setAttribute("aria-selected", String(t === tab));
+        b.tabIndex = t === tab ? 0 : -1;
+        $(`#sylPanel-${t}`).hidden = t !== tab;
+      });
+      if (focusTab) $(`#sylTab-${tab}`).focus();
+      if (tab === "plan") initPlan();
+    }
+    function renderDetail() {
+      renderHead(); renderUnits(); renderOutcomes(); setTab(state.tab);
+    }
+    $(".syl-tabs").addEventListener("click", (ev) => { const b = ev.target.closest("[data-tab]"); if (b) setTab(b.dataset.tab); });
+    $(".syl-tabs").addEventListener("keydown", (ev) => {
+      const order = ["units", "plan", "outcomes"]; const i = order.indexOf(state.tab);
+      if (ev.key === "ArrowRight") setTab(order[(i + 1) % 3], true);
+      else if (ev.key === "ArrowLeft") setTab(order[(i + 2) % 3], true);
+    });
+
+    $("#sylDetailHead").addEventListener("click", async (ev) => {
+      const b = ev.target.closest("[data-act]"); if (!b) return;
+      const s = state.current;
+      if (b.dataset.act === "edit") openEditor(s, s.id, null);
+      else if (b.dataset.act === "share") {
+        try {
+          const res = await api(`/api/syllabi/${s.id}/share`, { json: { shared: !s.shared } });
+          upsert(res.syllabus); state.current = res.syllabus; renderHead();
+          toast(res.syllabus.shared ? "Teachers in your college can now see it" : "Only you can see it now");
+        } catch (e) { toast(e.message); }
+      } else if (b.dataset.act === "delete") {
+        if (!confirm(`Delete "${s.subject}"? This can't be undone.`)) return;
+        try {
+          await api(`/api/syllabi/${s.id}`, { method: "DELETE" });
+          state.list = state.list.filter((x) => x.id !== s.id);
+          buildIndex(); renderLibrary(); showView("library", ""); toast("Syllabus deleted");
+        } catch (e) { toast(e.message); }
+      } else if (b.dataset.act === "copy") {
+        b.disabled = true;
+        try {
+          const res = await api(`/api/syllabi/${s.id}/copy`, { method: "POST", json: {} });
+          upsert(res.syllabus); openDetail(res.syllabus.id);
+          toast("Your copy is ready. You can edit it now.");
+        } catch (e) { toast(e.message); b.disabled = false; }
+      }
+    });
+
+    /* coverage */
+    function refreshCoverageViews(ui) {
+      const s = state.current;
+      const card = $(`#sylU-${ui}`);
+      if (card) card.outerHTML = unitCardHtml(s, s.units[ui], ui);
+      renderHead();
+      renderLibrary();
+      if (state.plan) makePlan();
+    }
+    async function setCoverage(ui, ti, taught, when) {
+      const s = state.current, key = `${ui}:${ti}`;
+      const before = s.coverage[key];
+      if (taught) s.coverage[key] = when || today(); else delete s.coverage[key];
+      s.covered = Object.keys(s.coverage).length;
+      refreshCoverageViews(ui);
+      const again = $(`#sylT-${ui}-${ti} .syl-chip-main`); if (again) again.focus();
+      try {
+        const res = await api(`/api/syllabi/${s.id}/coverage`, { json: { unit: ui, topic: ti, taught, date: when || today() } });
+        s.coverage = res.coverage; s.covered = res.covered; s.topicCount = res.topicCount;
+      } catch (e) {
+        if (before) s.coverage[key] = before; else delete s.coverage[key];
+        s.covered = Object.keys(s.coverage).length;
+        refreshCoverageViews(ui);
+        toast(e.message);
+      }
+    }
+    $("#sylUnits").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-act]"); if (!b) return;
+      const ui = +b.dataset.u, ti = +b.dataset.t;
+      if (b.dataset.act === "toggle") setCoverage(ui, ti, !state.current.coverage[`${ui}:${ti}`]);
+      else if (b.dataset.act === "menu") openMenu(b, ui, ti);
+    });
+
+    /* topic menu */
+    const menu = $("#sylMenu");
+    let menuAnchor = null;
+    function openMenu(anchor, ui, ti) {
+      const s = state.current, u = s.units[ui], t = u.topics[ti], when = s.coverage[`${ui}:${ti}`];
+      menuAnchor = anchor;
+      menu.innerHTML = `<div class="syl-menu-title">${esc(t)}</div><div class="syl-menu-sub">Unit ${esc(u.number)} · ${esc(s.subject)}</div>` +
+        (s.mine ? `<div class="syl-menu-taught"><label>Taught on <input type="date" id="sylMenuDate" value="${esc(when || today())}" /></label>
+          <div class="syl-menu-row"><button class="syl-mini-btn is-primary" type="button" data-m="mark">${when ? "Change date" : "Mark taught"}</button>${when ? `<button class="syl-mini-btn" type="button" data-m="unmark">Untick</button>` : ""}</div></div>` : "") +
+        `<div class="syl-menu-label">Use this topic in</div>` +
+        TOOLS.map((tool) => `<a class="syl-menu-link" href="${esc(useUrl(tool, s, u, t))}">${tool.icon}<span>${esc(tool.label)}</span></a>`).join("");
+      menu.hidden = false;
+      menu.dataset.u = ui; menu.dataset.t = ti;
+      if (window.uiWidth() > 640) {
+        const z = window.uiSize(), b = anchor.getBoundingClientRect(), r = { top: b.top / z, left: b.left / z, bottom: b.bottom / z };
+        const w = menu.offsetWidth, h = menu.offsetHeight, sy = window.scrollY / z;
+        const left = Math.max(8, Math.min(r.left, window.uiWidth() - w - 8));
+        let top = r.bottom + sy + 6;
+        if (r.bottom + h + 12 > window.innerHeight / z && r.top - h - 6 > 0) top = r.top + sy - h - 6;
+        menu.style.left = `${left}px`; menu.style.top = `${top}px`;
+      } else { menu.style.left = ""; menu.style.top = ""; }
+      (menu.querySelector("[data-m='mark']") || menu.querySelector("a")).focus();
+    }
+    function closeMenu(restore) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      if (restore && menuAnchor && document.body.contains(menuAnchor)) menuAnchor.focus();
+      menuAnchor = null;
+    }
+    menu.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-m]"); if (!b) return;
+      const ui = +menu.dataset.u, ti = +menu.dataset.t;
+      const when = ($("#sylMenuDate") || {}).value || today();
+      closeMenu();
+      setCoverage(ui, ti, b.dataset.m === "mark", when);
+    });
+    menu.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") { ev.preventDefault(); closeMenu(true); }
+      if (ev.key === "Enter" && ev.target.id === "sylMenuDate") { ev.preventDefault(); menu.querySelector("[data-m='mark']").click(); }
+    });
+    document.addEventListener("mousedown", (ev) => {
+      if (!menu.hidden && !menu.contains(ev.target) && !(menuAnchor && menuAnchor.contains(ev.target))) closeMenu();
+    });
+    window.addEventListener("resize", () => closeMenu());
+
+    /* ---------- semester plan ---------- */
+    function defaultSettings() {
+      return { start: today(), days: [0, 1, 2, 3, 4], minutes: 60, holidays: [], end: "" };
+    }
+    function initPlan() {
+      const s = state.current;
+      if (!state.ps) state.ps = Object.assign(defaultSettings(), clone(s.planSettings || {}));
+      const ps = state.ps;
+      $("#sylStart").value = ps.start;
+      $("#sylMinutes").value = ps.minutes;
+      $("#sylEnd").value = ps.end || "";
+      $("#sylDays").innerHTML = WEEKDAYS.map((d, i) => `<button type="button" class="syl-day" data-d="${i}" aria-pressed="${ps.days.includes(i)}">${d}</button>`).join("");
+      renderHolidays();
+      if (!state.plan) makePlan();
+    }
+    function renderHolidays() {
+      $("#sylHolidays").innerHTML = state.ps.holidays.map((h) =>
+        `<span class="syl-hchip">${esc(fmtDate(h))}<button type="button" data-h="${esc(h)}" aria-label="Remove holiday ${esc(fmtDate(h, true))}">${ICON.x}</button></span>`).join("");
+    }
+    let planTimer = null, planSeq = 0;
+    function schedulePlan() { clearTimeout(planTimer); planTimer = setTimeout(makePlan, 220); }
+    async function makePlan() {
+      const s = state.current; if (!s) return;
+      const seq = ++planSeq;
+      try {
+        const res = await api(`/api/syllabi/${s.id}/plan`, { json: state.ps });
+        if (seq !== planSeq || state.current !== s) return;
+        state.plan = res.plan;
+        if (s.mine) s.planSettings = res.plan.settings;
+        renderPlan();
+      } catch (e) {
+        $("#sylPlanOut").innerHTML = `<div class="syl-msg error">${esc(e.message)}</div>`;
+      }
+    }
+    function renderPlan() {
+      const p = state.plan, s = state.current;
+      const out = $("#sylPlanOut");
+      if (!p.sessions.length) {
+        out.innerHTML = `<div class="syl-empty"><strong>No units yet</strong>Add units to this syllabus to plan the semester.</div>`;
+        return;
+      }
+      const total = p.totalSessions;
+      const tl = p.units.map((u) => {
+        const startIdx = p.sessions.findIndex((x) => x.unitIndex === u.index);
+        const left = (100 * startIdx) / total, width = (100 * u.sessions) / total;
+        return `<div class="syl-tl-row"><span class="syl-tl-name" title="Unit ${esc(u.number)}: ${esc(u.title)}">Unit ${esc(u.number)} <small>· ${u.sessions} class${u.sessions === 1 ? "" : "es"}</small><small class="syl-tl-dates">${esc(fmtDate(u.start))} to ${esc(fmtDate(u.end))}</small></span>` +
+          `<span class="syl-tl-track"><span class="syl-tl-seg" style="left:${left.toFixed(2)}%;width:${width.toFixed(2)}%;background:${unitColor(u.index)}"></span></span></div>`;
+      }).join("");
+      let lastUnit = -1;
+      const rows = p.sessions.map((r) => {
+        const first = r.unitIndex !== lastUnit; lastUnit = r.unitIndex;
+        return `<tr class="${first ? "is-unit-start" : ""}"><td class="syl-num">${r.no}</td><td class="syl-date">${esc(r.day)} ${esc(fmtDate(r.date))}</td>` +
+          `<td class="syl-unitcell"><span class="syl-dot" style="background:${unitColor(r.unitIndex)}"></span>Unit ${esc(r.unit)}</td>` +
+          `<td>${esc(r.topics.join("; "))}${r.continued ? ` <span class="syl-contd">(contd.)</span>` : ""}${r.taught ? ` <span class="syl-done-mark">✓ taught</span>` : ""}</td></tr>`;
+      }).join("");
+      out.innerHTML = `<div class="syl-plan-head"><div class="syl-plan-sum"><strong>${total} classes</strong><span>${esc(fmtDate(p.sessions[0].date, true))} to ${esc(fmtDate(p.endDate, true))} · ${p.settings.minutes} min each</span></div>
+          <div class="syl-actions" style="margin:0"><button class="syl-mini-btn" type="button" data-export="docx">${ICON.download}Word</button><button class="syl-mini-btn" type="button" data-export="xlsx">${ICON.download}Excel</button></div></div>
+        ${p.overrun ? `<p class="syl-warn">This plan runs past your last teaching day (${esc(fmtDate(p.settings.end, true))}). Add a class day or shorten some units.</p>` : ""}
+        <div class="syl-timeline" aria-label="Units across the semester">${tl}</div>
+        <div class="syl-table-wrap"><table class="syl-table"><thead><tr><th>No.</th><th>Date</th><th>Unit</th><th>Topics</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    $("#sylDays").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-d]"); if (!b) return;
+      const d = +b.dataset.d, days = state.ps.days;
+      const on = days.includes(d);
+      if (on && days.length === 1) { toast("Keep at least one class day"); return; }
+      state.ps.days = on ? days.filter((x) => x !== d) : days.concat(d).sort();
+      b.setAttribute("aria-pressed", String(!on));
+      schedulePlan();
+    });
+    $("#sylStart").addEventListener("change", (ev) => { if (ev.target.value) { state.ps.start = ev.target.value; schedulePlan(); } });
+    $("#sylEnd").addEventListener("change", (ev) => { state.ps.end = ev.target.value || ""; schedulePlan(); });
+    $("#sylMinutes").addEventListener("input", (ev) => {
+      const v = parseInt(ev.target.value, 10);
+      if (v >= 20 && v <= 240) { state.ps.minutes = v; schedulePlan(); }
+    });
+    function addHoliday() {
+      const v = $("#sylHoliday").value;
+      if (!v) { $("#sylHoliday").focus(); return; }
+      if (!state.ps.holidays.includes(v)) { state.ps.holidays.push(v); state.ps.holidays.sort(); }
+      $("#sylHoliday").value = "";
+      renderHolidays(); schedulePlan();
+    }
+    $("#sylAddHoliday").addEventListener("click", addHoliday);
+    $("#sylHoliday").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addHoliday(); } });
+    $("#sylHolidays").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-h]"); if (!b) return;
+      state.ps.holidays = state.ps.holidays.filter((h) => h !== b.dataset.h);
+      renderHolidays(); schedulePlan();
+    });
+    $("#sylPlanOut").addEventListener("click", async (ev) => {
+      const b = ev.target.closest("[data-export]"); if (!b) return;
+      const fmt = b.dataset.export, s = state.current;
+      const label = b.innerHTML;
+      b.disabled = true; b.textContent = "Preparing";
+      try {
+        const resp = await fetch(`/api/syllabi/${s.id}/plan/export`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, state.ps, { format: fmt })),
+        });
+        if (!resp.ok) { let m = "Couldn't make the file. Please try again."; try { m = (await resp.json()).error || m; } catch (e) { /* not JSON */ } throw new Error(m); }
+        const blob = await resp.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `Teaching plan - ${s.subject.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 60)}.${fmt}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (e) { toast(e.message); }
+      finally { b.disabled = false; b.innerHTML = label; }
+    });
+
+    /* ---------- start ---------- */
+    function route() {
+      const p = new URLSearchParams(location.search);
+      const id = parseInt(p.get("id") || "", 10);
+      if (id && state.list.some((s) => s.id === id)) { openDetail(id, null, true); return; }
+      if (p.get("add")) { showView("add"); return; }
+      showView("library");
+      const q = p.get("q");
+      if (q) { qInput.value = q; showResults(); }
+    }
+    loadLibrary().then(route);
+  })();
+  </script>
+</body>
+</html>

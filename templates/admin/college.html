@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Manage college — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Letterhead card (College settings tab) */
+    .lh-card { max-width: 1040px; }
+    .lh-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .lh-paper { background: var(--bg-ffffff, #fff); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-soft); padding: 18px 18px 22px; aspect-ratio: 210 / 170; overflow: hidden; }
+    .lh-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .lh-logo { max-height: 44px; max-width: 96px; object-fit: contain; flex: none; }
+    .lh-logo-slot { width: 44px; height: 44px; border-radius: 8px; border: 1.5px dashed var(--border-strong); flex: none; display: grid; place-items: center; color: var(--ink-muted); }
+    .lh-name { font: 700 15px/1.25 var(--font-sans); color: var(--brand, var(--fg-1f4e9a, #1F4E9A)); overflow-wrap: anywhere; }
+    .lh-line { font: 400 11.5px/1.35 var(--font-sans); color: var(--ink-muted); margin-top: 2px; overflow-wrap: anywhere; }
+    .lh-rule { height: 2px; background: var(--brand, #1F4E9A); margin: 12px 0 14px; border-radius: 2px; }
+    .lh-ghost span { display: block; height: 7px; border-radius: 4px; background: var(--bg-eef0f4, #eef0f4); margin-bottom: 9px; }
+    .lh-ghost span:nth-child(1) { width: 58%; height: 10px; background: var(--bg-e3e6ec, #e3e6ec); }
+    .lh-ghost span:nth-child(3) { width: 92%; } .lh-ghost span:nth-child(4) { width: 76%; } .lh-ghost span:nth-child(5) { width: 84%; }
+    .lh-caption { font: 500 12.5px/1.4 var(--font-sans); color: var(--ink-muted); margin: 8px 0 0; text-align: center; }
+    .lh-drop { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 64px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--surface-subtle); cursor: pointer; transition: border-color 0.12s, background-color 0.12s; }
+    .lh-drop:hover, .lh-drop.is-over { border-color: var(--navy-lip); background: var(--navy-soft); }
+    .lh-drop:focus-within { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .lh-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .lh-drop svg { flex: none; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+    .lh-drop strong { display: block; font: 600 14px/1.3 var(--font-sans); color: var(--ink); }
+    .lh-drop small { font: 400 12.5px/1.3 var(--font-sans); color: var(--ink-muted); }
+    .lh-logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lh-logo-row .lh-drop { flex: 1 1 220px; }
+    .lh-err { font: 500 13px/1.4 var(--font-sans); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); margin: 6px 0 0; }
+    .lh-colors { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .lh-colors legend { font: 600 14px/1.3 var(--font-sans); color: var(--ink); margin-bottom: 8px; padding: 0; }
+    .lh-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lh-swatch { position: relative; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+    .lh-swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .lh-swatch span { width: 32px; height: 32px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); transition: transform 0.12s; }
+    .lh-swatch:hover span { transform: scale(1.06); }
+    .lh-swatch:has(input:checked) { box-shadow: 0 0 0 2px var(--sh-ffffff, #fff), 0 0 0 4px var(--c); }
+    .lh-swatch:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 3px; }
+    .adm-form .lh-custom, .lh-custom { position: relative; margin: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 6px; border: 1px solid var(--border-strong); border-radius: 999px; font: 600 13px/1 var(--font-sans); color: var(--ink-soft); cursor: pointer; }
+    .lh-custom:has(input[type=radio]:checked) { border-color: var(--navy-lip); background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .lh-custom input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .lh-custom input[type=color] { width: 32px; height: 32px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; }
+    @media (max-width: 760px) { .lh-layout { grid-template-columns: minmax(0, 1fr); } .lh-preview { order: -1; } }
+    @media (prefers-reduced-motion: reduce) { .lh-swatch span { transition: none; } }
+  </style>
+</head>
+<body>
+  {{ site_nav("admin") }}
+  <main class="adm" id="main">
+    <div class="adm-head page-band">
+      <div class="page-words">
+        <h1 class="adm-title">{{ inst.name }}</h1>
+        <p class="adm-sub">People, departments, letterhead and tools.</p>
+      </div>
+      <div class="adm-stats">
+        <div class="adm-stat"><b>{{ teacher_count }}</b><span>Active people</span></div>
+        <div class="adm-stat"><b>{{ invites|length }}</b><span>Pending invites</span></div>
+        <div class="adm-stat"><b>{{ programmes|length }}</b><span>Programmes</span></div>
+        <div class="adm-stat"><b>{{ subjects|length }}</b><span>Subjects</span></div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="adm-flash adm-flash-{{ category if category in ('error', 'success') else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <nav class="adm-tabs" aria-label="Admin sections">
+      <a href="?tab=teachers" class="{{ 'is-active' if tab == 'teachers' }}" {% if tab == 'teachers' %}aria-current="page"{% endif %}>Teachers</a>
+      <a href="?tab=academics" class="{{ 'is-active' if tab == 'academics' }}" {% if tab == 'academics' %}aria-current="page"{% endif %}>Departments &amp; subjects</a>
+      <a href="?tab=settings" class="{{ 'is-active' if tab == 'settings' }}" {% if tab == 'settings' %}aria-current="page"{% endif %}>College settings</a>
+      <a href="?tab=activity" class="{{ 'is-active' if tab == 'activity' }}" {% if tab == 'activity' %}aria-current="page"{% endif %}>Activity</a>
+    </nav>
+
+    {% if tab == 'teachers' %}
+    <div class="adm-grid">
+      <div>
+        <section class="adm-card">
+          <h2>Join code for teachers</h2>
+          <p class="adm-hint">Teachers enter this code when they sign up.</p>
+          <div class="adm-code">
+            <span class="adm-code-value" id="joinCode">{{ inst.join_code }}</span>
+            <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" data-copy="#joinCode">Copy code</button>
+          </div>
+          <p class="adm-hint" style="margin:14px 0 6px"><strong>Easier:</strong> share this sign-up link. The code is already in it.</p>
+          <div class="adm-linkbox" style="margin:0 0 12px">
+            <input type="text" readonly value="{{ register_url }}" id="signupLink" aria-label="Sign-up link" />
+            <button type="button" class="adm-btn adm-btn-sm" data-copy="#signupLink">Copy link</button>
+          </div>
+          {% if inst.domain_list() %}<p class="adm-hint" style="margin:0 0 10px">Only emails ending in {% for d in inst.domain_list() %}<strong>@{{ d }}</strong>{{ ', ' if not loop.last }}{% endfor %} can join with this code.</p>{% endif %}
+          <form method="post" action="{{ url_for('admin.rotate_code') }}" data-confirm="Make a new code? The current code will stop working straight away. People who already joined are not affected.">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="adm-btn adm-btn-ghost adm-btn-sm" type="submit">Make a new code</button>
+          </form>
+        </section>
+
+        <section class="adm-card">
+          <h2>Invite someone by email</h2>
+          <p class="adm-hint">A one-time link, valid for 7 days. No code needed.</p>
+          <form method="post" action="{{ url_for('admin.invite') }}" class="adm-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label>Email<input type="email" name="email" required placeholder="name@college.edu.in" /></label>
+            <label>Role
+              <select name="role">{% for key, label in roles %}<option value="{{ key }}" {% if key == 'teacher' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+              <span class="adm-help">Admins can manage teachers and settings.</span>
+            </label>
+            <button class="adm-btn" type="submit">Send invitation</button>
+          </form>
+          {% if new_link %}
+          <div class="adm-linkbox">
+            <input type="text" readonly value="{{ new_link }}" id="newLink" aria-label="Invitation link" />
+            <button type="button" class="adm-btn adm-btn-sm" data-copy="#newLink">Copy link</button>
+          </div>
+          <p class="adm-hint" style="margin:6px 0 0">Shown once. Send it only to this person.</p>
+          {% endif %}
+        </section>
+
+        {% if invites %}
+        <section class="adm-card">
+          <h2>Waiting to join</h2>
+          <ul class="adm-list">
+            {% for inv in invites %}
+            <li>
+              <div>{{ inv.email }}<br /><small>{{ role_label(inv.role) }} · expires {{ inv.expires_at.strftime('%d %b') }}</small></div>
+              <form method="post" action="{{ url_for('admin.revoke_invite', invite_id=inv.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="adm-btn adm-btn-danger adm-btn-sm" type="submit">Cancel</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+      </div>
+
+      <section class="adm-card">
+        <h2>People in {{ inst.name }}</h2>
+        <p class="adm-hint">Switching someone off signs them out. Their work is kept.</p>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+            <tbody>
+            {% for u in users %}
+              <tr>
+                <td class="adm-person"><strong>{{ u.full_name }}{% if u.id == current_user.id %} (you){% endif %}</strong><span>{{ [u.email, u.phone_display] | select | join(" · ") }}{% if u.department %} · {{ u.department.name }}{% endif %}</span></td>
+                <td>
+                  {% if u.id == current_user.id %}
+                    <span class="adm-pill adm-pill-admin">{{ role_label(u.role) }}</span>
+                  {% else %}
+                  <form method="post" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="adm-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <select name="role" aria-label="Role for {{ u.full_name }}" onchange="this.form.submit()">
+                      {% for key, label in roles %}<option value="{{ key }}" {% if key == u.role %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    <noscript><button class="adm-btn adm-btn-sm" type="submit">Save</button></noscript>
+                  </form>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if not u.active %}<span class="adm-pill adm-pill-off">Switched off</span>
+                  {% elif not u.is_verified %}<span class="adm-pill adm-pill-warn">Email not confirmed</span>
+                  {% else %}<span class="adm-pill adm-pill-ok">Active</span>{% endif %}
+                </td>
+                <td class="adm-muted">{{ u.last_login_at.strftime('%d %b %Y') if u.last_login_at else 'Never' }}</td>
+                <td>
+                  <div class="adm-actions">
+                  {% if u.active and not u.is_verified and u.email %}
+                    <form method="post" action="{{ url_for('admin.mark_verified', user_id=u.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="adm-btn adm-btn-ghost adm-btn-sm" type="submit" title="Use this if their confirmation email didn't arrive">Confirm email</button>
+                    </form>
+                  {% endif %}
+                  {% if u.id != current_user.id %}
+                    <form method="post" action="{{ url_for('admin.change_status', user_id=u.id) }}" {% if u.active %}data-confirm="Switch off {{ u.full_name }}? They will be signed out and unable to log in."{% endif %}>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input type="hidden" name="active" value="{{ '0' if u.active else '1' }}" />
+                      <button class="adm-btn {{ 'adm-btn-danger' if u.active else 'adm-btn-ghost' }} adm-btn-sm" type="submit">{{ 'Switch off' if u.active else 'Switch on' }}</button>
+                    </form>
+                  {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    {% elif tab == 'academics' %}
+    <div class="adm-grid">
+      <div>
+        <section class="adm-card">
+          <h2>Departments</h2>
+          <p class="adm-hint">Teachers pick their department in My settings.</p>
+          <form method="post" action="{{ url_for('admin.add_department') }}" class="adm-form" style="margin-bottom:12px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label>New department<input type="text" name="name" required placeholder="e.g. Department of Commerce" /></label>
+            <button class="adm-btn" type="submit">Add department</button>
+          </form>
+          {% if departments %}
+          <ul class="adm-list">
+            {% for d in departments %}
+            <li>{{ d.name }}
+              <form method="post" action="{{ url_for('admin.delete_department', dept_id=d.id) }}" data-confirm="Remove {{ d.name }}? Teachers and programmes in it are kept.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="adm-btn adm-btn-danger adm-btn-sm" type="submit">Remove</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </section>
+
+        <section class="adm-card">
+          <h2>Programmes</h2>
+          <p class="adm-hint">Shown in the Programme list in every tool.</p>
+          <form method="post" action="{{ url_for('admin.add_programme') }}" class="adm-form" style="margin-bottom:12px">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label>Programme name<input type="text" name="name" required placeholder="e.g. MBA, B.Com, BCA" /></label>
+            <div class="adm-row2">
+              <label>Level<select name="level"><option value="">Not set</option><option>UG</option><option>PG</option><option>Diploma</option><option>Certificate</option><option>PhD</option></select></label>
+              <label>Department<select name="department_id"><option value="">None</option>{% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></label>
+            </div>
+            <button class="adm-btn" type="submit">Add programme</button>
+          </form>
+          {% if programmes %}
+          <ul class="adm-list">
+            {% for p in programmes %}
+            <li><div>{{ p.name }}<br /><small>{{ p.level or 'Level not set' }}{% if p.department %} · {{ p.department.name }}{% endif %}</small></div>
+              <form method="post" action="{{ url_for('admin.delete_programme', prog_id=p.id) }}" data-confirm="Remove {{ p.name }} and all its subjects?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="adm-btn adm-btn-danger adm-btn-sm" type="submit">Remove</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}<p class="adm-muted">No programmes yet, so tools show a standard list (MBA, BBA, B.Com…).</p>{% endif %}
+        </section>
+      </div>
+
+      <div>
+        <section class="adm-card">
+          <h2>Add a subject</h2>
+          <p class="adm-hint">Pick its programme and who teaches it.</p>
+          {% if programmes %}
+          <form method="post" action="{{ url_for('admin.add_subject') }}" class="adm-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="adm-row2">
+              <label>Subject name<input type="text" name="name" required placeholder="e.g. Financial Accounting" /></label>
+              <label>Programme<select name="programme_id" required>{% for p in programmes %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+            </div>
+            <div class="adm-row2">
+              <label>Subject code <span class="adm-help">optional</span><input type="text" name="code" placeholder="e.g. MBA-102" /></label>
+              <label>Semester <span class="adm-help">optional</span><input type="text" name="semester" placeholder="e.g. 2" /></label>
+            </div>
+            <label>Taught by <span class="adm-help">Ctrl-click to choose several</span>
+              <select name="teacher_ids" multiple>{% for u in users if u.active %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select>
+            </label>
+            <button class="adm-btn" type="submit">Add subject</button>
+          </form>
+          {% else %}<p class="adm-muted">Add a programme first.</p>{% endif %}
+        </section>
+
+        <section class="adm-card">
+          <h2>Subjects</h2>
+          {% if subjects %}
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead><tr><th>Subject</th><th>Programme</th><th>Taught by</th><th></th></tr></thead>
+              <tbody>
+              {% for s in subjects %}
+                <tr>
+                  <td class="adm-person"><strong>{{ s.name }}</strong><span>{{ s.code }}{% if s.semester %}{{ ' · ' if s.code }}Semester {{ s.semester }}{% endif %}</span></td>
+                  <td>{{ s.programme.name }}</td>
+                  <td>
+                    <form method="post" action="{{ url_for('admin.set_subject_teachers', subject_id=s.id) }}" class="adm-inline" style="align-items:flex-start">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <select name="teacher_ids" multiple aria-label="Teachers for {{ s.name }}" style="min-width:180px">
+                        {% set ids = s.teachers | map(attribute='id') | list %}
+                        {% for u in users if u.active %}<option value="{{ u.id }}" {% if u.id in ids %}selected{% endif %}>{{ u.full_name }}</option>{% endfor %}
+                      </select>
+                      <button class="adm-btn adm-btn-ghost adm-btn-sm" type="submit">Save</button>
+                    </form>
+                  </td>
+                  <td>
+                    <form method="post" action="{{ url_for('admin.delete_subject', subject_id=s.id) }}" data-confirm="Remove {{ s.name }}?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="adm-btn adm-btn-danger adm-btn-sm" type="submit">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}<div class="adm-empty">No subjects yet.</div>{% endif %}
+        </section>
+      </div>
+    </div>
+
+    {% elif tab == 'settings' %}
+    <section class="adm-card" style="max-width:820px">
+      <h2>College settings</h2>
+      <p class="adm-hint">These apply to everyone in your college.</p>
+      <form method="post" action="{{ url_for('admin.save_settings') }}" class="adm-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label>College name<input type="text" name="name" required value="{{ inst.name }}" /><span class="adm-help">Shown on question papers, Word files and the home page.</span></label>
+        <label>Department line for teachers with no department set <span class="adm-help">optional</span><input type="text" name="department_line" value="{{ inst.settings.get('department_line', '') }}" placeholder="e.g. Department of Management Studies" /></label>
+        <label>Only allow sign-ups from these email domains <span class="adm-help">optional</span>
+          <input type="text" name="allowed_email_domains" value="{{ inst.allowed_email_domains }}" placeholder="e.g. greenfield.edu.in" />
+          <span class="adm-help">Separate with commas. Leave empty to allow any email. Invitations always work.</span>
+        </label>
+        <label class="adm-check" style="max-width:520px"><input type="checkbox" name="indian_default" {% if indian_default %}checked{% endif %} /> Use Indian examples and ₹ by default (teachers can change this for themselves)</label>
+        <div>
+          <p style="margin:6px 0 8px;font:700 15.5px/1.3 var(--font-sans)">Tools your college uses</p>
+          <div class="adm-checks">
+            {% for t in tool_ids %}
+            <label class="adm-check"><input type="checkbox" name="tool_{{ t }}" {% if t not in hidden_tools %}checked{% endif %} /> {{ tool_names[t] }}</label>
+            {% endfor %}
+          </div>
+          <span class="adm-help">Unticked tools are hidden for everyone in your college.</span>
+        </div>
+        <div><button class="adm-btn" type="submit">Save college settings</button></div>
+      </form>
+    </section>
+
+    <section class="adm-card lh-card" id="letterhead">
+      <h2>Letterhead</h2>
+      <p class="adm-hint">On every PDF, Word file and slide deck your teachers download.</p>
+      {% set swatch_match = branding.color in brand_swatches %}
+      <div class="lh-layout">
+        <form method="post" action="{{ url_for('admin.save_branding') }}" enctype="multipart/form-data" class="adm-form" id="lhForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div>
+            <div class="lh-logo-row">
+              <label class="lh-drop" id="lhDrop">
+                <input type="file" name="logo" id="lhFile" data-no-dropzone accept="image/png,image/jpeg" aria-label="College logo (PNG or JPG)" />
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+                <span><strong id="lhDropLabel">{{ 'Replace logo' if branding.has_logo else 'Add your logo' }}</strong><small>Drop it here or click. PNG or JPG, up to 2 MB.</small></span>
+              </label>
+              {% if branding.has_logo %}
+              <button type="submit" form="lhRemoveForm" class="adm-btn adm-btn-ghost adm-btn-sm">Remove logo</button>
+              {% endif %}
+            </div>
+            <p class="lh-err" id="lhErr" role="alert" hidden></p>
+          </div>
+          <label>Line under the name <span class="adm-help">optional</span>
+            <input type="text" name="letterhead_line" id="lhLine" maxlength="200" value="{{ branding.letterhead_line }}" placeholder="e.g. Affiliated to Bangalore University · NAAC A+" />
+          </label>
+          <fieldset class="lh-colors">
+            <legend>Brand colour</legend>
+            <div class="lh-swatches">
+              {% for c in brand_swatches %}
+              <label class="lh-swatch" style="--c: {{ c }}" title="{{ c }}">
+                <input type="radio" name="color" value="{{ c }}" {% if c == branding.color %}checked{% endif %} aria-label="Colour {{ c }}" />
+                <span></span>
+              </label>
+              {% endfor %}
+              <label class="lh-custom" title="Pick any colour">
+                <input type="radio" name="color" value="{{ branding.color if not swatch_match else '#1F4E9A' }}" id="lhCustomRadio" {% if not swatch_match %}checked{% endif %} aria-label="Custom colour" />
+                <input type="color" id="lhCustomColor" value="{{ branding.color if not swatch_match else '#1F4E9A' }}" aria-label="Choose a custom colour" />
+                Custom
+              </label>
+            </div>
+          </fieldset>
+          <div><button class="adm-btn" type="submit">Save letterhead</button></div>
+        </form>
+
+        <div class="lh-preview" aria-label="Letterhead preview">
+          <div class="lh-paper" id="lhPaper" style="--brand: {{ branding.color }}">
+            <div class="lh-head">
+              <img class="lh-logo" id="lhLogoImg" alt="" {% if branding.has_logo %}src="{{ url_for('branding.logo', v=branding.logo_v) }}"{% else %}hidden{% endif %} />
+              <span class="lh-logo-slot" id="lhLogoSlot" {% if branding.has_logo %}hidden{% endif %} aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/></svg>
+              </span>
+              <div style="min-width:0">
+                <div class="lh-name" id="lhName">{{ inst.name }}</div>
+                <div class="lh-line" id="lhLinePreview" {% if not branding.letterhead_line %}hidden{% endif %}>{{ branding.letterhead_line }}</div>
+              </div>
+            </div>
+            <div class="lh-rule"></div>
+            <div class="lh-ghost" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <p class="lh-caption">Preview of page one</p>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('admin.save_branding') }}" id="lhRemoveForm" data-confirm="Remove the logo? Files will show the college name only." hidden>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="remove_logo" value="1" />
+      </form>
+    </section>
+
+    {% else %}
+    <section class="adm-card">
+      <h2>Recent activity</h2>
+      <p class="adm-hint">Logins, invitations and changes, newest first.</p>
+      {% if activity %}
+      <div class="adm-table-wrap">
+        <table class="adm-table adm-log">
+          <thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Details</th></tr></thead>
+          <tbody>
+          {% for a in activity %}
+            <tr><td class="adm-muted">{{ a.created_at.strftime('%d %b %Y, %H:%M') }}</td><td>{{ a.actor.full_name if a.actor else '—' }}</td><td>{{ a.action.replace('.', ' ').replace('_', ' ') | capitalize }}</td><td class="adm-muted">{{ a.target }}{% if a.detail %} · {{ a.detail }}{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="adm-empty">Nothing yet.</div>{% endif %}
+    </section>
+    {% endif %}
+  </main>
+  <script>
+    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+      form.addEventListener("submit", function (e) { if (!confirm(form.getAttribute("data-confirm"))) e.preventDefault(); });
+    });
+    (function letterhead() {
+      var form = document.getElementById("lhForm");
+      if (!form) return;
+      var paper = document.getElementById("lhPaper");
+      var file = document.getElementById("lhFile");
+      var drop = document.getElementById("lhDrop");
+      var img = document.getElementById("lhLogoImg");
+      var slot = document.getElementById("lhLogoSlot");
+      var err = document.getElementById("lhErr");
+      var line = document.getElementById("lhLine");
+      var linePreview = document.getElementById("lhLinePreview");
+      var customRadio = document.getElementById("lhCustomRadio");
+      var customColor = document.getElementById("lhCustomColor");
+      var nameInput = document.querySelector('input[name="name"]');
+      var nameOut = document.getElementById("lhName");
+
+      function setColor(c) { paper.style.setProperty("--brand", c); }
+      form.querySelectorAll('input[name="color"]').forEach(function (r) {
+        r.addEventListener("change", function () { if (r.checked) setColor(r.value); });
+      });
+      customColor.addEventListener("input", function () {
+        customRadio.value = customColor.value;
+        customRadio.checked = true;
+        setColor(customColor.value);
+      });
+      line.addEventListener("input", function () {
+        linePreview.textContent = line.value;
+        linePreview.hidden = !line.value.trim();
+      });
+      if (nameInput) nameInput.addEventListener("input", function () { nameOut.textContent = nameInput.value || "Your college"; });
+
+      function showFile(f) {
+        err.hidden = true;
+        if (!f) return;
+        if (!/^image\/(png|jpeg)$/.test(f.type)) {
+          err.textContent = "Please choose a PNG or JPG image.";
+          err.hidden = false;
+          file.value = "";
+          return;
+        }
+        if (f.size > 2 * 1024 * 1024) {
+          err.textContent = "That image is larger than 2 MB. Please use a smaller logo.";
+          err.hidden = false;
+          file.value = "";
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () { img.src = reader.result; img.hidden = false; slot.hidden = true; };
+        reader.readAsDataURL(f);
+        document.getElementById("lhDropLabel").textContent = f.name;
+      }
+      file.addEventListener("change", function () { showFile(file.files[0]); });
+      ["dragenter", "dragover"].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); });
+      });
+      ["dragleave", "drop"].forEach(function (ev) {
+        drop.addEventListener(ev, function () { drop.classList.remove("is-over"); });
+      });
+      drop.addEventListener("drop", function (e) {
+        e.preventDefault();
+        var files = e.dataTransfer && e.dataTransfer.files;
+        if (!files || !files.length) return;
+        try { file.files = files; } catch (_) { /* older browsers: click to choose instead */ }
+        showFile(files[0]);
+      });
+    })();
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.querySelector(btn.getAttribute("data-copy"));
+        var text = el.value || el.textContent;
+        navigator.clipboard.writeText(text.trim()).then(function () {
+          var old = btn.textContent; btn.textContent = "Copied ✓";
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

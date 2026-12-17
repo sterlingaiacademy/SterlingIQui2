@@ -1,0 +1,652 @@
+/* =====================================================================
+   STERLING IQ — TACTILE SKEUOMORPHIC & PLAYFUL ACADEMIC DESIGN SYSTEM
+   "Sunlit Tactile Atelier" — Physical 3D Push-Buttons, Recessed Paper Wells,
+   Thick Flashcard Boards, Airy Non-Claustrophobic Space
+   ===================================================================== */
+
+:root {
+  /* ---- Airy, Sunlit, Non-Claustrophobic Desk & Paper Surfaces ---- */
+  --bg: var(--bg-faf7f0, #faf7f0);
+  --bg-warm: var(--bg-f4efe4, #f4efe4);
+  --surface: var(--bg-ffffff, #ffffff);
+  --surface-subtle: var(--bg-f4f0e6, #f4f0e6);
+  --surface-well: var(--bg-f3efe5, #f3efe5);
+  --surface-elevated: var(--bg-fffefb, #fffefb);
+  --border: var(--bd-e3dcd0, #e3dcd0);
+  --border-strong: var(--bd-cfc6b6, #cfc6b6);
+  --card-lip: var(--sh-dcd4c4, #dcd4c4);
+  --border-brass: var(--bd-f2c97d, #f2c97d);
+
+  /* ---- Crisp, Friendly Ink Hierarchy (High Contrast WCAG AAA/AA) ---- */
+  --ink: var(--fg-1a2234, #1a2234);
+  --ink-soft: var(--fg-3d485e, #3d485e);
+  --ink-muted: var(--fg-5b667b, #5b667b);
+  --ink-faint: var(--fg-8c96ab, #8c96ab);
+
+  /* ---- Tactile 3D Primary Action Colors (Vibrant, Friendly & Authoritative) ---- */
+  --navy: #1b6ef3;           /* Joyful Academic Cobalt-Sky */
+  --navy-hover: #2579ff;
+  --navy-lip: #104bb3;       /* 3D Extruded Bottom Ledge */
+  --navy-soft: var(--bg-eaf2ff, #eaf2ff);
+  --navy-tint: var(--bg-eef5ff, #eef5ff);
+
+  --gold: #f59e0b;           /* Sunny Academic Amber-Brass */
+  --gold-deep: #b45309;
+  --gold-lip: #c26a05;
+  --gold-bright: #fbbf24;
+  --gold-soft: rgba(245, 158, 11, 0.16);
+  --gold-wash: var(--bg-fffbeb, #fffbeb);
+
+  /* ---- Lush Duolingo-Grade Semantic Colors + 3D Lips ---- */
+  --emerald: #16a34a;
+  --emerald-lip: #117a37;
+  --emerald-soft: var(--bg-e9fbf0, #e9fbf0);
+  --emerald-border: var(--bd-86efac, #86efac);
+
+  --danger: #dc2626;
+  --danger-lip: #991b1b;
+  --danger-soft: var(--bg-fef2f2, #fef2f2);
+  --danger-border: var(--bd-fca5a5, #fca5a5);
+
+  --warn: #b45309;
+  --warn-soft: var(--bg-fffbeb, #fffbeb);
+  --warn-border: var(--bd-fcd34d, #fcd34d);
+  --violet: #9333ea;
+
+  /* ---- 4 Joyful Academic Suite Palettes ---- */
+  --c-plan: #ea580c;
+  --c-plan-lip: #b84106;
+  --c-plan-bg: var(--bg-fff3eb, #fff3eb);
+  --c-plan-border: var(--bd-fdba74, #fdba74);
+
+  --c-prepare: #1b6ef3;
+  --c-prepare-lip: #104bb3;
+  --c-prepare-bg: var(--bg-ebf3ff, #ebf3ff);
+  --c-prepare-border: var(--bd-93c5fd, #93c5fd);
+
+  --c-assess: #9333ea;
+  --c-assess-lip: #6b21a8;
+  --c-assess-bg: var(--bg-f6eeff, #f6eeff);
+  --c-assess-border: var(--bd-d8b4fe, #d8b4fe);
+
+  --c-inclass: #16a34a;
+  --c-inclass-lip: #117a37;
+  --c-inclass-bg: var(--bg-e9fbf0, #e9fbf0);
+  --c-inclass-border: var(--bd-86efac, #86efac);
+
+  --c-work: #d97706;
+  --c-work-lip: #9a5204;
+  --c-work-bg: var(--bg-fef7e6, #fef7e6);
+  --c-work-border: var(--bd-fcd34d, #fcd34d);
+
+  /* ---- Typography: Friendly Rounded UI + Warm Editorial Display ---- */
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Nunito", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* ---- Generous, Non-Claustrophobic Radii ---- */
+  --radius-xl: 26px;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 11px;
+  --radius-pill: 999px;
+
+  /* ---- Tactile Skeuomorphic Shadows & Recessed Wells ---- */
+  --shadow-xs: 0 2px 0 var(--card-lip);
+  --shadow-soft: 0 4px 0 var(--card-lip), 0 10px 22px -8px rgba(26, 34, 52, 0.08);
+  --shadow-card: 0 6px 0 var(--card-lip), 0 16px 32px -12px rgba(26, 34, 52, 0.09);
+  --shadow-float: 0 8px 0 var(--card-lip), 0 24px 48px -12px rgba(26, 34, 52, 0.16);
+  --well-inset: inset 0 3px 5px rgba(26, 34, 52, 0.075), inset 0 1px 2px rgba(26, 34, 52, 0.06), 0 1px 0 var(--sh-ffffff, #ffffff);
+  --ring: 0 0 0 4px rgba(27, 110, 243, 0.20);
+  --ring-brass: 0 0 0 4px rgba(245, 158, 11, 0.24);
+
+  /* ---- Bouncy Spring Motion ---- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 130ms;
+  --dur-med: 240ms;
+}
+
+/* ---- Reset & Base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+::selection {
+  background: rgba(251, 191, 36, 0.35);
+  color: var(--ink);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+button, input, select, textarea { font-family: var(--font-sans); }
+code, pre, kbd, .mx-work, .adm-code-value { font-family: var(--font-mono); }
+a { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* =====================================================================
+   SCENES: short animations of the work each tool does
+   Drawn by tools/scenes/build_scenes.py into static/scenes. Each page sets --art to its own scene
+   (from <body data-page>), so headers and waiting panels only need var(--art).
+   ===================================================================== */
+[data-page="syllabus"], .scene[data-scene="syllabus"] { --art: var(--scene-syllabus); }
+[data-page="references"], .scene[data-scene="references"] { --art: var(--scene-references); }
+[data-page="classpack"], .scene[data-scene="classpack"] { --art: var(--scene-classpack); }
+[data-page="ppt"], .scene[data-scene="ppt"] { --art: var(--scene-ppt); }
+[data-page="platform"], .scene[data-scene="platform"] { --art: var(--scene-platform); }
+[data-page="cia"], [data-page="home"], .scene[data-scene="cia"] { --art: var(--scene-cia); }
+[data-page="evaluator"], .scene[data-scene="evaluator"] { --art: var(--scene-evaluator); }
+[data-page="feedback"], .scene[data-scene="feedback"] { --art: var(--scene-feedback); }
+[data-page="rubric"], .scene[data-scene="rubric"] { --art: var(--scene-rubric); }
+[data-page="simulator"], .scene[data-scene="simulator"] { --art: var(--scene-simulator); }
+[data-page="explorer"], .scene[data-scene="explorer"] { --art: var(--scene-explorer); }
+[data-page="mywork"], .scene[data-scene="archive"] { --art: var(--scene-archive); }
+[data-page="setup"], [data-page="admin"], [data-page="platform-admin"], .scene[data-scene="letterhead"] { --art: var(--scene-letterhead); }
+.scene[data-scene="blank"] { --art: var(--scene-blank); }
+
+.scene {
+  display: inline-block;
+  flex: none;
+  width: 160px;
+  aspect-ratio: 4 / 3;
+  background: var(--art) center / contain no-repeat;
+}
+.scene--lg { width: 228px; }
+
+/* =====================================================================
+   AIRY, SPACIOUS, NON-CLAUSTROPHOBIC SHELLS & GRIDS
+   ===================================================================== */
+.dash, .mw, .setup, .adm,
+.cia-shell, .eval-shell, .fb-shell, .plat-shell, .ppt-shell, .cp-shell, .ref-shell, .rub-shell, .syl-shell, .sim-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 44px 92px;
+}
+
+.cia-topbar, .eval-topbar, .fb-topbar, .plat-topbar, .ppt-topbar, .cp-topbar, .sim-topbar {
+  display: none !important;
+}
+
+/* ---- The work in motion: one tool's scene with a line about it ---- */
+.hero-show {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+.hero-show-scene {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+.hero-show-scene:focus-visible { outline: none; box-shadow: var(--ring); }
+.hero-show-scene .scene { display: block; width: 252px; }
+
+.hero-show-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 300px;
+  text-align: left;
+}
+.hero-show-text strong { font: 700 19px/1.25 var(--font-serif); color: var(--ink); }
+.hero-show-text p { margin: 5px 0 14px; min-height: 2.9em; font: 600 14px/1.45 var(--font-sans); color: var(--ink-soft); }
+
+.hero-pose-bar { display: flex; gap: 5px; }
+
+.hero-pose-btn {
+  white-space: nowrap;
+  padding: 4.5px 9.5px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-ffffff, #ffffff);
+  box-shadow: 0 2px 0 var(--card-lip);
+  font: 800 11px/1 var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: transform 80ms ease, border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.hero-pose-btn:hover,
+.hero-pose-btn.is-active {
+  border-color: var(--navy);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+}
+
+.hero-pose-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+/* ---- Tactile Sunlit Studio Hero Headers ---- */
+.cia-header, .eval-header, .fb-header, .plat-header, .ppt-header, .cp-header, .rub-header, .syl-header, .sim-header {
+  margin: 0 0 26px;
+  padding: 24px 30px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--bg-ffffff, #ffffff) 0%, var(--bg-fffcf5, #fffcf5) 65%, color-mix(in srgb, var(--accent, #1b6ef3) 8%, var(--bg-fffdf8, #fffdf8)) 100%);
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-card), inset 0 2px 0 var(--sh-ffffff, #ffffff);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.cia-header > *,
+.eval-header > *,
+.fb-header > *,
+.plat-header > *,
+.ppt-header > *,
+.cp-header > *,
+.rub-header > *,
+.syl-header > *,
+.sim-header > * {
+  grid-column: 1;
+}
+
+/* the page's own scene, on the right of its header */
+.cia-header::after, .eval-header::after, .fb-header::after, .plat-header::after,
+.ppt-header::after, .cp-header::after, .rub-header::after, .syl-header::after, .sim-header::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  width: 204px;
+  height: 153px;
+  margin: -8px 0;
+  background: var(--art) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.cia-kicker, .eval-kicker, .fb-kicker, .plat-kicker, .ppt-kicker, .cp-kicker, .syl-kicker, .sim-kicker, .editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font: 800 11.5px/1 var(--font-sans);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent, color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff)) 66%, var(--fg-1a2234, #1a2234));
+  background: color-mix(in srgb, var(--accent, #1b6ef3) 11%, var(--bg-ffffff, #ffffff));
+  border: 1.5px solid color-mix(in srgb, var(--accent, #1b6ef3) 25%, transparent);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  margin: 0 0 10px;
+}
+
+.cia-title, .eval-title, .fb-title, .plat-title, .ppt-title, .cp-title, .ref-title, .rub-title, .syl-title, .sim-title, .mw-title, .setup-title, .adm-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(30px, calc(3.2vw / var(--ui-size, 1)), 40px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.cia-sub, .eval-sub, .fb-sub, .plat-sub, .ppt-sub, .cp-sub, .ref-sub, .rub-sub, .syl-sub, .sim-sub, .mw-sub, .setup-sub, .adm-sub {
+  font-size: 16px;
+  line-height: 1.58;
+  color: var(--ink-soft);
+  max-width: 680px;
+  margin: 8px 0 0;
+}
+
+/* ---- Generous, Breathing Two-Column Studio Grids ---- */
+.cia-grid, .eval-grid, .fb-grid, .ppt-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 435px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.cp-grid, .sim-grid {
+  display: grid;
+  grid-template-columns: minmax(345px, 420px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.plat-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* ---- Tactile Skeuomorphic 3D Flashcard / Clipboard Boards ---- */
+.cia-card, .eval-card, .fb-card, .plat-card, .ppt-card, .cp-card, .ref-card, .rub-card, .syl-card, .sim-card, .ctx-bar, .setup-card, .adm-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), inset 0 2px 0 var(--sh-ffffff, #ffffff);
+  padding: 28px 30px;
+  position: relative;
+}
+
+.cia-card-title, .eval-card-title, .fb-card-title, .plat-card-title, .ppt-card-title, .cp-card-title, .ref-card-title, .rub-card-title, .syl-card-title, .sim-card-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.28;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+  margin: 0 0 20px;
+}
+
+.cia-output-card, .eval-output-card, .fb-output-card, .plat-output-card, .ppt-output-card, .cp-output-card, .sim-output-card {
+  min-height: 540px;
+  background:
+    radial-gradient(var(--bg-1a2234-4, rgba(26, 34, 52, 0.045)) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(180deg, var(--bg-ffffff, #ffffff) 0%, var(--bg-fdfbf6, #fdfbf6) 100%);
+}
+
+/* ---- Recessed Skeuomorphic Input Wells ---- */
+.cia-field, .eval-field, .fb-field, .plat-field, .ppt-field, .cp-field, .ref-field, .rub-field, .syl-field, .sim-field {
+  margin-bottom: 20px;
+}
+
+.cia-field > label, .eval-field > label, .fb-field > label, .plat-field > label, .ppt-field > label,
+.cp-field > label, .ref-field > label, .rub-field > label, .syl-field > label, .sim-field > label,
+.ctx-field label {
+  font: 700 14px/1.35 var(--font-sans);
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.cia-input, .eval-input, .fb-input, .plat-input, .ppt-input, .cp-input, .ref-input, .rub-input, .syl-input, .sim-input,
+.cia-textarea, .eval-textarea, .fb-textarea, .plat-textarea, .ppt-textarea, .cp-textarea, .ref-textarea, .rub-textarea, .syl-textarea, .sim-textarea,
+.cia-select, .eval-select, .fb-select, .plat-select, .ppt-select, .cp-select, .ref-select, .rub-select, .syl-select, .sim-select,
+.mx-input {
+  font: 600 15px/1.5 var(--font-sans);
+  color: var(--ink);
+  background-color: var(--surface-well);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 15px;
+  box-shadow: var(--well-inset);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.cia-input:hover, .eval-input:hover, .fb-input:hover, .plat-input:hover, .ppt-input:hover, .cp-input:hover, .ref-input:hover, .rub-input:hover, .syl-input:hover, .sim-input:hover,
+.cia-textarea:hover, .eval-textarea:hover, .fb-textarea:hover, .plat-textarea:hover, .ppt-textarea:hover, .cp-textarea:hover, .ref-textarea:hover, .rub-textarea:hover, .syl-textarea:hover, .sim-textarea:hover,
+.cia-select:hover, .eval-select:hover, .fb-select:hover, .plat-select:hover, .ppt-select:hover, .cp-select:hover, .ref-select:hover, .rub-select:hover, .syl-select:hover, .sim-select:hover {
+  border-color: var(--bd-b4aa97, #b4aa97);
+  background-color: var(--bg-faf7f0, #faf7f0);
+}
+
+.cia-input:focus, .eval-input:focus, .fb-input:focus, .plat-input:focus, .ppt-input:focus, .cp-input:focus, .ref-input:focus, .rub-input:focus, .syl-input:focus, .sim-input:focus,
+.cia-textarea:focus, .eval-textarea:focus, .fb-textarea:focus, .plat-textarea:focus, .ppt-textarea:focus, .cp-textarea:focus, .ref-textarea:focus, .rub-textarea:focus, .syl-textarea:focus, .sim-textarea:focus,
+.cia-select:focus, .eval-select:focus, .fb-select:focus, .plat-select:focus, .ppt-select:focus, .cp-select:focus, .ref-select:focus, .rub-select:focus, .syl-select:focus, .sim-select:focus, .mx-input:focus {
+  outline: none;
+  border-color: var(--navy);
+  background-color: var(--bg-ffffff, #ffffff);
+  box-shadow: var(--ring);
+}
+
+::placeholder {
+  color: var(--ink-faint);
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* Single crisp chevron on all selects (suppresses native Chromium ::picker-icon & ::-ms-expand!) */
+select, .cia-select, .eval-select, .fb-select, .plat-select, .ppt-select, .cp-select, .ref-select, .rub-select, .syl-select, .sim-select, .field select, .auth-field select, .adm-form select, .adm-inline select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+select::picker-icon {
+  display: none !important;
+  content: "" !important;
+}
+
+select:not([multiple]), .cia-select, .eval-select, .fb-select, .plat-select, .ppt-select, .cp-select, .ref-select, .rub-select, .syl-select, .sim-select, .field select:not([multiple]), .auth-field select:not([multiple]), .adm-form select:not([multiple]), .adm-inline select:not([multiple]) {
+  padding-right: 38px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.2 6 7.8l3.5-3.6' fill='none' stroke='%231a2234' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 13px center !important;
+  background-size: 14px 14px !important;
+}
+
+select::-ms-expand { display: none !important; }
+
+input[type="checkbox"], input[type="radio"], input[type="range"] {
+  accent-color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+}
+
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  font: 500 13px/1.45 var(--font-sans);
+  color: var(--ink-muted);
+}
+
+/* ---- Expandable Options Drawer (<details class="more-options">) ---- */
+.more-options {
+  margin: 8px 0 20px;
+  border-top: 2px dashed var(--border);
+  padding-top: 14px;
+}
+
+.more-options > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 13.8px/1.3 var(--font-sans);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+  padding: 7px 12px 7px 8px;
+  margin-left: -8px;
+  border-radius: var(--radius-sm);
+  user-select: none;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.more-options > summary::-webkit-details-marker { display: none; }
+.more-options > summary::before {
+  content: "";
+  width: 16px; height: 16px; flex: none;
+  transition: transform 0.22s var(--ease-bounce);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231b6ef3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+.more-options[open] > summary::before { transform: rotate(90deg); }
+.more-options > summary:hover { background: var(--navy-soft); }
+.more-options[open] > summary { margin-bottom: 14px; }
+
+/* =====================================================================
+   TACTILE SKEUOMORPHIC / DUOLINGO 3D PUSH-BUTTONS
+   ===================================================================== */
+.cia-primary-btn, .eval-primary-btn, .fb-primary-btn, .plat-primary-btn,
+.ppt-primary-btn, .cp-primary-btn, .ref-primary-btn, .rub-primary-btn,
+.syl-primary-btn, .sim-primary-btn, .plat-send-btn, .sim-btn {
+  --btn-bg: var(--accent, var(--navy));
+  --btn-lip: var(--accent-lip, var(--navy-lip));
+  position: relative;
+  font: 800 15.5px/1.15 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: #ffffff !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn-bg) 88%, var(--bg-ffffff, #ffffff)) 0%, var(--btn-bg) 100%);
+  border: 2px solid var(--btn-lip);
+  border-radius: 15px;
+  padding: 14px 22px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 5px 0 var(--btn-lip),
+    0 10px 20px -6px color-mix(in srgb, var(--btn-bg) 42%, transparent);
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 90ms ease, box-shadow 90ms ease, filter 120ms ease;
+}
+
+.cia-primary-btn:hover:not(:disabled), .eval-primary-btn:hover:not(:disabled), .fb-primary-btn:hover:not(:disabled),
+.plat-primary-btn:hover:not(:disabled), .ppt-primary-btn:hover:not(:disabled), .cp-primary-btn:hover:not(:disabled),
+.ref-primary-btn:hover:not(:disabled), .rub-primary-btn:hover:not(:disabled), .syl-primary-btn:hover:not(:disabled),
+.sim-primary-btn:hover:not(:disabled), .plat-send-btn:hover:not(:disabled), .sim-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.44),
+    0 6px 0 var(--btn-lip),
+    0 14px 24px -6px color-mix(in srgb, var(--btn-bg) 50%, transparent);
+}
+
+.cia-primary-btn:active:not(:disabled), .eval-primary-btn:active:not(:disabled), .fb-primary-btn:active:not(:disabled),
+.plat-primary-btn:active:not(:disabled), .ppt-primary-btn:active:not(:disabled), .cp-primary-btn:active:not(:disabled),
+.ref-primary-btn:active:not(:disabled), .rub-primary-btn:active:not(:disabled), .syl-primary-btn:active:not(:disabled),
+.sim-primary-btn:active:not(:disabled), .plat-send-btn:active:not(:disabled), .sim-btn:active:not(:disabled) {
+  transform: translateY(4px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 var(--btn-lip) !important;
+}
+
+.cia-primary-btn:disabled, .eval-primary-btn:disabled, .fb-primary-btn:disabled, .plat-primary-btn:disabled,
+.ppt-primary-btn:disabled, .cp-primary-btn:disabled, .ref-primary-btn:disabled, .rub-primary-btn:disabled,
+.syl-primary-btn:disabled, .sim-primary-btn:disabled, .plat-send-btn:disabled {
+  opacity: 0.78;
+}
+
+/* Secondary 3D Physical Keycap Buttons */
+.cia-mini-btn, .eval-mini-btn, .fb-mini-btn, .plat-mini-btn, .ppt-mini-btn, .cp-mini-btn,
+.ref-mini-btn, .rub-mini-btn, .syl-mini-btn, .sim-mini-btn, .pack-dl-btn, .class-add-btn,
+.ppt-secondary-btn, .nav-btn {
+  font: 700 13.5px/1.15 var(--font-sans);
+  border-radius: 12px;
+  padding: 9.5px 14px;
+  border: 2px solid var(--border-strong);
+  background: linear-gradient(180deg, var(--bg-ffffff, #ffffff) 0%, var(--bg-f9f6ef, #f9f6ef) 100%);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--sh-ffffff, #ffffff), 0 3.5px 0 var(--card-lip);
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 80ms ease, box-shadow 80ms ease, border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.cia-mini-btn:hover:not(:disabled), .eval-mini-btn:hover:not(:disabled), .fb-mini-btn:hover:not(:disabled),
+.plat-mini-btn:hover:not(:disabled), .ppt-mini-btn:hover:not(:disabled), .cp-mini-btn:hover:not(:disabled),
+.ref-mini-btn:hover:not(:disabled), .rub-mini-btn:hover:not(:disabled), .syl-mini-btn:hover:not(:disabled),
+.sim-mini-btn:hover:not(:disabled), .pack-dl-btn:hover:not(:disabled), .class-add-btn:hover:not(:disabled),
+.ppt-secondary-btn:hover:not(:disabled), .nav-btn:hover {
+  background: var(--bg-ffffff, #ffffff);
+  border-color: var(--navy);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 var(--sh-ffffff, #ffffff), 0 4.5px 0 var(--sh-b8d3ff, #b8d3ff);
+}
+
+[class*="-mini-btn"]:active:not(:disabled), .pack-dl-btn:active:not(:disabled), .nav-btn:active:not(:disabled), .ppt-secondary-btn:active:not(:disabled) {
+  transform: translateY(3px) !important;
+  box-shadow: 0 0.5px 0 var(--card-lip) !important;
+}
+
+/* Readable disabled keycaps (fixes low-contrast audit finding!) */
+.cia-mini-btn:disabled, .eval-mini-btn:disabled, .fb-mini-btn:disabled, .plat-mini-btn:disabled,
+.ppt-mini-btn:disabled, .cp-mini-btn:disabled, .ref-mini-btn:disabled, .rub-mini-btn:disabled,
+.syl-mini-btn:disabled, .sim-mini-btn:disabled, .pack-dl-btn:disabled {
+  opacity: 0.72;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border-color: var(--border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2.5px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.is-busy { cursor: progress !important; }
+.cia-primary-btn.is-busy::after, .eval-primary-btn.is-busy::after, .fb-primary-btn.is-busy::after,
+.plat-primary-btn.is-busy::after, .ppt-primary-btn.is-busy::after, .cp-primary-btn.is-busy::after,
+.ref-primary-btn.is-busy::after, .rub-primary-btn.is-busy::after, .syl-primary-btn.is-busy::after,
+.sim-primary-btn.is-busy::after, .plat-send-btn.is-busy::after {
+  content: "";
+  display: inline-block;
+  width: 15px; height: 15px; margin-left: 10px; vertical-align: -2px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--bd-ffffff, #ffffff);
+  animation: ui-spin 0.7s linear infinite;
+}
+
+/* ---- Tactile Recessed Segmented Controls & Tabs ---- */
+.sim-tabs, .pack-tabs, .eval-mode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  background: var(--surface-well);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--well-inset);
+}
+
+.sim-tab, .pack-tab, .eval-mode button, .eval-mode label {
+  font: 700 14px/1.2 var(--font-sans);
+  border: 2px solid transparent;
+  border-radius: 11px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all var(--dur-fast) ease;
+}
+
+.sim-tab:hover, .pack-tab:hover, .eval-mode button:hover {
+  color: var(--ink);
+}
+
+.sim-tab.active, .pack-tab.active, .eval-mode .active, .eval-mode [aria-pressed="true"], .eval-mode input:checked + span {
+  background: var(--bg-ffffff, #ffffff);
+  color: color-mix(in srgb, var(--accent, color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff)) 66%, var(--fg-1a2234, #1a2234));
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 0 var(--card-lip), 0 4px 10px rgba(26, 34, 52, 0.08);
+}
+
+.eval-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+.eval-mode button { text-align: center; }
+
+/* ---- Shared Keyframes ---- */
+@keyframes ui-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes ui-pop  { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+@keyframes sq-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(3%, -4%, 0) scale(1.05); } }
+@keyframes sq-ping { 0% { transform: scale(1); opacity: 0.65; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes sq-sheen { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes sq-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }

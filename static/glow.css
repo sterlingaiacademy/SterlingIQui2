@@ -1,0 +1,189 @@
+/* =====================================================================
+   STERLING IQ — SUITE PALETTE BINDINGS, TACTILE DEPTH & SKELETON ENGINE
+   ===================================================================== */
+
+:root {
+  --mo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --accent: #1b6ef3;
+  --accent-lip: #104bb3;
+  --accent-soft: var(--bg-ebf3ff, #ebf3ff);
+}
+
+[data-cat="plan"]    { --accent: #ea580c; --accent-lip: #b84106; --accent-soft: var(--bg-fff3eb, #fff3eb); }
+[data-cat="prepare"] { --accent: #1b6ef3; --accent-lip: #104bb3; --accent-soft: var(--bg-ebf3ff, #ebf3ff); }
+[data-cat="assess"]  { --accent: #9333ea; --accent-lip: #6b21a8; --accent-soft: var(--bg-f6eeff, #f6eeff); }
+[data-cat="inclass"] { --accent: #16a34a; --accent-lip: #117a37; --accent-soft: var(--bg-e9fbf0, #e9fbf0); }
+[data-cat="work"]    { --accent: #d97706; --accent-lip: #9a5204; --accent-soft: var(--bg-fef7e6, #fef7e6); }
+
+/* ---- Sunlit Desk Atmosphere (Bright, Open, Non-Claustrophobic!) ---- */
+html { background: var(--bg); }
+/* ---- Topbar Crumb 3D Badge ---- */
+.site-crumb .site-crumb-tile,
+.cmdk-item .site-crumb-tile {
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, var(--bg-ffffff, #fff)) 0%, var(--accent) 100%);
+  border: 1.5px solid var(--accent-lip);
+  box-shadow: 0 2.5px 0 var(--accent-lip), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.site-crumb .site-crumb-tile[data-cat=""] {
+  background: linear-gradient(180deg, #3b82f6 0%, #1b6ef3 100%);
+  border-color: #104bb3;
+  box-shadow: 0 2.5px 0 #104bb3;
+}
+
+/* ---- Tactile 3D Title Seal Badge ---- */
+.hero-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 1.12em;
+  height: 1.12em;
+  margin-right: 0.34em;
+  vertical-align: -0.18em;
+  border-radius: 0.32em;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, var(--bg-ffffff, #ffffff)) 0%, var(--accent) 100%);
+  border: 2px solid var(--accent-lip);
+  box-shadow: 0 4px 0 var(--accent-lip), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+}
+
+.hero-badge svg {
+  width: 0.54em;
+  height: 0.54em;
+  color: #ffffff;
+  stroke-width: 2.1;
+}
+
+/* ---- Physical 3D Cards & Interactive Tool Cards ---- */
+:is(.cia-grid, .eval-grid, .fb-grid, .ppt-grid, .cp-grid, .plat-grid, .sim-grid) > * {
+  border-top: 4px solid var(--accent);
+}
+
+.tool-card {
+  border: 2px solid var(--border);
+  box-shadow: 0 5px 0 var(--card-lip), 0 12px 24px -12px rgba(26, 34, 52, 0.08);
+  transition: transform 220ms var(--ease-bounce), box-shadow 220ms ease, border-color 140ms ease;
+}
+
+.tool-card:hover {
+  z-index: 1;
+  transform: translateY(-7px) scale(1.025);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 32%, var(--card-lip)), 0 20px 34px -14px rgba(26, 34, 52, 0.14);
+}
+
+.tool-card:active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 2px 0 var(--card-lip) !important;
+}
+
+.tool-card .tile {
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, var(--bg-ffffff, #fff)) 0%, var(--accent) 100%);
+  border: 2px solid var(--accent-lip);
+  box-shadow: 0 3.5px 0 var(--accent-lip), inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 220ms var(--ease-bounce);
+}
+
+.tool-card:hover .tile {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+/* =====================================================================
+   SKELETON LOADING SYSTEM (Transitions, Initial Loads, Sidebar & AI Stage)
+   ===================================================================== */
+.sq-skel-line,
+.sq-skel-block,
+.sq-skel-pill,
+.sq-skel-circle {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-ebe5d8, #ebe5d8);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 3px rgba(26, 34, 52, 0.06);
+}
+
+.sq-skel-pill   { border-radius: 999px; }
+.sq-skel-circle { border-radius: 50%; }
+
+.sq-skel-line::after,
+.sq-skel-block::after,
+.sq-skel-pill::after,
+.sq-skel-circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--bg-ffffff-78, rgba(255, 255, 255, 0.78)) 48%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: sq-skel-wave 1.25s ease-in-out infinite;
+}
+
+@keyframes sq-skel-wave {
+  100% { transform: translateX(100%); }
+}
+
+.sq-skel-card {
+  padding: 26px;
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Full-Stage AI Output Blueprint Skeleton (injected inside #evalThread, #ciaThread, etc.) */
+.ui-stage-skeleton {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border);
+  box-shadow: 0 4px 0 var(--card-lip);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+  animation: ui-rise 0.25s var(--mo-ease);
+}
+
+.ui-stage-skel-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr 70px;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-faf7f0, #faf7f0);
+  border: 1.5px solid var(--border);
+}
+
+.is-generating-stage [class$="-empty"] {
+  display: none !important;
+}
+
+/* ---- Rock-Solid Glitch-Free Page Presence (Zero child-stagger flicker!) ---- */
+@keyframes mo-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-skel-line::after, .sq-skel-block::after, .sq-skel-pill::after, .sq-skel-circle::after { animation: none; }
+}
+
+/* ---- Touch screens (phones in any orientation, tablets) ----
+   16px text in fields stops iPhone / iPad Safari zooming the page when a field is tapped,
+   and the small toggles get a finger-sized hit area. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+  select,
+  textarea { font-size: max(16px, 1em) !important; }
+  details > summary { min-height: 44px; }
+  label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 40px; }
+  .mw-name a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+}

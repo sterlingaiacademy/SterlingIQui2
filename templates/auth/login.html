@@ -1,0 +1,50 @@
+{% extends "auth/_base.html" %}
+{% from "auth/_widgets.html" import method_tabs, phone_input %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1 class="auth-title">Welcome back</h1>
+<p class="auth-sub">Log in with your email or mobile number.</p>
+
+{{ method_tabs(method, url_for('auth.login', next=next) if next else url_for('auth.login'), "Log in with") }}
+
+{% if error %}
+  <div class="auth-alert auth-alert-error" role="alert">{{ error }}</div>
+{% endif %}
+{% if unverified_email %}
+  <form method="post" action="{{ url_for('auth.resend_verification') }}" class="auth-inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="email" value="{{ unverified_email }}" />
+    <button type="submit" class="auth-link-btn">Send me a new confirmation email</button>
+  </form>
+{% endif %}
+
+{% for m in ['email', 'phone'] %}
+<form method="post" action="{{ url_for('auth.login') }}" class="auth-form" data-once data-method-panel="{{ m }}" {% if m != method %}hidden{% endif %} novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" name="next" value="{{ next }}" />
+  <input type="hidden" name="method" value="{{ m }}" />
+  {% if m == 'email' %}
+  <div class="auth-field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required value="{{ form.email }}" placeholder="name@college.edu.in" {% if method == 'email' and not form.email %}autofocus{% endif %} />
+  </div>
+  {% else %}
+    {{ phone_input(countries, form.country, form.phone, autofocus=(method == 'phone' and not form.phone), id_prefix="login-") }}
+  {% endif %}
+  <div class="auth-field">
+    <div class="auth-label-row">
+      <label for="password-{{ m }}">Password</label>
+      <a href="{{ url_for('auth.forgot_password', method=m) }}" class="auth-small-link">Forgot password?</a>
+    </div>
+    <div class="auth-password">
+      <input id="password-{{ m }}" name="password" type="password" autocomplete="current-password" required {% if m == method and (form.email or form.phone) %}autofocus{% endif %} />
+      <button type="button" class="auth-show" data-toggle-password="password-{{ m }}" aria-pressed="false" aria-label="Show password">Show</button>
+    </div>
+  </div>
+  <label class="auth-check"><input type="checkbox" name="remember" /> <span>Keep me logged in until I log out</span></label>
+  <button type="submit" class="auth-btn" data-busy="Logging in…">Log in</button>
+</form>
+{% endfor %}
+
+<p class="auth-switch">New to STERLING IQ? <a href="{{ url_for('auth.register') }}">Create your account</a></p>
+{% endblock %}

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>My Work — STERLING IQ Faculty Tools</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    .mw { max-width: 1200px; margin: 0 auto; padding: 34px 36px 76px; }
+    .mw-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .mw-count-badge {
+      font: 600 12.5px/1 var(--font-mono);
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--gold-wash);
+      border: 1px solid var(--border-brass);
+      color: color-mix(in srgb, var(--gold-deep) var(--ink-keep, 100%), #fff);
+    }
+
+    .mw-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .mw-tools[hidden] { display: none; }
+    /* phones: the tool filters are one row you swipe sideways, so the saved work stays near the top */
+    @media (max-width: 640px) {
+      #mwChips { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -14px; padding-inline: 14px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+                mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent); }
+      #mwChips::-webkit-scrollbar { display: none; }
+      #mwChips > * { flex: none; }
+    }
+
+    .mw-search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 220px;
+      max-width: 430px;
+    }
+    .mw-search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .mw-search {
+      width: 100%;
+      padding: 10.5px 14px 10.5px 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      font: 400 14.5px/1.3 var(--font-sans);
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .mw-search:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: var(--ring);
+    }
+
+    .mw-chip {
+      padding: 9px 15px;
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-ffffff, #ffffff);
+      box-shadow: 0 3px 0 var(--card-lip);
+      font: 700 13.5px/1 var(--font-sans);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .mw-chip:hover { border-color: var(--navy); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); transform: translateY(-1px); }
+    .mw-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--card-lip); }
+    .mw-chip[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy-lip);
+      box-shadow: 0 3px 0 var(--navy-lip);
+      color: #ffffff;
+    }
+    .mw-chip .n {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      opacity: 0.78;
+      margin-left: 6px;
+    }
+
+    .mw-list { display: flex; flex-direction: column; gap: 11px; }
+    .mw-day {
+      font: 700 11.5px/1.2 var(--font-mono);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--gold-deep) var(--ink-keep, 100%), #fff);
+      margin: 20px 0 4px;
+    }
+    .mw-day:first-child { margin-top: 0; }
+
+    .mw-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 20px 24px;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px solid var(--border);
+      border-left: 5px solid var(--c-prepare);
+      border-radius: 20px;
+      box-shadow: 0 4.5px 0 var(--card-lip);
+    }
+    .mw-item.is-assess { border-left-color: var(--c-assess); }
+    .mw-item.is-plan   { border-left-color: var(--c-plan); }
+
+    .mw-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mw-kind {
+      display: inline-block;
+      font: 600 12px/1 var(--font-sans);
+      padding: 4.5px 9.5px;
+      border-radius: 999px;
+      background: var(--c-prepare-bg);
+      color: color-mix(in srgb, color-mix(in srgb, var(--c-prepare) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234));
+    }
+    .mw-kind.assess { background: var(--c-assess-bg); color: color-mix(in srgb, color-mix(in srgb, var(--c-assess) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+    .mw-kind.plan   { background: var(--c-plan-bg); color: color-mix(in srgb, color-mix(in srgb, var(--c-plan) var(--ink-keep, 100%), #fff) 66%, var(--fg-1a2234, #1a2234)); }
+
+    .mw-when {
+      font: 500 12.2px/1 var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .mw-name {
+      font: 600 18.5px/1.32 var(--font-serif);
+      color: var(--ink);
+      margin: 7px 0 3px;
+    }
+    .mw-name a { color: inherit; text-decoration: none; }
+    .mw-name a:hover { color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); text-decoration: underline; }
+
+    .mw-summary {
+      font: 400 13.8px/1.55 var(--font-sans);
+      color: var(--ink-soft);
+      margin: 0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .mw-actions { display: flex; gap: 8px; }
+    .mw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font: 800 13.5px/1 var(--font-sans);
+      cursor: pointer;
+      text-decoration: none;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-ffffff, #ffffff);
+      box-shadow: 0 3.5px 0 var(--card-lip);
+      color: var(--ink);
+      transition: transform 80ms ease, box-shadow 80ms ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .mw-btn:hover { border-color: var(--navy); color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); transform: translateY(-1px); }
+    .mw-btn:active { transform: translateY(2.5px); box-shadow: 0 1px 0 var(--card-lip); }
+    .mw-btn.primary { background: linear-gradient(180deg, #3b82f6 0%, var(--navy) 100%); border-color: var(--navy-lip); box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.35), 0 3.5px 0 var(--navy-lip); color: #ffffff; }
+    .mw-btn.primary:hover { filter: brightness(1.05); color: #ffffff; }
+    .mw-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+
+    .mw-empty {
+      padding: 48px 28px;
+      text-align: center;
+      background: var(--bg-ffffff, #ffffff);
+      border: 2px dashed var(--border-strong);
+      border-radius: 24px;
+      box-shadow: 0 5px 0 var(--card-lip);
+    }
+    .mw-empty-illust {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+    .mw-empty h2 { font: 600 22px/1.3 var(--font-serif); color: var(--ink); margin: 0 0 6px; }
+    .mw-empty p { font: 400 14.8px/1.55 var(--font-sans); color: var(--ink-muted); margin: 0 auto 20px; max-width: 420px; }
+    .mw-note {
+      margin-top: 28px;
+      font: 400 13px/1.5 var(--font-sans);
+      color: var(--ink-muted);
+    }
+    @media (max-width: 760px) {
+      .mw { padding: 20px 14px 48px; }
+      .mw-item { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  {{ site_nav("mywork") }}
+
+  <main class="mw" id="main">
+    <section class="mw-head page-band">
+      <div class="page-words">
+        <h1 class="mw-title">My Work</h1>
+        <p class="mw-sub"><span id="mwCountBadge" hidden>0 items</span></p>
+      </div>
+      {{ page_story("mywork") }}
+    </section>
+
+    <div class="adm-flash adm-flash-info mw-import" id="mwImport" hidden>
+      <strong id="mwImportText"></strong>
+      <span style="display:block;margin:4px 0 10px;font-weight:400">Saved in this browser before you had an account. Add them to open them on any computer.</span>
+      <button class="adm-btn adm-btn-sm" type="button" id="mwImportYes">Add to my account</button>
+      <button class="adm-btn adm-btn-ghost adm-btn-sm" type="button" id="mwImportNo">Remove from this browser</button>
+    </div>
+
+    <div class="mw-tools" id="mwTools">
+      <div class="mw-search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="visually-hidden" for="mwSearch">Search my work</label>
+        <input class="mw-search" id="mwSearch" type="search" placeholder="Filter by title, subject or student…" autocomplete="off" />
+      </div>
+      <div id="mwChips" style="display:flex;flex-wrap:wrap;gap:8px;min-height:40px;flex-basis:100%;" role="group" aria-label="Filter by tool"></div>
+    </div>
+
+    <div class="mw-list" id="mwList" aria-live="polite">
+      <div class="sq-skel-card" aria-hidden="true"><span class="sq-skel-pill" style="width:96px;height:20px"></span><span class="sq-skel-line" style="width:54%;height:22px"></span><span class="sq-skel-line" style="width:82%;height:14px"></span></div>
+      <div class="sq-skel-card" aria-hidden="true"><span class="sq-skel-pill" style="width:110px;height:20px"></span><span class="sq-skel-line" style="width:46%;height:22px"></span><span class="sq-skel-line" style="width:74%;height:14px"></span></div>
+    </div>
+
+    <p class="mw-note">Private to your faculty account · Synced across every device you sign in from (up to 1,000 items).</p>
+  </main>
+
+  <script>
+    (function () {
+      const H = window.SterlingHistory;
+      const listEl = document.getElementById("mwList");
+      const toolsEl = document.getElementById("mwTools");
+      const chipsEl = document.getElementById("mwChips");
+      const searchEl = document.getElementById("mwSearch");
+      const countBadge = document.getElementById("mwCountBadge");
+      const ASSESS = new Set(["cia", "evaluator", "feedback", "batch", "rubric"]);
+      const PLAN = new Set(["syllabus", "references"]);
+
+      let items = [];
+      let filter = "all";
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function dayLabel(ts) {
+        const d = new Date(ts);
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+        if (ts >= start) return "Today";
+        if (ts >= start - 86400000) return "Yesterday";
+        if (ts >= start - 6 * 86400000) return "Earlier this week";
+        return d.toLocaleDateString([], { month: "long", year: "numeric" });
+      }
+
+      function renderChips() {
+        const counts = {};
+        items.forEach((it) => { counts[it.tool] = (counts[it.tool] || 0) + 1; });
+        const chips = [["all", "All", items.length]].concat(
+          Object.entries(H.TOOLS).filter(([k]) => counts[k]).map(([k, t]) => [k, t.label, counts[k]])
+        );
+        chipsEl.innerHTML = chips
+          .map(([k, label, n]) => `<button class="mw-chip" type="button" data-k="${k}" aria-pressed="${filter === k}">${esc(label)}<span class="n">${n}</span></button>`)
+          .join("");
+        chipsEl.querySelectorAll(".mw-chip").forEach((b) =>
+          b.addEventListener("click", () => { filter = b.dataset.k; renderChips(); renderList(); })
+        );
+      }
+
+      function renderList() {
+        if (countBadge) {
+          countBadge.hidden = !items.length;
+          countBadge.textContent = `${items.length} saved ${items.length === 1 ? "item" : "items"}`;
+        }
+        if (!items.length) {
+          toolsEl.hidden = true;
+          listEl.innerHTML = `
+            <div class="mw-empty">
+              <div class="mw-empty-illust" aria-hidden="true">
+                <span class="scene scene--lg" data-scene="blank"></span>
+              </div>
+              <h2>Your archive is empty</h2>
+              <p>Every question paper, class pack, slide deck, rubric or evaluation you create is automatically filed here.</p>
+              <a class="mw-btn primary" href="/">Explore Faculty Tools</a>
+            </div>`;
+          return;
+        }
+        toolsEl.hidden = false;
+        const q = searchEl.value.trim().toLowerCase();
+        const shown = items.filter((it) =>
+          (filter === "all" || it.tool === filter) &&
+          (!q || `${it.title} ${it.summary}`.toLowerCase().includes(q))
+        );
+        if (!shown.length) {
+          listEl.innerHTML = `<div class="mw-empty"><h2>No matching items</h2><p>Try a different keyword or switch the tool filter back to “All”.</p></div>`;
+          return;
+        }
+        let lastDay = "";
+        listEl.innerHTML = shown.map((it) => {
+          const day = dayLabel(it.updatedAt);
+          const head = day !== lastDay ? `<h2 class="mw-day">${esc(day)}</h2>` : "";
+          lastDay = day;
+          const tool = H.TOOLS[it.tool] || { label: it.tool };
+          const url = H.openUrl(it);
+          const suiteCls = ASSESS.has(it.tool) ? "assess" : PLAN.has(it.tool) ? "plan" : "";
+          const itemCls = suiteCls ? `is-${suiteCls}` : "";
+          return `${head}
+            <article class="mw-item ${itemCls}">
+              <span class="scene" data-scene="${esc(it.tool === "batch" ? "evaluator" : it.tool)}" aria-hidden="true"></span>
+              <div>
+                <div class="mw-meta-line">
+                  <span class="mw-kind ${suiteCls}">${esc(tool.label)}</span>
+                  <span class="mw-when">${esc(H.formatWhen(it.updatedAt))}</span>
+                </div>
+                <h3 class="mw-name"><a href="${esc(url)}">${esc(it.title)}</a></h3>
+                <p class="mw-summary">${esc(it.summary)}</p>
+              </div>
+              <div class="mw-actions">
+                <a class="mw-btn primary" href="${esc(url)}">Open</a>
+                <button class="mw-btn danger" type="button" data-del="${esc(it.id)}" aria-label="Delete ${esc(it.title)}">Delete</button>
+              </div>
+            </article>`;
+        }).join("");
+        listEl.querySelectorAll("[data-del]").forEach((b) =>
+          b.addEventListener("click", async () => {
+            const it = items.find((x) => x.id === b.dataset.del);
+            if (!it || !confirm(`Delete “${it.title}”? This cannot be undone.`)) return;
+            await H.remove(it.id);
+            items = items.filter((x) => x.id !== it.id);
+            if (filter !== "all" && !items.some((x) => x.tool === filter)) filter = "all";
+            renderChips();
+            renderList();
+          })
+        );
+      }
+
+      searchEl.addEventListener("input", renderList);
+
+      function load() {
+        return H.list()
+          .then((all) => { items = all; renderChips(); renderList(); })
+          .catch(() => {
+            toolsEl.hidden = true;
+            listEl.innerHTML = `<div class="mw-empty"><h2>Can't load your saved work</h2><p>Check your internet connection and refresh the page.</p></div>`;
+          });
+      }
+      load();
+
+      const importBox = document.getElementById("mwImport");
+      H.legacyItems().then((old) => {
+        if (!old.length) return;
+        document.getElementById("mwImportText").textContent = `We found ${old.length} older item${old.length === 1 ? "" : "s"} on this computer.`;
+        importBox.hidden = false;
+      });
+      document.getElementById("mwImportYes").addEventListener("click", async (e) => {
+        e.target.disabled = true; e.target.textContent = "Adding…";
+        try {
+          const n = await H.importLegacy();
+          importBox.className = "adm-flash adm-flash-success";
+          importBox.textContent = `Added ${n} item${n === 1 ? "" : "s"} to your account.`;
+          load();
+        } catch (err) {
+          e.target.disabled = false; e.target.textContent = "Add to my account";
+          alert("Couldn't add them right now. Please try again.");
+        }
+      });
+      document.getElementById("mwImportNo").addEventListener("click", async () => {
+        if (!confirm("Remove these older items from this browser? This can't be undone.")) return;
+        await H.discardLegacy();
+        importBox.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>

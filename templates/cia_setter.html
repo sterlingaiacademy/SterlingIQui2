@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Question Paper — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    /* Layout only: colours, type and spacing come from static/design.css and static/theme.css. */
+    .cia-grid { display: grid; align-items: start; }
+    .cia-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cia-field > label { display: block; }
+    .cia-input, .cia-textarea, .cia-select { width: 100%; }
+    .cia-textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+    #cosInput { min-height: 100px; }
+    .cia-check-row { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; cursor: pointer; color: var(--ink); }
+    .cia-check-row input { width: 17px; height: 17px; flex: none; }
+    .cia-primary-btn { width: 100%; cursor: pointer; }
+    .cia-primary-btn:disabled { cursor: progress; }
+    .cia-output-card { display: flex; flex-direction: column; }
+    .cia-output-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+    .cia-output-toolbar .cia-card-title { margin-bottom: 0; }
+    .cia-toolbar-actions { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+    .cia-btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cia-group-label { font-size: 14.5px; color: var(--ink-muted); margin-right: 2px; }
+    .cia-mini-btn { cursor: pointer; }
+    .cia-mini-btn:disabled { cursor: not-allowed; }
+    .cia-thread { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-right: 4px; }
+    .cia-msg { word-break: break-word; }
+    .cia-msg.user, .cia-msg.error { white-space: pre-wrap; }
+    .cia-msg.assistant h2, .cia-msg.assistant h3, .cia-msg.assistant h4 { font-family: var(--font-serif); color: var(--ink); margin: 16px 0 8px; }
+    .cia-msg.assistant h2:first-child, .cia-msg.assistant h3:first-child { margin-top: 0; }
+    .cia-msg.assistant p { margin: 0 0 10px; }
+    .cia-msg.assistant ul, .cia-msg.assistant ol { margin: 0 0 12px 22px; }
+    .cia-key-divider { margin: 18px 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--gold-wash); border: 1px solid var(--border-brass); font: 700 11.5px/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: color-mix(in srgb, var(--gold-deep) var(--ink-keep, 100%), #fff); }
+    .cia-followup { display: flex; border-top: 1px solid var(--border); }
+    .cia-followup input { flex: 1; }
+    .cia-followup button { border: none; color: #fff; cursor: pointer; }
+    .cia-followup button:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  {% call site_nav("cia") %}
+        <button class="nav-btn subtle" id="resetPaperBtn" type="button">New paper</button>
+    {% endcall %}
+  <div class="cia-shell">
+
+    <section class="cia-header page-band">
+      <div class="page-words" data-examples="cia">
+        <h1 class="cia-title">Question Paper</h1>
+        <p class="cia-sub">A test matched to your course outcomes, with its answer key.</p>
+      </div>
+      {{ page_story("cia") }}
+    </section>
+
+    <div class="cia-grid">
+      <!-- Left: paper details -->
+      <form class="cia-card" id="ciaForm">
+        <div class="cia-card-title">Paper details</div>
+
+        <div class="cia-field">
+          <label for="courseInput">Course name *</label>
+          <input class="cia-input" id="courseInput" type="text" placeholder="e.g. Marketing Management" required />
+        </div>
+
+        <div class="cia-field">
+          <label for="unitInput">Unit or topic *</label>
+          <input class="cia-input" id="unitInput" type="text" placeholder="e.g. Unit 2: Segmentation" required />
+        </div>
+
+        <div class="cia-field">
+          <label for="cosInput">Course outcomes *</label>
+          <textarea class="cia-textarea" id="cosInput" placeholder="CO1: Explain STP concepts&#10;CO2: Apply segmentation to a market" required></textarea>
+          <span class="field-hint">One per line, starting with CO1, CO2…</span>
+        </div>
+
+        <div class="cia-form-row">
+          <div class="cia-field">
+            <label for="marksInput">Total marks *</label>
+            <input class="cia-input" id="marksInput" type="number" min="1" placeholder="20" required />
+          </div>
+          <div class="cia-field">
+            <label for="durationInput">Duration (min) *</label>
+            <input class="cia-input" id="durationInput" type="number" min="5" placeholder="45" required />
+          </div>
+        </div>
+
+        <div class="cia-field">
+          <label for="formatInput">Question pattern *</label>
+          <textarea class="cia-textarea" id="formatInput" placeholder="e.g. 5 questions of 2 marks + 1 case of 10 marks" required></textarea>
+        </div>
+
+        <details class="more-options">
+          <summary>More options</summary>
+
+          <div class="cia-field">
+            <label for="deptInput">Department and college</label>
+            <input class="cia-input" id="deptInput" type="text" placeholder="e.g. Dept. of Commerce, ABC College" />
+            <span class="field-hint">Printed at the top of the PDF and Word file.</span>
+          </div>
+
+          <div class="cia-field">
+            <label for="notesInput">Syllabus notes</label>
+            <textarea class="cia-textarea" id="notesInput" placeholder="Topics, frameworks or case notes to cover"></textarea>
+          </div>
+
+          <label class="cia-check-row">
+            <input type="checkbox" id="studentOnlyCheck" />
+            <span>Student copy only (no answer key)</span>
+          </label>
+        </details>
+
+        <button class="cia-primary-btn" id="generateBtn" type="submit">Generate paper</button>
+      </form>
+
+      <!-- Right: output and follow-up -->
+      <section class="cia-card cia-output-card">
+        <div class="cia-output-toolbar">
+          <span class="cia-card-title">Paper and answer key</span>
+          <div class="cia-toolbar-actions">
+            <div class="cia-btn-group">
+              <button class="cia-mini-btn" id="copyStudentBtn" type="button" disabled title="Copy the student paper only">Copy paper</button>
+              <button class="cia-mini-btn" id="copyFullBtn" type="button" disabled title="Copy the paper and the answer key">Copy all</button>
+            </div>
+            <div class="cia-btn-group" role="group" aria-label="Export">
+              <span class="cia-group-label">Export</span>
+              <button class="cia-mini-btn" id="downloadPdfBtn" type="button" disabled title="PDF with the answer key on a separate page">PDF</button>
+              <button class="cia-mini-btn" id="wordStudentBtn" type="button" disabled title="Editable Word file: question paper only">Word</button>
+              <button class="cia-mini-btn" id="wordKeyBtn" type="button" disabled title="Editable Word file: question paper plus FACULTY ONLY answer key on a new page">Word (with key)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cia-thread" id="ciaThread">
+          <div class="cia-empty" id="ciaEmptyState">
+            <strong>No paper yet</strong>
+            Fill in the details, then click Generate paper.
+          </div>
+        </div>
+
+        <form class="cia-followup" id="followupForm">
+          <input
+            class="cia-input"
+            id="followupInput" aria-label="Ask for changes to the paper"
+            type="text"
+            placeholder="Ask for changes, e.g. an alternate set"
+            autocomplete="off"
+          />
+          <button id="followupBtn" type="submit">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+    (function () {
+      const ciaForm = document.getElementById("ciaForm");
+      const followupForm = document.getElementById("followupForm");
+      const followupInput = document.getElementById("followupInput");
+      const ciaThread = document.getElementById("ciaThread");
+      const ciaEmptyState = document.getElementById("ciaEmptyState");
+      const generateBtn = document.getElementById("generateBtn");
+      const followupBtn = document.getElementById("followupBtn");
+      const resetPaperBtn = document.getElementById("resetPaperBtn");
+      const copyStudentBtn = document.getElementById("copyStudentBtn");
+      const copyFullBtn = document.getElementById("copyFullBtn");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const wordStudentBtn = document.getElementById("wordStudentBtn");
+      const wordKeyBtn = document.getElementById("wordKeyBtn");
+
+      let conversation = [];
+      let lastAssistantReply = "";
+      let historyId = null; // My Work entry for this conversation
+
+      // Pre-fill if handed off from Faculty Platform
+      try {
+        const handoffRaw = localStorage.getItem("sterling_cia_handoff");
+        if (handoffRaw) {
+          const handoff = JSON.parse(handoffRaw);
+          if (handoff.course) document.getElementById("courseInput").value = handoff.course;
+          if (handoff.unit) document.getElementById("unitInput").value = handoff.unit;
+          if (handoff.notes) document.getElementById("notesInput").value = handoff.notes;
+          localStorage.removeItem("sterling_cia_handoff");
+        }
+      } catch {}
+
+      function setBusy(isBusy) {
+        generateBtn.disabled = isBusy;
+        followupBtn.disabled = isBusy;
+        generateBtn.textContent = isBusy ? "Generating..." : "Generate paper";
+      }
+
+      function updateExportButtons() {
+        const hasReply = Boolean(lastAssistantReply);
+        copyStudentBtn.disabled = !hasReply;
+        copyFullBtn.disabled = !hasReply;
+        downloadPdfBtn.disabled = !hasReply;
+        wordStudentBtn.disabled = !hasReply;
+        wordKeyBtn.disabled = !hasReply;
+      }
+
+      function appendMessage(role, text) {
+        if (ciaEmptyState) ciaEmptyState.classList.add("hidden");
+        const div = document.createElement("div");
+        div.className = `cia-msg ${role}`;
+        if (role === "assistant" && window.SterlingMarkdown) {
+          const parts = String(text || "").split(/---\s*FACULTY ONLY[^\n]*/i);
+          if (parts.length > 1) {
+            div.innerHTML = SterlingMarkdown.render(parts[0]) +
+              '<div class="cia-key-divider">Faculty Only · Answer Key &amp; Marking Scheme</div>' +
+              SterlingMarkdown.render(parts.slice(1).join("\n\n"));
+          } else {
+            div.innerHTML = SterlingMarkdown.render(text);
+          }
+        } else {
+          div.textContent = text;
+        }
+        ciaThread.appendChild(div);
+        ciaThread.scrollTop = ciaThread.scrollHeight;
+      }
+
+      async function sendConversation() {
+        setBusy(true);
+        try {
+          const resp = await fetch("/api/cia-setter", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: conversation,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            appendMessage("error", data.error || "Request failed.");
+            return;
+          }
+          const reply = data.reply || "";
+          conversation.push({ role: "assistant", content: reply });
+          lastAssistantReply = reply;
+          appendMessage("assistant", reply);
+          saveToMyWork(reply);
+          updateExportButtons();
+        } catch (err) {
+          appendMessage("error", `Network error: ${err.message}`);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      ciaForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const course = document.getElementById("courseInput").value.trim();
+        const unit = document.getElementById("unitInput").value.trim();
+        const cos = document.getElementById("cosInput").value.trim();
+        const totalMarks = document.getElementById("marksInput").value.trim();
+        const duration = document.getElementById("durationInput").value.trim();
+        const format = document.getElementById("formatInput").value.trim();
+        const notes = document.getElementById("notesInput").value.trim();
+        const studentOnly = document.getElementById("studentOnlyCheck").checked;
+
+        const promptLines = [
+          `Course: ${course}`,
+          `Unit / Topic: ${unit}`,
+          `Course Outcomes:\n${cos}`,
+          `Total: ${totalMarks} marks`,
+          `Duration: ${duration} minutes`,
+          `Question Format: ${format}`,
+        ];
+        if (notes) promptLines.push(`Syllabus / Notes:\n${notes}`);
+        if (studentOnly) promptLines.push("Please give only the student paper (no answers / student copy).");
+
+        const userText = promptLines.join("\n\n");
+        conversation = [{ role: "user", content: userText }];
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        ciaThread.innerHTML = "";
+        appendMessage("user", userText);
+        sendConversation();
+      });
+
+      followupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = followupInput.value.trim();
+        if (!text) return;
+        followupInput.value = "";
+        conversation.push({ role: "user", content: text });
+        appendMessage("user", text);
+        sendConversation();
+      });
+
+      resetPaperBtn.addEventListener("click", () => {
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        conversation = [];
+        lastAssistantReply = "";
+        ciaThread.innerHTML = "";
+        ciaThread.appendChild(ciaEmptyState);
+        ciaEmptyState.classList.remove("hidden");
+        updateExportButtons();
+      });
+
+      function extractStudentPaper(text) {
+        const marker = /---\s*FACULTY ONLY[\s\S]*/i;
+        return text.replace(marker, "").trim();
+      }
+
+      async function copyText(btn, text) {
+        const orig = btn.textContent;
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+
+      copyStudentBtn.addEventListener("click", () => {
+        if (lastAssistantReply) copyText(copyStudentBtn, extractStudentPaper(lastAssistantReply));
+      });
+
+      copyFullBtn.addEventListener("click", () => {
+        if (lastAssistantReply) copyText(copyFullBtn, lastAssistantReply);
+      });
+
+      function cleanForPdf(str) {
+        return (str || "")
+          .replace(/```[a-z]*\n?/gi, "")
+          .replace(/```/g, "")
+          .replace(/₹/g, "Rs. ")
+          .replace(/✔/g, "[OK]")
+          .replace(/—/g, "-")
+          .replace(/–/g, "-")
+          .trim();
+      }
+
+      function mapBloomCode(raw) {
+        const val = (raw || "").trim();
+        if (/^L[1-6]$/i.test(val)) return val.toUpperCase();
+        const lower = val.toLowerCase();
+        if (lower.includes("remember")) return "L1";
+        if (lower.includes("understand")) return "L2";
+        if (lower.includes("apply")) return "L3";
+        if (lower.includes("analy")) return "L4";
+        if (lower.includes("evaluat")) return "L5";
+        if (lower.includes("creat")) return "L6";
+        return val || "-";
+      }
+
+      function parseQuestionsForTable(studentText, clean = cleanForPdf) {
+        const lines = clean(studentText).split("\n");
+        const rows = [];
+        let currentQNo = "";
+        let currentLines = [];
+
+        const tagRegex = /\[([^\]]*?CO\d+[^\]]*?)\]/i;
+
+        function flushQuestion(tagStr) {
+          let qText = currentLines.join("\n").trim();
+          let marks = "-";
+          let bl = "-";
+          let co = "-";
+
+          if (tagStr) {
+            const parts = tagStr.split("|").map((p) => p.trim());
+            for (const p of parts) {
+              if (/^CO\d+/i.test(p)) co = p.toUpperCase();
+              else if (/(\d+)\s*marks?/i.test(p)) marks = p.match(/(\d+)\s*marks?/i)[1];
+              else if (/^(L[1-6]|remember|understand|apply|analy|evaluat|creat)/i.test(p)) bl = mapBloomCode(p);
+            }
+          }
+          if (qText) {
+            rows.push([currentQNo || "-", qText, marks, bl, co]);
+          }
+          currentLines = [];
+        }
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (/^(Unit:|Total Marks:|Duration:|Marks check:|Bloom's mix:)/i.test(line)) continue;
+          if (/–\s*CIA|-\s*CIA/i.test(line) && rows.length === 0 && !currentQNo) continue;
+
+          const qStart = line.match(/^(Q?\d+)\.\s*(.*)$/i);
+          const subStart = line.match(/^\(([a-z])\)\s*(.*)$/i);
+
+          if (qStart) {
+            if (currentLines.length) flushQuestion("");
+            currentQNo = qStart[1].toUpperCase();
+            let rest = qStart[2];
+            const m = rest.match(tagRegex);
+            if (m) {
+              rest = rest.replace(tagRegex, "").trim();
+              currentLines.push(rest);
+              flushQuestion(m[1]);
+              currentQNo = "";
+            } else {
+              if (rest) currentLines.push(rest);
+            }
+          } else if (subStart) {
+            if (currentLines.length) flushQuestion("");
+            currentQNo = `(${subStart[1].toLowerCase()})`;
+            let rest = subStart[2];
+            const m = rest.match(tagRegex);
+            if (m) {
+              rest = rest.replace(tagRegex, "").trim();
+              currentLines.push(rest);
+              flushQuestion(m[1]);
+              currentQNo = "";
+            } else {
+              if (rest) currentLines.push(rest);
+            }
+          } else {
+            const m = line.match(tagRegex);
+            if (m) {
+              const beforeTag = line.replace(tagRegex, "").trim();
+              if (beforeTag) currentLines.push(beforeTag);
+              flushQuestion(m[1]);
+              currentQNo = "";
+            } else {
+              currentLines.push(line);
+            }
+          }
+        }
+        if (currentLines.length) flushQuestion("");
+        return rows;
+      }
+
+      downloadPdfBtn.addEventListener("click", () => {
+        if (!lastAssistantReply) return;
+        const dept = cleanForPdf(document.getElementById("deptInput").value) || "Internal Assessment";
+        const course = cleanForPdf(document.getElementById("courseInput").value) || "Course";
+        const unit = cleanForPdf(document.getElementById("unitInput").value);
+        const totalMarks = document.getElementById("marksInput").value.trim() || "-";
+        const duration = document.getElementById("durationInput").value.trim() || "-";
+        const cosRaw = cleanForPdf(document.getElementById("cosInput").value);
+        const fileSlug = course.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+        if (window.jspdf && window.jspdf.jsPDF && typeof window.jspdf.jsPDF.API.autoTable === "function") {
+          const { jsPDF } = window.jspdf;
+          const doc = (window.SterlingPDF && SterlingPDF.create()) || new jsPDF({ unit: "pt", format: "a4" }); // page size from My settings
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 40;
+
+          // Split student paper vs FACULTY ONLY section
+          const parts = cleanForPdf(lastAssistantReply).split(/(?=---\s*FACULTY ONLY)/i);
+          const studentPart = parts[0] || "";
+          const facultyPart = parts.length > 1 ? parts.slice(1).join("\n") : "";
+
+          // 1. College letterhead, then the centered exam header
+          let y = window.SterlingPDF ? SterlingPDF.letterhead(doc, { minY: 46, margin }) : 46;
+          const lhCollege = (((window.SterlingPDF && SterlingPDF.branding()) || {}).college || "").trim().toLowerCase();
+          doc.setFont("times", "bold");
+          doc.setFontSize(14);
+          if (!(y !== 46 && lhCollege && dept.trim().toLowerCase() === lhCollege)) { // don't repeat the college name
+            doc.text(dept, pageWidth / 2, y, { align: "center" });
+            y += 18;
+          }
+
+          doc.setFontSize(11.5);
+          doc.text("Continuous Internal Assessment (CIA)", pageWidth / 2, y, { align: "center" });
+          y += 15;
+
+          doc.setFont("times", "bold");
+          doc.setFontSize(11);
+          doc.text(unit ? `${course} - ${unit}` : course, pageWidth / 2, y, { align: "center" });
+          y += 22;
+
+          // 2. Time & Maximum Marks row
+          doc.setFont("times", "normal");
+          doc.setFontSize(10.5);
+          doc.text(`Time: ${duration} Minutes`, margin, y);
+          doc.text(`Maximum Marks: ${totalMarks}`, pageWidth - margin, y, { align: "right" });
+          y += 18;
+
+          // 3. Course Outcomes Table
+          const coRows = cosRaw
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .map((l) => {
+              const m = l.match(/^(CO\d+)\s*[:.\-]?\s*(.*)$/i);
+              return m ? [m[1].toUpperCase(), m[2]] : ["CO", l];
+            });
+
+          if (coRows.length > 0) {
+            doc.setFont("times", "bold");
+            doc.setFontSize(10.5);
+            doc.text("Course Outcomes", margin, y);
+            y += 13;
+            doc.setFont("times", "normal");
+            doc.setFontSize(9.5);
+            doc.text("On completion of the course, the student will be able to:", margin, y);
+            y += 6;
+
+            doc.autoTable({
+              startY: y,
+              margin: { left: margin, right: margin },
+              body: coRows,
+              theme: "grid",
+              styles: {
+                font: "times",
+                fontSize: 9.5,
+                textColor: [20, 20, 20],
+                lineColor: [60, 60, 60],
+                lineWidth: 0.6,
+                cellPadding: 4,
+              },
+              columnStyles: {
+                0: { cellWidth: 46, fontStyle: "bold" },
+                1: { cellWidth: "auto" },
+              },
+            });
+            y = doc.lastAutoTable.finalY + 14;
+          }
+
+          // 4. Bloom's Taxonomy Legend
+          doc.setFont("times", "bold");
+          doc.setFontSize(9.5);
+          doc.text("BL - Bloom's Taxonomy Levels", margin, y);
+          y += 12;
+          doc.setFont("times", "normal");
+          doc.setFontSize(9);
+          doc.text("(L1 - Remember, L2 - Understand, L3 - Apply, L4 - Analyse, L5 - Evaluate, L6 - Create)", margin, y);
+          y += 10;
+
+          // 5. Questions Table
+          const qRows = parseQuestionsForTable(studentPart);
+          if (qRows.length > 0) {
+            doc.autoTable({
+              startY: y,
+              margin: { left: margin, right: margin },
+              head: [["Q. No.", "Questions", "Marks", "BL", "CO"]],
+              body: qRows,
+              theme: "grid",
+              headStyles: {
+                fillColor: [245, 245, 245],
+                textColor: [15, 15, 15],
+                font: "times",
+                fontStyle: "bold",
+                fontSize: 9.5,
+                lineColor: [40, 40, 40],
+                lineWidth: 0.7,
+                halign: "center",
+              },
+              styles: {
+                font: "times",
+                fontSize: 9.5,
+                textColor: [20, 20, 20],
+                lineColor: [60, 60, 60],
+                lineWidth: 0.6,
+                cellPadding: 5,
+                valign: "top",
+              },
+              columnStyles: {
+                0: { cellWidth: 42, halign: "center", fontStyle: "bold" },
+                1: { cellWidth: "auto" },
+                2: { cellWidth: 40, halign: "center" },
+                3: { cellWidth: 34, halign: "center" },
+                4: { cellWidth: 40, halign: "center" },
+              },
+            });
+          } else {
+            // Fallback plain text if parsing found no tagged rows
+            const lines = doc.splitTextToSize(studentPart, pageWidth - margin * 2);
+            doc.text(lines, margin, y + 10);
+          }
+
+          // 6. FACULTY ONLY Answer Key on a new page
+          if (facultyPart.trim()) {
+            doc.addPage();
+            let fy = margin;
+            doc.setFont("times", "bold");
+            doc.setFontSize(12);
+            doc.text("FACULTY ONLY - Answer Key & Marking Scheme", margin, fy);
+            fy += 20;
+
+            doc.setFont("times", "normal");
+            doc.setFontSize(10);
+            const cleanFaculty = facultyPart.replace(/---\s*FACULTY ONLY[^\n]*\n?/i, "").trim();
+            const fParagraphs = cleanFaculty.split("\n");
+            for (const para of fParagraphs) {
+              const wrapped = doc.splitTextToSize(para || " ", pageWidth - margin * 2);
+              for (const line of wrapped) {
+                if (fy + 14 > pageHeight - margin) {
+                  doc.addPage();
+                  fy = margin;
+                }
+                doc.text(line, margin, fy);
+                fy += 14;
+              }
+            }
+          }
+
+          if (window.SterlingPDF) SterlingPDF.finish(doc, { margin });
+          doc.save(`${fileSlug}-cia.pdf`);
+          return;
+        }
+
+        // Fallback if jsPDF CDN is unavailable
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.write(`<pre style="font-family:serif;white-space:pre-wrap;padding:32px;line-height:1.5;">${lastAssistantReply.replace(/</g, "&lt;")}</pre>`);
+          win.document.close();
+          win.print();
+        }
+      });
+
+      // ---------- Word (.docx) download ----------
+      function cleanForWord(str) {
+        return (str || "").replace(/```[a-z]*\n?/gi, "").replace(/```/g, "").trim();
+      }
+
+      function parseCoRows(raw) {
+        return cleanForWord(raw)
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => {
+            const m = l.match(/^(CO\d+)\s*[:.\-]?\s*(.*)$/i);
+            return m ? [m[1].toUpperCase(), m[2]] : ["CO", l];
+          });
+      }
+
+      async function downloadWord(btn, includeKey) {
+        if (!lastAssistantReply) return;
+        const parts = cleanForWord(lastAssistantReply).split(/(?=---\s*FACULTY ONLY)/i);
+        const studentPart = parts[0] || "";
+        const facultyPart = parts.length > 1
+          ? parts.slice(1).join("\n").replace(/---\s*FACULTY ONLY[^\n]*\n?/i, "").trim()
+          : "";
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Preparing…";
+        try {
+          const resp = await fetch("/api/cia-setter/export-docx", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              header: {
+                dept: val("deptInput"),
+                course: val("courseInput"),
+                unit: val("unitInput"),
+                marks: val("marksInput"),
+                duration: val("durationInput"),
+              },
+              cos: parseCoRows(document.getElementById("cosInput").value),
+              questions: parseQuestionsForTable(studentPart, cleanForWord),
+              student_text: studentPart,
+              faculty_text: facultyPart,
+              include_key: includeKey,
+            }),
+          });
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            alert(err.error || "Could not create the Word file.");
+            return;
+          }
+          const blob = await resp.blob();
+          const match = /filename="([^"]+)"/.exec(resp.headers.get("Content-Disposition") || "");
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = match ? match[1] : "cia-question-paper.docx";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          if (includeKey && !facultyPart) alert("Downloaded. Note: this paper had no FACULTY ONLY answer key section.");
+        } catch (e) {
+          alert("Could not create the Word file: " + e.message);
+        } finally {
+          btn.textContent = orig;
+          btn.disabled = !lastAssistantReply;
+        }
+      }
+
+      wordStudentBtn.addEventListener("click", () => downloadWord(wordStudentBtn, false));
+      wordKeyBtn.addEventListener("click", () => downloadWord(wordKeyBtn, true));
+
+      // ---------- My Work (saved history) ----------
+      const HISTORY_FIELDS = ["deptInput","courseInput","unitInput","cosInput","marksInput","durationInput","formatInput","notesInput","studentOnlyCheck"];
+      function val(id) {
+        const el = document.getElementById(id);
+        return el ? String(el.value || "").trim() : "";
+      }
+      async function saveToMyWork(reply) {
+        historyId = await SterlingHistory.save({
+          id: historyId,
+          tool: "cia",
+          title: [val("courseInput"), val("unitInput")].filter(Boolean).join(" · ") || "Question paper",
+          summary: reply,
+          state: { conversation, lastAssistantReply, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+        });
+      }
+      // College setup: fill in the department and college once
+      if (window.SterlingProfile && !SterlingHistory.openIdFromUrl()) {
+        SterlingProfile.prefill({ deptInput: SterlingProfile.departmentLine() });
+      }
+
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (!item || item.tool !== "cia") {
+          appendMessage("error", "That saved item could not be found in this browser.");
+          return;
+        }
+        const st = item.state || {};
+        SterlingHistory.restoreFields(st.fields);
+        conversation = Array.isArray(st.conversation) ? st.conversation : [];
+        lastAssistantReply = st.lastAssistantReply || "";
+        historyId = item.id;
+        ciaThread.innerHTML = "";
+        conversation.forEach((m) => appendMessage(m.role === "assistant" ? "assistant" : "user", m.content));
+        updateExportButtons();
+      })();
+    })();
+  </script>
+</body>
+</html>

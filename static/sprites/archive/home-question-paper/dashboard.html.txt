@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Home — STERLING IQ</title>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script>try { if (localStorage.getItem("sq-motion") === "off") document.documentElement.classList.add("motion-off"); } catch (e) {}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the page</a>
+  {{ site_nav("home") }}
+  {# after the shared stylesheets, so it wins without fighting them #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='paper.css', v='2026121802') }}" />
+  <main class="dash qp" id="main" tabindex="-1">
+    <header class="qp-mast">
+      <p class="qp-college" id="mastCollege">Sterling IQ</p>
+      <p class="qp-dept" id="mastDept">Faculty Studio</p>
+      <div class="qp-rule" aria-hidden="true"></div>
+      <div class="qp-line">
+        <span id="dashDatePill"></span>
+        <p class="ai-status" id="aiStatus" role="status" hidden><span id="aiStatusText"></span></p>
+      </div>
+    </header>
+
+    <div class="qp-top">
+      <div class="qp-desk">
+        <section aria-labelledby="greeting">
+          <h1 id="greeting">Welcome</h1>
+          <p class="qp-lead" id="heroCollege">Describe any question paper, class pack, slide deck or rubric in plain words and the right tool opens, ready to go.</p>
+          <form class="ask-home" action="/ask" method="get" role="search" data-ask-home>
+            <label class="visually-hidden" for="askHomeInput">Tell STERLING IQ what you need</label>
+            <input id="askHomeInput" name="q" type="search" placeholder="unit 2 marketing question paper, 20 marks" autocomplete="off" required />
+            <button type="submit">Open</button>
+          </form>
+          <nav class="quick" aria-label="Quick actions">
+            <a href="/syllabus" data-tool="syllabus">My Syllabus</a>
+            <a href="/class-pack" data-tool="classpack">Prepare a class</a>
+            <a href="/cia-setter" data-tool="cia">Set a question paper</a>
+            <a href="/answer-evaluator" data-tool="evaluator">Mark answer sheets</a>
+          </nav>
+        </section>
+
+        <div class="setup-banner" id="setupBanner" hidden>
+          <p><strong>Personalise your studio:</strong> Add your department, programme and export preferences once, and every tool pre-fills them automatically.</p>
+          <a href="/setup">Configure settings</a>
+        </div>
+
+        <section class="qp-recent" id="recentSection" aria-labelledby="sec-recent">
+          <div class="qp-recent-head">
+            <h2 id="sec-recent">Continue where you left off</h2>
+            <a href="/my-work">View all saved work</a>
+          </div>
+          <div id="recentGrid">
+            {% for w in (62, 48, 56, 40) %}<div class="qp-work" aria-hidden="true"><span class="sq-skel-line" style="width:{{ w }}%;height:16px"></span></div>{% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <section class="qp-stage" id="homeStage" aria-label="What the tools do">
+        <div class="qp-stage-bar">
+          <p id="stageTag">Example</p>
+          <button type="button" id="motionBtn" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path class="i-pause" d="M3 2h3v10H3zM8 2h3v10H8z"/><path class="i-play" d="M3 1.5v11l9-5.5z"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+        {% include "_home_stage.html" %}
+        <div class="qp-stage-text">
+          <strong id="heroName">My Syllabus</strong>
+          <p id="heroLine">Save it once and every tool knows your units and outcomes.</p>
+        </div>
+        <div class="qp-steps" role="group" aria-label="See what each tool does">
+          {% for label in ("Syllabus", "Slides", "Papers", "Marking", "In class") %}<button type="button" data-step="{{ loop.index0 }}"><i aria-hidden="true"></i>{{ label }}</button>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    {% set SECTIONS = [
+      {"cls": "plan", "title": "Plan the semester", "sub": "Anchor your units, outcomes and scholarly readings once", "cards": [
+        {"tool": "syllabus", "href": "/syllabus", "name": "My Syllabus", "tag": "Units · COs · Schedule", "desc": "Upload or paste your syllabus once; every tool inherits units, topics, COs and semester dates."},
+        {"tool": "references", "href": "/references", "name": "References", "tag": "OpenAlex · APA/IEEE", "desc": "Search peer-reviewed papers and background readings with verified APA, Harvard, MLA and IEEE citations."},
+      ]},
+      {"cls": "prepare", "title": "Prepare a class", "sub": "Draft complete teaching packs, slide decks and case activities", "cards": [
+        {"tool": "classpack", "href": "/class-pack", "name": "Class Pack", "tag": "4-in-1 Pack", "desc": "Lesson plan, slide deck, speaker script and 5-minute exit quiz generated together in one click."},
+        {"tool": "ppt", "href": "/ppt-builder", "name": "Slides & Teaching Script", "tag": "PPTX + Notes", "desc": "Structured lecture slides with verbatim speaker notes you can refine by chatting."},
+        {"tool": "platform", "href": "/platform", "name": "Teaching Assistant", "tag": "6 Specialist Agents", "desc": "Corporate case studies, classroom activities, assignments and Python-verified quantitative problems."},
+      ]},
+      {"cls": "assess", "title": "Assess students", "sub": "CO-mapped exam papers, batch grading and kind rubric feedback", "cards": [
+        {"tool": "cia", "href": "/cia-setter", "name": "Question Paper", "tag": "Paper + Faculty Key", "desc": "CO-mapped internal test paper with a separate faculty-only marking scheme in Word and PDF."},
+        {"tool": "evaluator", "href": "/answer-evaluator", "name": "Mark Answer Sheets", "tag": "Single or Whole Class", "desc": "Evaluate typed or photographed scripts against your key and export an Excel marks register."},
+        {"tool": "feedback", "href": "/feedback-automation", "name": "Assignment Feedback", "tag": "Rubric Comments", "desc": "Constructive, criterion-by-criterion student feedback grounded in their own submission."},
+        {"tool": "rubric", "href": "/rubric-builder", "name": "Rubric Builder", "tag": "Editable Matrix", "desc": "Turn any assignment brief into a structured marking matrix with direct hand-off to Feedback."},
+      ]},
+      {"cls": "inclass", "title": "In the classroom", "sub": "Interactive team games and business maths you can see move", "cards": [
+        {"tool": "simulator", "href": "/simulator", "name": "Business Simulator", "tag": "Offline · Projector", "desc": "Live team strategy simulations for segmentation, break-even CVP charts and production matrices."},
+        {"tool": "explorer", "href": "/math-explorer", "name": "Math in Business", "tag": "28 topics", "desc": "Interactive mathematical curves, real company examples and voice explanations for management topics."},
+      ]},
+    ] %}
+
+    <div class="qp-sections">
+      {% for section in SECTIONS %}
+      <section class="qp-sec" aria-labelledby="sec-{{ section.cls }}" data-tool-group data-cat="{{ section.cls }}">
+        <div class="qp-sec-head">
+          <h2 id="sec-{{ section.cls }}">{{ section.title }}</h2>
+          <p>{{ section.sub }}</p>
+        </div>
+        <ol class="qp-list">
+          {% for card in section.cards %}
+          <li>
+            <a class="qp-tool" href="{{ card.href }}" data-tool="{{ card.tool }}">
+              <span class="qp-num" aria-hidden="true"><svg viewBox="0 0 44 40"><path pathLength="1" d="M30 5C17 1 5 8 4 20c-1 11 10 17 21 15 11-2 17-11 14-20C36 6 24 2 14 7"/></svg></span>
+              <span class="qp-tool-text">
+                <span class="tool-name">{{ card.name }}</span>
+                <span class="qp-desc">{{ card.desc }}</span>
+              </span>
+              <span class="qp-tag">{{ card.tag }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+        <div class="qp-fig" aria-hidden="true">{% for card in section.cards %}<span class="scene" data-scene="{{ card.tool }}"></span>{% endfor %}</div>
+      </section>
+      {% endfor %}
+    </div>
+
+    <p class="qp-note"><strong>Faculty-in-the-loop assurance:</strong> Every AI output is an editable first draft prepared for your review. Items marked <code>CHECK</code> warrant a quick verify before sharing with students.</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='vendor/anime.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='home.js', v='2026121802') }}"></script>
+</body>
+</html>

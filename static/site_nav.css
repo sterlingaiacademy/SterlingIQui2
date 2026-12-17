@@ -1,0 +1,194 @@
+/* Shared menus, command search and toast. The journey line, top row and colours are in paper.css. */
+:root { --topbar-h: 72px; --side-w: 0px; }
+
+/* ---- Account Dropdown ---- */
+.site-dropdown {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  padding: 7px;
+  background: var(--bg-ffffff, #ffffff);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 15px;
+  box-shadow: var(--shadow-float);
+  animation: ui-pop 0.14s var(--ease-bounce);
+}
+
+.site-dropdown[hidden] { display: none; }
+
+.site-account-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  font: 500 11.8px/1.4 var(--font-sans);
+  color: var(--ink-muted);
+  word-break: break-word;
+}
+
+.site-account-head strong {
+  font: 700 13.2px/1.3 var(--font-serif);
+  color: var(--ink);
+}
+
+.site-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 8.5px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: 700 13.2px/1.25 var(--font-sans);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.site-dropdown-item:hover,
+.site-dropdown-item.is-active {
+  background: var(--navy-soft);
+  color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+}
+
+.site-logout-btn:hover {
+  background: var(--danger-soft);
+  color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff);
+}
+
+.site-flash-wrap {
+  max-width: 1240px;
+  margin: 16px auto 0;
+  padding: 0 44px;
+}
+
+/* ---- Command Palette Modal (Ctrl K) ---- */
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: start center;
+  padding-top: calc(11vh / var(--ui-size, 1));
+  background: rgba(26, 34, 52, 0.35);
+  backdrop-filter: blur(5px);
+  animation: ui-pop 0.14s var(--ease-bounce);
+}
+
+.cmdk-backdrop[hidden] { display: none; }
+
+.cmdk {
+  width: min(580px, calc(calc(100vw / var(--ui-size, 1)) - 28px));
+  background: var(--bg-ffffff, #ffffff);
+  border: 2px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.cmdk-input-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 18px;
+  border-bottom: 1.5px solid var(--border);
+  color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff);
+  background: var(--bg-fffdf8, #fffdf8);
+}
+
+.cmdk-input {
+  flex: 1;
+  height: 54px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 600 15.5px/1 var(--font-sans);
+  color: var(--ink);
+}
+
+.cmdk-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  max-height: min(368px, calc(85vh / var(--ui-size, 1) - 90px));
+  overflow-y: auto;
+}
+
+.cmdk-group {
+  padding: 8px 10px 4px;
+  font: 800 10.5px/1.2 var(--font-sans);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: 700 14px/1.3 var(--font-sans);
+  color: var(--ink);
+}
+
+.cmdk-item small {
+  display: block;
+  font: 500 12.2px/1.35 var(--font-sans);
+  color: var(--ink-muted);
+}
+
+.cmdk-item[aria-selected="true"] {
+  background: var(--navy-soft);
+  color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff);
+}
+
+.cmdk-empty { padding: 24px; text-align: center; color: var(--ink-muted); font-size: 14px; }
+
+.cmdk-foot {
+  display: flex;
+  gap: 16px;
+  padding: 9px 18px;
+  border-top: 1.5px solid var(--border);
+  background: var(--surface-subtle);
+  font: 600 12px/1 var(--font-sans);
+  color: var(--ink-muted);
+}
+
+.cmdk-foot kbd {
+  font: 700 10.5px/1 var(--font-mono);
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--bg-ffffff, #ffffff);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+
+/* ---- Toast ---- */
+.my-work-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 200;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: #16a34a;
+  border: 2px solid #117a37;
+  box-shadow: 0 4px 0 #117a37, 0 14px 28px rgba(22, 163, 74, 0.3);
+  color: #ffffff;
+  font: 800 14px/1.3 var(--font-sans);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-bounce);
+}
+.my-work-toast.show { opacity: 1; transform: none; pointer-events: auto; }
+
+.site-dropdown-item[hidden], .site-group[hidden] { display: none !important; }
+

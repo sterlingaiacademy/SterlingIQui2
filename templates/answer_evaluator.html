@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+{% from "_site_nav.html" import site_nav, page_story %}
+<html lang="en" class="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#faf7f0" />
+  <title>Mark Answer Sheets — STERLING IQ</title>
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+  <link rel="icon" href="{{ url_for('static', filename='sterling-iq-shield.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2026121810') }}" />
+  <style>
+    .eval-grid { display: grid; align-items: start; }
+    .eval-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .eval-field > label { display: block; }
+    .eval-input, .eval-textarea, .eval-select { width: 100%; box-sizing: border-box; }
+    .eval-textarea { resize: vertical; min-height: 96px; line-height: 1.45; }
+    .eval-upload-box { border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface-subtle); margin-top: 10px; }
+    .eval-upload-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--ink-soft); }
+    .eval-upload-row input[type="file"] { font-size: 13.5px; max-width: 240px; }
+    .eval-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .eval-thumb { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); }
+    .eval-primary-btn { width: 100%; cursor: pointer; margin-top: 8px; }
+    .eval-primary-btn:disabled { cursor: not-allowed; }
+    .eval-output-card { display: flex; flex-direction: column; }
+    .eval-output-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .eval-output-toolbar .eval-card-title { margin-bottom: 0; }
+    .eval-toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .eval-export { flex-basis: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .eval-export-label { font-size: 13.5px; color: var(--ink-muted); margin-right: 4px; }
+    .eval-mini-btn { cursor: pointer; }
+    .eval-mini-btn:disabled { cursor: not-allowed; }
+    .eval-thread { flex: 1; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: calc(64vh / var(--ui-size, 1)); padding-right: 4px; }
+    .eval-msg { word-break: break-word; }
+    .eval-msg.user, .eval-msg.error { white-space: pre-wrap; }
+    .eval-report-table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--surface); }
+    .eval-report-table th, .eval-report-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .eval-followup { display: flex; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .eval-followup input { flex: 1; }
+    .eval-followup button { border: none; padding: 0 20px; color: #fff; cursor: pointer; }
+    .eval-followup button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .eval-mode { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 20px; }
+    .eval-mode button { border: none; background: transparent; cursor: pointer; }
+    .class-add { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .class-add-btn { flex: 1 1 auto; cursor: pointer; color: color-mix(in srgb, var(--navy) var(--ink-keep, 100%), #fff); }
+    .eval-field > .class-check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 400 !important; color: var(--ink-soft); margin: 12px 0 10px; }
+    .class-check input { margin-top: 4px; }
+    .class-summary { font-size: 14px; color: var(--ink); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .class-paste { margin: 10px 0 12px; }
+    .class-paste label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    .class-paste .eval-textarea { min-height: 140px; margin-bottom: 8px; }
+    .class-view { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+    .class-view[hidden], .class-viewing[hidden], .eval-followup[hidden], .eval-thread[hidden] { display: none; }
+    .class-progress-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .class-progress-head strong { display: block; font-size: 16px; color: var(--ink); }
+    .class-progress-head span { font-size: 14px; color: var(--ink-muted); }
+    .class-progress-actions { display: flex; gap: 8px; }
+    .class-bar { height: 6px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
+    .class-bar span { display: block; height: 100%; width: 0; background: var(--navy); transition: width 0.15s ease-out; }
+    .class-table-wrap { overflow: auto; max-height: calc(60vh / var(--ui-size, 1)); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .class-table { width: 100%; border-collapse: collapse; }
+    .class-table th { position: sticky; top: 0; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-strong); z-index: 1; }
+    .class-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .class-table tr:last-child td { border-bottom: none; }
+    .class-table .num { color: var(--ink-muted); width: 32px; }
+    .class-table input { width: 100%; min-width: 120px; border: 1px solid transparent; border-radius: var(--radius-sm); padding: 5px 7px; font: 400 14px/1.2 var(--font-sans); background: transparent; color: var(--ink); }
+    .class-table input:hover, .class-table input:focus { border-color: var(--border-strong); background: var(--surface); outline: none; }
+    .class-src { color: var(--ink-soft); white-space: nowrap; }
+    .class-status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--surface-subtle); color: var(--ink-soft); }
+    .class-status.marking { background: var(--navy-soft); color: color-mix(in srgb, var(--navy-lip) var(--ink-keep, 100%), #fff); }
+    .class-status.done { background: rgba(30, 122, 76, 0.1); color: color-mix(in srgb, var(--emerald) var(--ink-keep, 100%), #fff); }
+    .class-status.check { background: var(--bg-fffaeb, #fffaeb); color: var(--fg-b54708, #b54708); }
+    .class-status.error, .class-status.needs { background: var(--bg-fef3f2, #fef3f2); color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); }
+    .class-err { font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--danger) var(--ink-keep, 100%), #fff); margin-top: 4px; max-width: 280px; }
+    .class-marks { font-weight: 600; white-space: nowrap; }
+    .class-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+    .class-viewing { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; color: var(--ink-soft); }
+    .class-viewing strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  {% call site_nav("evaluator") %}
+        <button class="nav-btn subtle" id="resetEvalBtn" type="button">Start over</button>
+    {% endcall %}
+  <div class="eval-shell">
+
+    <section class="eval-header page-band">
+      <div class="page-words" data-examples="evaluator">
+        <h1 class="eval-title">Mark Answer Sheets</h1>
+        <p class="eval-sub">Marks with reasons, for one student or the whole class.</p>
+      </div>
+      {{ page_story("evaluator") }}
+    </section>
+
+    <div class="eval-grid">
+      <!-- Left: Teacher Inputs -->
+      <form class="eval-card" id="evalForm">
+        <div class="eval-mode" role="group" aria-label="How many answer sheets">
+          <button type="button" id="modeOneBtn" aria-pressed="true" title="Mark one sheet and refine it">One student</button>
+          <button type="button" id="modeClassBtn" aria-pressed="false" title="Mark many sheets in one go">Whole class</button>
+        </div>
+
+        <div class="eval-form-row">
+          <div class="eval-field">
+            <label for="subjectInput">Subject *</label>
+            <input class="eval-input" id="subjectInput" type="text" placeholder="e.g. Financial Management" required />
+          </div>
+          <div class="eval-field">
+            <label for="evalMarksInput">Total marks *</label>
+            <input class="eval-input" id="evalMarksInput" type="number" min="1" placeholder="e.g. 20" required />
+          </div>
+        </div>
+
+        <div class="eval-field">
+          <label for="qPaperInput">Question paper *</label>
+          <textarea class="eval-textarea" id="qPaperInput" placeholder="Paste the questions" required></textarea>
+          <span class="field-hint">Include the marks for each question.</span>
+        </div>
+
+        <div class="eval-field">
+          <label for="rubricInput">Answer key or rubric *</label>
+          <textarea class="eval-textarea" id="rubricInput" placeholder="Paste model answers or the marking scheme" required></textarea>
+        </div>
+
+        <div class="eval-field" id="singleStudentField">
+          <label for="studentInput">Student name or roll no.</label>
+          <input class="eval-input" id="studentInput" type="text" placeholder="Optional, e.g. Roll 24" />
+        </div>
+
+        <div class="eval-field" id="singleSheetField">
+          <label for="answerSheetInput">Student's answers</label>
+          <textarea class="eval-textarea" id="answerSheetInput" placeholder="Paste typed answers, or add photos below"></textarea>
+
+          <div class="eval-upload-box">
+            <div class="eval-upload-row">
+              <span>Photos or scans</span>
+              <input id="sheetImagesInput" type="file" accept="image/*" multiple aria-label="Answer sheet photos or scans" />
+            </div>
+            <div class="eval-thumbs hidden" id="imageThumbs"></div>
+          </div>
+        </div>
+
+        <div class="eval-field" id="classPanel" hidden>
+          <label>Answer sheets</label>
+          <div class="class-add">
+            <button type="button" class="class-add-btn" id="classPhotosBtn">Add photos</button>
+            <button type="button" class="class-add-btn" id="pasteToggleBtn" aria-expanded="false" aria-controls="pasteBox">Paste typed answers</button>
+          </div>
+          <input id="classPhotosInput" type="file" accept="image/*" multiple class="visually-hidden" tabindex="-1" aria-hidden="true" />
+          <input id="rowPhotosInput" type="file" accept="image/*" multiple class="visually-hidden" tabindex="-1" aria-hidden="true" />
+          <span class="field-hint">One photo per student, named from the file (e.g. <em>Roll 21.jpg</em>). Rename in the list.</span>
+          <label class="class-check"><input type="checkbox" id="groupPagesCheck" /> <span>Some students have several pages (<em>Riya_1.jpg</em>, <em>Riya_2.jpg</em>)</span></label>
+          <div class="class-paste" id="pasteBox" hidden>
+            <label for="pasteInput">Start each student with <strong>###</strong> and their name</label>
+            <textarea class="eval-textarea" id="pasteInput" placeholder="### Riya Sharma&#10;Q1. Market segmentation means...&#10;&#10;### Roll 22&#10;Q1. ..."></textarea>
+            <button type="button" class="eval-mini-btn" id="pasteAddBtn">Add these students</button>
+          </div>
+          <div class="class-summary" id="classSummary" role="status">No students added yet.</div>
+        </div>
+
+        <details class="more-options">
+          <summary>Marking style</summary>
+          <div class="eval-field">
+            <label for="modeSelect">Grading mode</label>
+            <select class="eval-select" id="modeSelect">
+              <option value="Balanced" selected>Balanced (default)</option>
+              <option value="Strict">Strict</option>
+              <option value="Lenient">Lenient</option>
+            </select>
+          </div>
+        </details>
+
+        <button class="eval-primary-btn" id="evaluateBtn" type="submit">Mark answer sheet</button>
+      </form>
+
+      <!-- Right: Evaluation Report & Follow-up -->
+      <section class="eval-card eval-output-card">
+        <div class="eval-output-toolbar">
+          <span class="eval-card-title">Report</span>
+          <div class="eval-toolbar-actions">
+            <button class="eval-mini-btn" id="nextStudentBtn" type="button" title="Clear the answers, keep the question paper and key">Next student</button>
+            <button class="eval-mini-btn" id="showClassBtn" type="button" hidden>Class list</button>
+          </div>
+          <div class="eval-export" role="group" aria-label="Export">
+            <span class="eval-export-label">Export</span>
+            <button class="eval-mini-btn" id="downloadXlsxBtn" type="button" disabled title="Marks register for every marked student">Excel register <span id="batchCount">(0)</span></button>
+            <button class="eval-mini-btn" id="copyFeedbackBtn" type="button" disabled title="Copy only the feedback for the student">Copy feedback</button>
+            <button class="eval-mini-btn" id="copyFullBtn" type="button" disabled>Copy report</button>
+            <button class="eval-mini-btn" id="downloadPdfBtn" type="button" disabled>Download PDF</button>
+            <button class="eval-mini-btn" id="downloadWordBtn" type="button" disabled title="Editable Word file of this report">Word</button>
+          </div>
+        </div>
+
+        <div class="class-viewing" id="classViewing" hidden>
+          <button class="eval-mini-btn" id="backToClassBtn" type="button">← Class list</button>
+          <span>Report for <strong id="classViewingName"></strong>. Changes here update the class list.</span>
+        </div>
+
+        <div class="class-view" id="classView" hidden>
+          <div class="class-progress-head">
+            <div><strong id="classProgressText">No answer sheets yet</strong><span id="classProgressSub">Add them on the left. Everyone is marked against the same key.</span></div>
+            <div class="class-progress-actions">
+              <button class="eval-mini-btn" id="retryFailedBtn" type="button" hidden>Retry failed</button>
+              <button class="eval-mini-btn" id="classStopBtn" type="button" hidden>Stop after current</button>
+            </div>
+          </div>
+          <div class="class-bar" aria-hidden="true"><span id="classBar"></span></div>
+          <div class="class-table-wrap" id="classTableWrap" hidden>
+            <table class="class-table">
+              <thead><tr><th>#</th><th>Student</th><th>Answer sheet</th><th>Status</th><th>Marks</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody id="classRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="eval-thread" id="evalThread">
+          <div class="eval-empty" id="evalEmptyState">
+            <strong>Ready to mark</strong>
+            Add the questions, key and answers on the left.
+          </div>
+        </div>
+
+        <form class="eval-followup" id="followupForm">
+          <input
+            class="eval-input"
+            id="followupInput" aria-label="Adjust a mark or answer a check item"
+            type="text"
+            placeholder="Adjust a mark or answer a CHECK item"
+            autocomplete="off"
+          />
+          <button id="followupBtn" type="submit">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="/static/pdf_text_safe.js"></script>
+  <script>
+    (function () {
+      const evalForm = document.getElementById("evalForm");
+      const followupForm = document.getElementById("followupForm");
+      const followupInput = document.getElementById("followupInput");
+      const evalThread = document.getElementById("evalThread");
+      const evalEmptyState = document.getElementById("evalEmptyState");
+      const evaluateBtn = document.getElementById("evaluateBtn");
+      const followupBtn = document.getElementById("followupBtn");
+      const resetEvalBtn = document.getElementById("resetEvalBtn");
+      const nextStudentBtn = document.getElementById("nextStudentBtn");
+      const downloadXlsxBtn = document.getElementById("downloadXlsxBtn");
+      const batchCount = document.getElementById("batchCount");
+      const copyFeedbackBtn = document.getElementById("copyFeedbackBtn");
+      const copyFullBtn = document.getElementById("copyFullBtn");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const downloadWordBtn = document.getElementById("downloadWordBtn");
+      const sheetImagesInput = document.getElementById("sheetImagesInput");
+      const imageThumbs = document.getElementById("imageThumbs");
+
+      let conversation = [];
+      let uploadedImages = [];
+      let lastAssistantReply = "";
+      let historyId = null; // My Work entry for this conversation
+
+      sheetImagesInput.addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        uploadedImages = [];
+        imageThumbs.innerHTML = "";
+        if (!files.length) {
+          imageThumbs.classList.add("hidden");
+          return;
+        }
+        for (const file of files) {
+          const dataUrl = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.readAsDataURL(file);
+          });
+          uploadedImages.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = file.name;
+          img.className = "eval-thumb";
+          imageThumbs.appendChild(img);
+        }
+        imageThumbs.classList.remove("hidden");
+      });
+
+      function setBusy(isBusy) {
+        evaluateBtn.disabled = isBusy;
+        followupBtn.disabled = isBusy;
+        evaluateBtn.textContent = isBusy ? "Marking…" : "Mark answer sheet";
+      }
+
+      function updateExportButtons() {
+        const hasReply = Boolean(lastAssistantReply);
+        copyFeedbackBtn.disabled = !hasReply;
+        copyFullBtn.disabled = !hasReply;
+        downloadPdfBtn.disabled = !hasReply;
+        downloadWordBtn.disabled = !hasReply;
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function formatReportHtml(md) {
+        const lines = md.split("\n");
+        let html = "";
+        let inTable = false;
+        let tableRows = [];
+
+        function flushTable() {
+          if (!tableRows.length) return;
+          html += '<table class="eval-report-table">';
+          tableRows.forEach((row, idx) => {
+            if (idx === 1 && row.every((c) => /^:?-+:?$/.test(c))) return;
+            const tag = idx === 0 ? "th" : "td";
+            html += "<tr>" + row.map((c) => `<${tag}>${escapeHtml(c).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</${tag}>`).join("") + "</tr>";
+          });
+          html += "</table>";
+          tableRows = [];
+          inTable = false;
+        }
+
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (line.startsWith("|") && line.endsWith("|")) {
+            inTable = true;
+            const cells = line.slice(1, -1).split("|").map((c) => c.trim());
+            tableRows.push(cells);
+          } else {
+            if (inTable) flushTable();
+            if (!line) {
+              html += "<div style='height:8px;'></div>";
+            } else {
+              const formatted = escapeHtml(line).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+              html += `<div style="margin-bottom:3px;">${formatted}</div>`;
+            }
+          }
+        }
+        if (inTable) flushTable();
+        return html;
+      }
+
+      function appendMessage(role, text) {
+        if (evalEmptyState) evalEmptyState.classList.add("hidden");
+        const div = document.createElement("div");
+        div.className = `eval-msg ${role}`;
+        if (role === "assistant") {
+          div.innerHTML = formatReportHtml(text);
+        } else {
+          div.textContent = text;
+        }
+        evalThread.appendChild(div);
+        evalThread.scrollTop = evalThread.scrollHeight;
+      }
+
+      async function sendEvaluation() {
+        setBusy(true);
+        try {
+          const viewed = viewingRow();
+          const images = viewed ? await rowImages(viewed) : uploadedImages;
+          const resp = await fetch("/api/answer-evaluator", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: conversation,
+              images,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.error) {
+            appendMessage("error", data.error || "Request failed.");
+            return;
+          }
+          const reply = data.reply || "";
+          conversation.push({ role: "assistant", content: reply });
+          lastAssistantReply = reply;
+          appendMessage("assistant", reply);
+          afterReply(reply);
+          updateExportButtons();
+        } catch (err) {
+          appendMessage("error", `Network error: ${err.message}`);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      evalForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (classMode) {
+          startClass();
+          return;
+        }
+        const answerSheet = val("answerSheetInput");
+        if (!answerSheet && uploadedImages.length === 0) {
+          appendMessage("error", "Add the student's answers: paste the text or add photos.");
+          return;
+        }
+        const userText = buildPrompt(val("studentInput"), answerSheet, uploadedImages.length);
+        conversation = [{ role: "user", content: userText }];
+        historyId = null;
+        viewingRowId = null;
+        SterlingHistory.clearOpenParam();
+        showReport(null);
+        evalThread.innerHTML = "";
+        appendMessage("user", userText);
+        sendEvaluation();
+      });
+
+      followupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = followupInput.value.trim();
+        if (!text) return;
+        followupInput.value = "";
+        conversation.push({ role: "user", content: text });
+        appendMessage("user", text);
+        sendEvaluation();
+      });
+
+      nextStudentBtn.addEventListener("click", () => {
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        document.getElementById("studentInput").value = "";
+        document.getElementById("answerSheetInput").value = "";
+        sheetImagesInput.value = "";
+        uploadedImages = [];
+        imageThumbs.innerHTML = "";
+        imageThumbs.classList.add("hidden");
+        conversation = [];
+        lastAssistantReply = "";
+        evalThread.innerHTML = "";
+        evalThread.appendChild(evalEmptyState);
+        evalEmptyState.classList.remove("hidden");
+        updateExportButtons();
+        document.getElementById("studentInput").focus();
+      });
+
+      // ---------- Whole class (batch marking) ----------
+      const $id = (id) => document.getElementById(id);
+      const modeOneBtn = $id("modeOneBtn");
+      const modeClassBtn = $id("modeClassBtn");
+      const singleStudentField = $id("singleStudentField");
+      const singleSheetField = $id("singleSheetField");
+      const classPanel = $id("classPanel");
+      const classPhotosBtn = $id("classPhotosBtn");
+      const classPhotosInput = $id("classPhotosInput");
+      const rowPhotosInput = $id("rowPhotosInput");
+      const groupPagesCheck = $id("groupPagesCheck");
+      const pasteToggleBtn = $id("pasteToggleBtn");
+      const pasteBox = $id("pasteBox");
+      const pasteInput = $id("pasteInput");
+      const pasteAddBtn = $id("pasteAddBtn");
+      const classSummary = $id("classSummary");
+      const classView = $id("classView");
+      const classRowsEl = $id("classRows");
+      const classTableWrap = $id("classTableWrap");
+      const classProgressText = $id("classProgressText");
+      const classProgressSub = $id("classProgressSub");
+      const classBar = $id("classBar");
+      const classStopBtn = $id("classStopBtn");
+      const retryFailedBtn = $id("retryFailedBtn");
+      const classViewing = $id("classViewing");
+      const classViewingName = $id("classViewingName");
+      const backToClassBtn = $id("backToClassBtn");
+      const showClassBtn = $id("showClassBtn");
+
+      const CLASS_FIELDS = ["subjectInput", "evalMarksInput", "modeSelect", "qPaperInput", "rubricInput"];
+      const PARALLEL = 2;
+
+      let classMode = false;
+      let classRows = []; // {id, name, files: File[], photoCount, text, status, report, conversation, error, awarded, total, pct, checks}
+      let classHistoryId = null;
+      let running = false;
+      let stopRequested = false;
+      let viewingRowId = null;
+      let pendingRowForPhotos = null;
+
+      function newRow(name, files, text) {
+        return { id: SterlingHistory.newId(), name, files: files || [], photoCount: (files || []).length, text: text || "", status: "waiting", report: "", conversation: [], error: "" };
+      }
+      function viewingRow() {
+        return viewingRowId ? classRows.find((r) => r.id === viewingRowId) || null : null;
+      }
+
+      function buildPrompt(student, answerSheet, imageCount) {
+        const parts = [
+          `Student Name / ID: ${student || "Not provided"}`,
+          `Subject / Course: ${val("subjectInput")}`,
+          `Grading Mode: ${$id("modeSelect").value}`,
+          `Total Marks: ${val("evalMarksInput")}`,
+          `Question Paper:\n${val("qPaperInput")}`,
+          `Answer Key / Marking Rubric:\n${val("rubricInput")}`,
+        ];
+        parts.push(answerSheet
+          ? `Student's Answer Sheet:\n${answerSheet}`
+          : `Student's Answer Sheet: Attached as ${imageCount} image(s).`);
+        return parts.join("\n\n");
+      }
+
+      // Totals and the real number of items under "Teacher Review Needed" (the heading itself is not an item).
+      function countReviewItems(reply) {
+        const lines = String(reply || "").split("\n");
+        const start = lines.findIndex((l) => /Teacher Review Needed/i.test(l));
+        if (start < 0) return 0;
+        let n = 0;
+        for (const raw of lines.slice(start + 1)) {
+          const line = raw.trim();
+          if (/^(\*\*[^*]+\*\*|#{1,6}\s)/.test(line)) break;
+          if (/^[-*•]\s*/.test(line) && !/^[-*•]\s*none\W*$/i.test(line)) n += 1;
+        }
+        return n;
+      }
+      function readScore(reply) {
+        const num = "([0-9]+(?:\\.[0-9]+)?)";
+        const m = reply.match(new RegExp(`Total Marks Awarded\\s*[:\\-]?\\s*\\**\\s*${num}\\s*\\**\\s*/\\s*(?:Max(?:imum)? Marks\\s*[:\\-]?\\s*)?\\**\\s*${num}`, "i"))
+          || reply.match(new RegExp(`Marks Verification\\s*:?\\**\\s*(?:[^=\\n]*=\\s*)?${num}\\s*/\\s*${num}`, "i"));
+        const awarded = m ? Number(m[1]) : null;
+        const total = m ? Number(m[2]) : Number(val("evalMarksInput")) || null;
+        const pctM = reply.match(/Percentage\s*[:\-]?\s*\**\s*([0-9]+(?:\.[0-9]+)?)\s*%/i);
+        const pct = pctM ? Number(pctM[1]) : (awarded != null && total ? Math.round((awarded * 1000) / total) / 10 : null);
+        return { awarded, total, pct, checks: countReviewItems(reply) };
+      }
+
+      // Phone photos are large: shrink to a readable size before sending.
+      async function fileToDataUrl(file, maxDim = 1800) {
+        try {
+          const bmp = await createImageBitmap(file);
+          const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(bmp.width * scale);
+          canvas.height = Math.round(bmp.height * scale);
+          canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", 0.85);
+        } catch (_) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+          });
+        }
+      }
+      function rowImages(row) {
+        return Promise.all((row.files || []).map((f) => fileToDataUrl(f)));
+      }
+
+      function setMode(isClass) {
+        classMode = isClass;
+        modeOneBtn.setAttribute("aria-pressed", String(!isClass));
+        modeClassBtn.setAttribute("aria-pressed", String(isClass));
+        singleStudentField.hidden = isClass;
+        singleSheetField.hidden = isClass;
+        classPanel.hidden = !isClass;
+        nextStudentBtn.hidden = isClass;
+        if (isClass && !viewingRowId) showClassList();
+        if (!isClass) showReport(null);
+        renderClass();
+      }
+
+      function showClassList() {
+        viewingRowId = null;
+        classView.hidden = false;
+        classViewing.hidden = true;
+        evalThread.hidden = true;
+        followupForm.hidden = true;
+        showClassBtn.hidden = true;
+      }
+
+      // Show one report in the thread. row = a class row, or null for one-student mode.
+      function showReport(row) {
+        viewingRowId = row ? row.id : null;
+        classView.hidden = true;
+        evalThread.hidden = false;
+        followupForm.hidden = false;
+        classViewing.hidden = !row;
+        showClassBtn.hidden = !(classMode && !row && classRows.length);
+        if (!row) return;
+        classViewingName.textContent = row.name;
+        $id("studentInput").value = row.name; // used for the PDF file name
+        conversation = row.conversation.slice();
+        lastAssistantReply = row.report;
+        evalThread.innerHTML = "";
+        conversation.forEach((m) => appendMessage(m.role === "assistant" ? "assistant" : "user", m.content));
+        evalThread.scrollTop = 0;
+        updateExportButtons();
+      }
+
+      function statusChip(row) {
+        if (row.status === "marking") return '<span class="class-status marking">Marking…</span>';
+        if (row.status === "error") return `<span class="class-status error">Failed</span><div class="class-err">${escapeHtml(row.error || "")}</div>`;
+        if (row.status === "needs") return '<span class="class-status needs">Add photos again</span>';
+        if (row.status === "done") {
+          return row.checks
+            ? `<span class="class-status check">Check ${row.checks} item${row.checks > 1 ? "s" : ""}</span>`
+            : '<span class="class-status done">Marked</span>';
+        }
+        return '<span class="class-status">Waiting</span>';
+      }
+      function sourceLabel(row) {
+        if (row.files.length) return `${row.files.length} photo${row.files.length > 1 ? "s" : ""}`;
+        if (row.text) return `Typed · ${row.text.split(/\s+/).filter(Boolean).length} words`;
+        if (row.photoCount) return `${row.photoCount} photo${row.photoCount > 1 ? "s" : ""} (not kept)`;
+        return "—";
+      }
+
+      function renderClass() {
+        const total = classRows.length;
+        const done = classRows.filter((r) => r.status === "done").length;
+        const failed = classRows.filter((r) => r.status === "error").length;
+        const toCheck = classRows.filter((r) => r.status === "done" && r.checks).length;
+        const markable = classRows.filter((r) => ["waiting", "error"].includes(r.status) && (r.files.length || r.text)).length;
+        const scored = classRows.filter((r) => r.status === "done" && r.awarded != null);
+        const avg = scored.length ? scored.reduce((a, r) => a + r.awarded, 0) / scored.length : null;
+
+        // Left panel summary
+        classSummary.textContent = total
+          ? `${total} student${total > 1 ? "s" : ""} · ${done} marked${markable ? ` · ${markable} ready` : ""}`
+          : "No students added yet.";
+
+        // Main button
+        if (classMode) {
+          evaluateBtn.disabled = running || !markable;
+          evaluateBtn.textContent = running
+            ? `Marking… ${done} of ${total} done`
+            : markable ? `Mark ${markable} student${markable > 1 ? "s" : ""}` : (total ? "All students marked" : "Add answer sheets first");
+        } else if (!followupBtn.disabled) {
+          evaluateBtn.textContent = "Mark answer sheet";
+        }
+
+        // Progress header
+        if (!total) {
+          classProgressText.textContent = "No answer sheets yet";
+          classProgressSub.textContent = "Add them on the left. Everyone is marked against the same key.";
+        } else {
+          classProgressText.textContent = running ? `Marking ${done} of ${total}…` : `${done} of ${total} marked`;
+          const bits = [];
+          if (avg != null) bits.push(`Class average ${Math.round(avg * 10) / 10}${scored[0].total ? ` / ${scored[0].total}` : ""}`);
+          if (toCheck) bits.push(`${toCheck} to check`);
+          if (failed) bits.push(`${failed} failed`);
+          classProgressSub.textContent = bits.join(" · ") || "Nothing marked yet.";
+        }
+        classBar.style.width = total ? `${(done / total) * 100}%` : "0";
+        classStopBtn.hidden = !running;
+        classStopBtn.disabled = stopRequested;
+        retryFailedBtn.hidden = running || !failed;
+        classTableWrap.hidden = !total;
+
+        classRowsEl.innerHTML = classRows.map((r, i) => {
+          const editable = r.status !== "marking";
+          const marks = r.status === "done" && r.awarded != null ? `${r.awarded} / ${r.total ?? "?"}` : "";
+          const actions = [];
+          if (r.status === "done") actions.push(`<button class="eval-mini-btn" type="button" data-act="view" data-id="${r.id}">View</button>`);
+          if (r.status === "error") actions.push(`<button class="eval-mini-btn" type="button" data-act="retry" data-id="${r.id}">Retry</button>`);
+          if (r.status !== "marking" && r.status !== "done") actions.push(`<button class="eval-mini-btn" type="button" data-act="photos" data-id="${r.id}">${r.files.length ? "Add page" : "Add photos"}</button>`);
+          if (editable && !running) actions.push(`<button class="eval-mini-btn" type="button" data-act="remove" data-id="${r.id}" aria-label="Remove ${escapeHtml(r.name)}">Remove</button>`);
+          return `<tr>
+            <td class="num">${i + 1}</td>
+            <td>${editable ? `<input type="text" value="${escapeHtml(r.name).replace(/"/g, "&quot;")}" data-name="${r.id}" aria-label="Student name ${i + 1}" />` : escapeHtml(r.name)}</td>
+            <td class="class-src">${escapeHtml(sourceLabel(r))}</td>
+            <td>${statusChip(r)}</td>
+            <td class="class-marks">${escapeHtml(marks)}${r.status === "done" && r.pct != null ? ` <span style="color:var(--ink-muted);font-weight:400;">(${r.pct}%)</span>` : ""}</td>
+            <td><div class="class-actions">${actions.join("")}</div></td>
+          </tr>`;
+        }).join("");
+
+        batchCount.textContent = `(${done})`;
+        downloadXlsxBtn.disabled = done === 0;
+      }
+
+      classRowsEl.addEventListener("change", (e) => {
+        const id = e.target.dataset && e.target.dataset.name;
+        const row = id && classRows.find((r) => r.id === id);
+        if (!row) return;
+        row.name = e.target.value.trim() || row.name;
+        saveClass(true);
+      });
+      classRowsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const row = classRows.find((r) => r.id === btn.dataset.id);
+        if (!row) return;
+        const act = btn.dataset.act;
+        if (act === "view") showReport(row);
+        if (act === "retry") { row.status = "waiting"; runQueue(); }
+        if (act === "remove") {
+          classRows = classRows.filter((r) => r !== row);
+          renderClass();
+          saveClass(true);
+        }
+        if (act === "photos") { pendingRowForPhotos = row; rowPhotosInput.click(); }
+      });
+
+      function addPhotoFiles(files) {
+        files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        const groups = new Map();
+        for (const f of files) {
+          let name = f.name.replace(/\.[^.]+$/, "").trim();
+          if (groupPagesCheck.checked) {
+            const base = name.replace(/[\s_-]*(?:p|pg|page)?\s*\d+$/i, "").trim();
+            if (base) name = base;
+          }
+          name = name.replace(/_+/g, " ").trim() || `Student ${classRows.length + groups.size + 1}`;
+          if (!groups.has(name)) groups.set(name, []);
+          groups.get(name).push(f);
+        }
+        groups.forEach((fs, name) => classRows.push(newRow(name, fs, "")));
+      }
+
+      function parsePasted(text) {
+        const out = [];
+        let cur = null;
+        for (const line of text.split("\n")) {
+          const m = line.match(/^\s*#{2,3}\s*(.+?)\s*$/);
+          if (m) { cur = { name: m[1], lines: [] }; out.push(cur); }
+          else if (cur) cur.lines.push(line);
+        }
+        return out.map((o) => ({ name: o.name, text: o.lines.join("\n").trim() })).filter((o) => o.text);
+      }
+
+      classPhotosBtn.addEventListener("click", () => classPhotosInput.click());
+      classPhotosInput.addEventListener("change", () => {
+        const files = Array.from(classPhotosInput.files || []);
+        classPhotosInput.value = "";
+        if (!files.length) return;
+        addPhotoFiles(files);
+        showClassList();
+        renderClass();
+      });
+      rowPhotosInput.addEventListener("change", () => {
+        const files = Array.from(rowPhotosInput.files || []);
+        rowPhotosInput.value = "";
+        const row = pendingRowForPhotos;
+        pendingRowForPhotos = null;
+        if (!row || !files.length) return;
+        row.files = row.files.concat(files);
+        row.photoCount = row.files.length;
+        if (row.status === "needs") row.status = "waiting";
+        renderClass();
+      });
+      pasteToggleBtn.addEventListener("click", () => {
+        pasteBox.hidden = !pasteBox.hidden;
+        pasteToggleBtn.setAttribute("aria-expanded", String(!pasteBox.hidden));
+        if (!pasteBox.hidden) pasteInput.focus();
+      });
+      pasteAddBtn.addEventListener("click", () => {
+        const found = parsePasted(pasteInput.value);
+        if (!found.length) {
+          classSummary.textContent = "No students found. Start each student's answers with a line like: ### Riya Sharma";
+          return;
+        }
+        found.forEach((s) => classRows.push(newRow(s.name, [], s.text)));
+        pasteInput.value = "";
+        pasteBox.hidden = true;
+        pasteToggleBtn.setAttribute("aria-expanded", "false");
+        showClassList();
+        renderClass();
+      });
+
+      async function markRow(row) {
+        row.status = "marking";
+        row.error = "";
+        renderClass();
+        try {
+          const images = await rowImages(row);
+          const userText = buildPrompt(row.name, row.text, images.length);
+          const conv = [{ role: "user", content: userText }];
+          const resp = await fetch("/api/answer-evaluator", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: conv, images }),
+          });
+          let data;
+          try { data = await resp.json(); } catch (_) { data = { error: `Server error (${resp.status}).` }; }
+          if (!resp.ok || data.error) throw new Error(data.error || "Request failed.");
+          const reply = data.reply || "";
+          if (readScore(reply).awarded == null) {
+            // No marks in the reply: the marker asked a question instead of marking.
+            throw new Error(`The marker replied instead of marking: "${reply.trim().slice(0, 200)}". Check the question paper, answer key and total, then retry.`);
+          }
+          row.conversation = [...conv, { role: "assistant", content: reply }];
+          row.report = reply;
+          row.status = "done";
+          Object.assign(row, readScore(reply));
+        } catch (err) {
+          row.status = "error";
+          row.error = err.message;
+        }
+        renderClass();
+        saveClass(true);
+      }
+
+      async function runQueue() {
+        if (running) return;
+        running = true;
+        stopRequested = false;
+        renderClass();
+        const next = () => classRows.find((r) => r.status === "waiting" && (r.files.length || r.text));
+        const worker = async () => {
+          for (let row = next(); row && !stopRequested; row = next()) await markRow(row);
+        };
+        await Promise.all(Array.from({ length: PARALLEL }, worker));
+        running = false;
+        stopRequested = false;
+        renderClass();
+        saveClass(false);
+      }
+
+      function startClass() {
+        classRows.forEach((r) => { if (r.status === "error") r.status = "waiting"; });
+        if (!classRows.some((r) => r.status === "waiting" && (r.files.length || r.text))) {
+          renderClass();
+          return;
+        }
+        showClassList();
+        runQueue();
+      }
+
+      // After a reply in the report view: update the class row being viewed, or record a one-student result.
+      function afterReply(reply) {
+        const row = viewingRow();
+        if (row) {
+          row.conversation = conversation.slice();
+          row.report = reply;
+          row.status = "done";
+          Object.assign(row, readScore(reply));
+          renderClass();
+          saveClass(false);
+          return;
+        }
+        saveToMyWork(reply);
+        // One-by-one marking also builds the class register (same student name updates their row).
+        const name = val("studentInput") || `Student ${classRows.length + 1}`;
+        let rec = classRows.find((r) => r.name.toLowerCase() === name.toLowerCase());
+        if (!rec) { rec = newRow(name, [], val("answerSheetInput")); classRows.push(rec); }
+        rec.conversation = conversation.slice();
+        rec.report = reply;
+        rec.status = "done";
+        Object.assign(rec, readScore(reply));
+        renderClass();
+        showClassBtn.hidden = !classMode;
+        if (classRows.length > 1) saveClass(true);
+      }
+
+      async function saveClass(quiet) {
+        if (!classRows.length) return;
+        const done = classRows.filter((r) => r.status === "done");
+        const scored = done.filter((r) => r.awarded != null);
+        const avg = scored.length ? Math.round((scored.reduce((a, r) => a + r.awarded, 0) / scored.length) * 10) / 10 : null;
+        const toCheck = done.filter((r) => r.checks).length;
+        classHistoryId = await SterlingHistory.save({
+          id: classHistoryId,
+          tool: "batch",
+          quiet,
+          title: `${val("subjectInput") || "Class"} · ${classRows.length} student${classRows.length > 1 ? "s" : ""}`,
+          summary: [`${done.length} of ${classRows.length} marked`, avg != null ? `average ${avg}` : "", toCheck ? `${toCheck} to check` : "", classRows.map((r) => r.name).join(", ")].filter(Boolean).join(" · "),
+          state: {
+            fields: SterlingHistory.captureFields(CLASS_FIELDS),
+            rows: classRows.map(({ files, ...r }) => ({ ...r, photoCount: Math.max(r.photoCount || 0, files.length) })),
+          },
+        });
+      }
+
+      function restoreClass(item) {
+        const st = item.state || {};
+        SterlingHistory.restoreFields(st.fields);
+        classRows = (st.rows || []).map((r) => {
+          const row = { ...r, files: [] };
+          if (row.status === "marking") row.status = "waiting";
+          if (row.status !== "done" && !row.text && row.photoCount) row.status = "needs";
+          return row;
+        });
+        classHistoryId = item.id;
+        setMode(true);
+        showClassList();
+        renderClass();
+      }
+
+      downloadXlsxBtn.addEventListener("click", async () => {
+        const done = classRows.filter((r) => r.status === "done");
+        if (!done.length) return;
+        const orig = downloadXlsxBtn.innerHTML;
+        downloadXlsxBtn.disabled = true;
+        downloadXlsxBtn.textContent = "Preparing…";
+        try {
+          const resp = await fetch("/api/answer-evaluator/export-xlsx", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              subject: val("subjectInput"),
+              max_marks: val("evalMarksInput"),
+              mode: $id("modeSelect").value,
+              students: classRows.map((r) => ({
+                name: r.name,
+                report: r.status === "done" ? r.report : "",
+                status: r.status === "done" ? "Marked" : "Not marked",
+              })),
+            }),
+          });
+          if (!resp.ok) throw new Error((await resp.json().catch(() => ({}))).error || `Server error (${resp.status})`);
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${(val("subjectInput") || "class").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "class"}-marks-register.xlsx`;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          alert(`Could not make the Excel file: ${err.message}`);
+        } finally {
+          downloadXlsxBtn.innerHTML = orig;
+          renderClass();
+        }
+      });
+
+      modeOneBtn.addEventListener("click", () => setMode(false));
+      modeClassBtn.addEventListener("click", () => setMode(true));
+      backToClassBtn.addEventListener("click", showClassList);
+      showClassBtn.addEventListener("click", () => { setMode(true); showClassList(); });
+      classStopBtn.addEventListener("click", () => { stopRequested = true; renderClass(); });
+      retryFailedBtn.addEventListener("click", () => {
+        classRows.forEach((r) => { if (r.status === "error") r.status = "waiting"; });
+        runQueue();
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (running) { e.preventDefault(); e.returnValue = ""; }
+      });
+
+      resetEvalBtn.addEventListener("click", () => {
+        if (classMode) {
+          if (running) return;
+          if (classRows.length && !confirm("Start a new class list? The current one stays in My Work.")) return;
+          classRows = [];
+          classHistoryId = null;
+          SterlingHistory.clearOpenParam();
+          showClassList();
+          renderClass();
+          return;
+        }
+        historyId = null;
+        SterlingHistory.clearOpenParam();
+        conversation = [];
+        lastAssistantReply = "";
+        evalThread.innerHTML = "";
+        evalThread.appendChild(evalEmptyState);
+        evalEmptyState.classList.remove("hidden");
+        updateExportButtons();
+      });
+
+      function extractStudentFeedback(text) {
+        const match = text.match(/(\*\*Student Feedback\*\*|Student Feedback)[\s\S]*/i);
+        return match ? match[0].replace(/\*\*/g, "").trim() : text;
+      }
+
+      async function copyText(btn, text) {
+        const orig = btn.textContent;
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      }
+
+      copyFeedbackBtn.addEventListener("click", () => {
+        if (lastAssistantReply) copyText(copyFeedbackBtn, extractStudentFeedback(lastAssistantReply));
+      });
+
+      copyFullBtn.addEventListener("click", () => {
+        if (lastAssistantReply) copyText(copyFullBtn, lastAssistantReply);
+      });
+
+      downloadWordBtn.addEventListener("click", () => {
+        const row = viewingRow();
+        const student = ((row && row.name) || document.getElementById("studentInput").value || "").trim();
+        const subject = document.getElementById("subjectInput").value.trim();
+        SterlingWord.download(downloadWordBtn, {
+          content: lastAssistantReply,
+          title: "Answer Sheet Marking Report",
+          subtitle: [subject, student ? `Student: ${student}` : ""].filter(Boolean).join(" · "),
+          filename: `${student || "student"}-marking-report`,
+        });
+      });
+
+      downloadPdfBtn.addEventListener("click", () => {
+        if (!lastAssistantReply) return;
+        const student = (document.getElementById("studentInput").value.trim() || "student")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+
+        if (window.jspdf && window.jspdf.jsPDF && typeof window.jspdf.jsPDF.API.autoTable === "function") {
+          const { jsPDF } = window.jspdf;
+          const doc = (window.SterlingPDF && SterlingPDF.create()) || new jsPDF({ unit: "pt", format: "a4" }); // page size from My settings
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 40;
+          let y = window.SterlingPDF ? SterlingPDF.letterhead(doc, { minY: 46, margin }) : 46;
+
+          doc.setFont("times", "bold");
+          doc.setFontSize(14);
+          doc.text("Student Answer Sheet Evaluation Report", pageWidth / 2, y, { align: "center" });
+          y += 22;
+
+          const clean = lastAssistantReply
+            .replace(/₹/g, "Rs. ")
+            .replace(/✔/g, "[OK]")
+            .replace(/—/g, "-")
+            .replace(/–/g, "-");
+
+          const lines = clean.split("\n");
+          let tableBuf = [];
+
+          function flushPdfTable() {
+            if (tableBuf.length < 2) {
+              tableBuf = [];
+              return;
+            }
+            const head = [tableBuf[0]];
+            const body = tableBuf.slice(1).filter((r) => !r.every((c) => /^:?-+:?$/.test(c)));
+            doc.autoTable({
+              startY: y,
+              margin: { left: margin, right: margin },
+              head,
+              body,
+              theme: "grid",
+              headStyles: {
+                fillColor: [242, 242, 242],
+                textColor: [20, 20, 20],
+                font: "times",
+                fontStyle: "bold",
+                fontSize: 9.5,
+              },
+              styles: {
+                font: "times",
+                fontSize: 9.5,
+                textColor: [20, 20, 20],
+                lineColor: [70, 70, 70],
+                lineWidth: 0.6,
+                cellPadding: 4,
+              },
+            });
+            y = doc.lastAutoTable.finalY + 14;
+            tableBuf = [];
+          }
+
+          doc.setFont("times", "normal");
+          doc.setFontSize(10.5);
+
+          for (const raw of lines) {
+            const line = raw.trim();
+            if (line.startsWith("|") && line.endsWith("|")) {
+              tableBuf.push(line.slice(1, -1).split("|").map((c) => c.trim().replace(/\*\*/g, "")));
+            } else {
+              if (tableBuf.length) flushPdfTable();
+              const plain = line.replace(/\*\*/g, "");
+              if (!plain) {
+                y += 6;
+                continue;
+              }
+              const wrapped = doc.splitTextToSize(plain, pageWidth - margin * 2);
+              for (const wLine of wrapped) {
+                if (y + 15 > pageHeight - margin) {
+                  doc.addPage();
+                  y = margin;
+                }
+                doc.text(wLine, margin, y);
+                y += 15;
+              }
+            }
+          }
+          if (tableBuf.length) flushPdfTable();
+
+          if (window.SterlingPDF) SterlingPDF.finish(doc, { margin });
+          doc.save(`${student}-evaluation.pdf`);
+        }
+      });
+
+      renderClass();
+
+      // ---------- My Work (saved history) ----------
+      const HISTORY_FIELDS = ["studentInput","subjectInput","evalMarksInput","modeSelect","qPaperInput","rubricInput","answerSheetInput"];
+      function val(id) {
+        const el = document.getElementById(id);
+        return el ? String(el.value || "").trim() : "";
+      }
+      async function saveToMyWork(reply) {
+        historyId = await SterlingHistory.save({
+          id: historyId,
+          tool: "evaluator",
+          title: [val("studentInput") || "Student", val("subjectInput")].filter(Boolean).join(" · "),
+          summary: reply,
+          state: { conversation, lastAssistantReply, fields: SterlingHistory.captureFields(HISTORY_FIELDS) },
+        });
+      }
+      (async function reopenFromMyWork() {
+        const openId = SterlingHistory.openIdFromUrl();
+        if (!openId) return;
+        const item = await SterlingHistory.get(openId).catch(() => null);
+        if (item && item.tool === "batch") {
+          restoreClass(item);
+          return;
+        }
+        if (!item || item.tool !== "evaluator") {
+          appendMessage("error", "That saved item could not be found in this browser.");
+          return;
+        }
+        const st = item.state || {};
+        SterlingHistory.restoreFields(st.fields);
+        conversation = Array.isArray(st.conversation) ? st.conversation : [];
+        lastAssistantReply = st.lastAssistantReply || "";
+        historyId = item.id;
+        evalThread.innerHTML = "";
+        conversation.forEach((m) => appendMessage(m.role === "assistant" ? "assistant" : "user", m.content));
+        updateExportButtons();
+      })();
+    })();
+  </script>
+</body>
+</html>
